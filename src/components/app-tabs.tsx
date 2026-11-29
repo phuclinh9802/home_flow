@@ -1,8 +1,14 @@
+import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { NativeTabs } from "expo-router/native-tabs";
 
 export default function AppTabs() {
+  const { colors, isDark } = useHomeFlowTheme();
+
   return (
-    <NativeTabs tintColor="#194D3E">
+    <NativeTabs
+      tintColor={isDark ? colors.accent : colors.primary}
+      backgroundColor={colors.surface}
+    >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>
           Home

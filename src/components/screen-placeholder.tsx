@@ -1,5 +1,8 @@
-import { StyleSheet, Text } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View } from "react-native";
+
+import { AppText } from "@/components/ui/app-text";
+import { Screen } from "@/components/ui/screen";
+import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 type ScreenPlaceholderProps = {
   title: string;
@@ -10,29 +13,17 @@ export function ScreenPlaceholder({
   title,
   description,
 }: ScreenPlaceholderProps) {
+  const { spacing } = useHomeFlowTheme();
+
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description}>{description}</Text>
-    </SafeAreaView>
+    <Screen>
+      <View style={{ gap: spacing.sm }}>
+        <AppText variant="h1">{title}</AppText>
+
+        <AppText variant="body" tone="textSecondary">
+          {description}
+        </AppText>
+      </View>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-    backgroundColor: "#F4F6F3",
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: "700",
-    color: "#194D3E",
-    marginTop: 24,
-  },
-  description: {
-    fontSize: 15,
-    color: "#64748B",
-    marginTop: 8,
-  },
-});

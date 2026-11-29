@@ -1,30 +1,50 @@
-import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
-
-import { Colors } from '@/constants/theme';
+import { NativeTabs } from "expo-router/native-tabs";
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
+    <NativeTabs tintColor="#194D3E">
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>
+          Home
+        </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
+          sf="house.fill"
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="money">
+        <NativeTabs.Trigger.Label>
+          Money
+        </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
+          sf="wallet.bifold.fill"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="forecast">
+        <NativeTabs.Trigger.Label>
+          Forecast
+        </NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf="chart.line.uptrend.xyaxis"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="projects">
+        <NativeTabs.Trigger.Label>
+          Projects
+        </NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf="hammer.fill"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="services">
+        <NativeTabs.Trigger.Label>
+          Services
+        </NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf="wrench.and.screwdriver.fill"
         />
       </NativeTabs.Trigger>
     </NativeTabs>

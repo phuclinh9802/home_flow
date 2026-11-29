@@ -1,6 +1,4 @@
 
-import { useColorScheme } from "react-native";
-
 import {
     HomeFlowRadius,
     HomeFlowSpacing,
@@ -8,6 +6,7 @@ import {
     HomeFlowTypography,
     type ThemeMode,
 } from "@/constants/homeflow-theme";
+import { useColorScheme } from "@/hooks/use-color-scheme";
 
 export function useHomeFlowTheme() {
   const systemScheme = useColorScheme();

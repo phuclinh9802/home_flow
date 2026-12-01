@@ -1,4 +1,6 @@
 
+import type { Money } from "../value-objects/money";
+
 export type Property = {
   readonly id: string;
   name: string;
@@ -8,6 +10,4 @@ export type Property = {
   createdAt: string;
   updatedAt: string;
 };
-
-import type { Money } from "../value-objects/money";
 

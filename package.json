@@ -58,9 +58,19 @@
     ],
     "collectCoverageFrom": [
       "src/domain/**/*.ts",
-      "!src/domain/**/__tests__/**",
-      "!src/domain/models/**"
-    ]
+      "src/application/**/*.ts",
+      "!**/__tests__/**",
+      "!**/models/**",
+      "!**/ports/**"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 90,
+        "functions": 95,
+        "lines": 95,
+        "statements": 95
+      }
+    }
   },
   "private": true
 }

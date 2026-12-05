@@ -1,15 +1,16 @@
 
-import type { SQLiteDatabase } from "expo-sqlite";
-
+import type { PropertyRepositoryPort } from "@/application/ports/property-repository";
 import type { Property } from "@/domain/models/property";
 import { toCents } from "@/domain/value-objects/money";
+import type { SQLiteDatabase } from "expo-sqlite";
 
 import {
-    mapPropertyRow,
-    type PropertyRow,
+  mapPropertyRow,
+  type PropertyRow,
 } from "../mappers/property.mapper";
 
-export class PropertyRepository {
+export class PropertyRepository implements PropertyRepositoryPort
+{
   constructor(
     private readonly db: SQLiteDatabase,
   ) {}

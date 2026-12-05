@@ -1,0 +1,76 @@
+
+import type { SQLiteDatabase } from "expo-sqlite";
+
+import { initialSchema } from "./migrations/001-initial-schema";
+
+type Migration = {
+  readonly version: number;
+  readonly name: string;
+  readonly sql: string;
+};
+
+const migrations: readonly Migration[] = [
+  {
+    version: 1,
+    name: "initial-financial-schema",
+    sql: initialSchema,
+  },
+];
+
+export const DATABASE_VERSION =
+  migrations[migrations.length - 1]?.version ?? 0;
+
+export async function migrateDatabase(
+  db: SQLiteDatabase,
+): Promise<void> {
+  await db.execAsync("PRAGMA journal_mode = WAL;");
+  await db.execAsync("PRAGMA foreign_keys = ON;");
+
+  const result = await db.getFirstAsync<{
+    user_version: number;
+  }>("PRAGMA user_version;");
+
+  if (!result) {
+    throw new Error("Unable to determine database version.");
+  }
+
+  let currentVersion = result.user_version;
+
+  if (currentVersion > DATABASE_VERSION) {
+    throw new Error(
+      `Unsupported database version: ${currentVersion}. ` +
+        `Expected version ${DATABASE_VERSION} or lower.`,
+    );
+  }
+
+  for (const migration of migrations) {
+    if (migration.version <= currentVersion) {
+      continue;
+    }
+
+    if (migration.version !== currentVersion + 1) {
+      throw new Error(
+        `Missing migration after version ${currentVersion}.`,
+      );
+    }
+
+    await db.withExclusiveTransactionAsync(
+      async (transaction) => {
+        await transaction.execAsync(migration.sql);
+
+        await transaction.execAsync(
+          `PRAGMA user_version = ${migration.version};`,
+        );
+      },
+    );
+
+    currentVersion = migration.version;
+
+    if (__DEV__) {
+      console.log(
+        `[HomeFlow] Applied migration ${migration.version}: ` +
+          migration.name,
+      );
+    }
+  }
+}

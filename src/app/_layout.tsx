@@ -1,4 +1,9 @@
+import { SQLiteProvider } from "expo-sqlite";
 
+import {
+  DATABASE_NAME,
+  initializeDatabase,
+} from "@/data/database/database";
 import {
   DarkTheme,
   DefaultTheme,
@@ -35,7 +40,12 @@ export default function TabLayout() {
     <ThemeProvider value={navigationTheme}>
       <StatusBar style={isDark ? "light" : "dark"} />
       <AnimatedSplashOverlay />
-      <AppTabs />
+      <SQLiteProvider
+        databaseName={DATABASE_NAME}
+        onInit={initializeDatabase}
+      >
+        <AppTabs />
+      </SQLiteProvider>
     </ThemeProvider>
   );
 }

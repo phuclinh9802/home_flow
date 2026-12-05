@@ -2,7 +2,7 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 
 import { initialSchema } from "./migrations/001-initial-schema";
-
+import { seedCategories } from "./migrations/002-seed-categories";
 type Migration = {
   readonly version: number;
   readonly name: string;
@@ -15,8 +15,12 @@ const migrations: readonly Migration[] = [
     name: "initial-financial-schema",
     sql: initialSchema,
   },
+  {
+    version: 2,
+    name: "seed-default-categories",
+    sql: seedCategories,
+  },
 ];
-
 export const DATABASE_VERSION =
   migrations[migrations.length - 1]?.version ?? 0;
 

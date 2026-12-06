@@ -1,20 +1,22 @@
-import { SQLiteProvider } from "expo-sqlite";
 
-import {
-  DATABASE_NAME,
-  initializeDatabase,
-} from "@/data/database/database";
 import {
   DarkTheme,
   DefaultTheme,
   ThemeProvider,
 } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import AppTabs from "@/components/app-tabs";
+import {
+  DATABASE_NAME,
+  initializeDatabase,
+} from "@/data/database/database";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+import { AppServicesProvider } from "@/providers/app-services-provider";
+import { PropertyProvider } from "@/providers/property-provider";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -44,7 +46,11 @@ export default function TabLayout() {
         databaseName={DATABASE_NAME}
         onInit={initializeDatabase}
       >
-        <AppTabs />
+        <AppServicesProvider>
+          <PropertyProvider>
+            <AppTabs />
+          </PropertyProvider>
+        </AppServicesProvider>
       </SQLiteProvider>
     </ThemeProvider>
   );

@@ -1,10 +1,10 @@
 
 import type { ReactNode } from "react";
 import {
-    ScrollView,
-    View,
-    type StyleProp,
-    type ViewStyle,
+  ScrollView,
+  View,
+  type StyleProp,
+  type ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -26,7 +26,7 @@ export function Screen({
   const contentStyle: ViewStyle = {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
-    paddingBottom: spacing.xxxl,
+    paddingBottom: spacing.xxxl + 48
   };
 
   return (
@@ -40,6 +40,8 @@ export function Screen({
       {scrollable ? (
         <ScrollView
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           contentContainerStyle={[
             contentStyle,
             style,

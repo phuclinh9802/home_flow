@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
+import { AnimatedEntrance } from "@/components/motion/animated-entrance";
 import { AppText } from "@/components/ui/app-text";
 import { Card } from "@/components/ui/card";
 import { Screen } from "@/components/ui/screen";
@@ -60,46 +61,63 @@ export default function HomeScreen() {
   }
 
   // Keep the existing dashboard return below.
-
-
   return (
     <Screen>
       <View style={{ gap: spacing.xl }}>
         {/* Header */}
-        <View style={{ gap: spacing.xs }}>
-          <AppText variant="label" tone="textSecondary">
-            Welcome home
-          </AppText>
+        <AnimatedEntrance index={0}>
+          <View style={{ gap: spacing.xs }}>
+            <AppText
+              variant="label"
+              tone="textSecondary"
+            >
+              Welcome home
+            </AppText>
 
-          <AppText variant="h1">
-            {property.name}
-          </AppText>
+            <AppText variant="h1">
+              {property.name}
+            </AppText>
 
-          <AppText variant="body" tone="textSecondary">
-            {property.address}
-          </AppText>
-        </View>
+            <AppText
+              variant="body"
+              tone="textSecondary"
+            >
+              {property.address}
+            </AppText>
+          </View>
+        </AnimatedEntrance>
 
         {/* Monthly summary */}
-        <Card
-          variant="primary"
-          style={{
-            padding: spacing.xl,
-            gap: spacing.md,
-          }}
-        >
-          <AppText variant="label" tone="onPrimaryMuted">
-            Monthly net cash outflow
-          </AppText>
+        <AnimatedEntrance index={1}>
+          <Card
+            variant="primary"
+            style={{
+              padding: spacing.xl,
+              gap: spacing.md,
+            }}
+          >
+            <AppText
+              variant="label"
+              tone="onPrimaryMuted"
+            >
+              Monthly net cash outflow
+            </AppText>
 
-          <AppText variant="display" tone="onPrimary">
-            $0.00
-          </AppText>
+            <AppText
+              variant="display"
+              tone="onPrimary"
+            >
+              $0.00
+            </AppText>
 
-          <AppText variant="caption" tone="onPrimaryMuted">
-            No transactions recorded yet
-          </AppText>
-        </Card>
+            <AppText
+              variant="caption"
+              tone="onPrimaryMuted"
+            >
+              No transactions recorded yet
+            </AppText>
+          </Card>
+        </AnimatedEntrance>
 
         {/* Financial metrics */}
         <View
@@ -108,50 +126,86 @@ export default function HomeScreen() {
             gap: spacing.md,
           }}
         >
-          <Card style={{ flex: 1, gap: spacing.sm }}>
-            <AppText variant="caption" tone="textSecondary">
-              Expenses
-            </AppText>
-
-            <AppText variant="h2">
-              $0.00
-            </AppText>
-          </Card>
-
-          <Card style={{ flex: 1, gap: spacing.sm }}>
-            <AppText variant="caption" tone="textSecondary">
-              Rental income
-            </AppText>
-
-            <AppText variant="h2">
-              $0.00
-            </AppText>
-          </Card>
-        </View>
-
-        <PropertyOverview
-          property={property}
-          onEdit={handleEdit}
-        />
-        {/* Recent activity */}
-        <View style={{ gap: spacing.md }}>
-          <AppText variant="h3">
-            Recent activity
-          </AppText>
-
-          <Card
-            variant="outlined"
-            style={{
-              padding: spacing.xl,
-              alignItems: "center",
-            }}
+          <AnimatedEntrance
+            index={2}
+            style={{ flex: 1 }}
           >
-            <AppText variant="caption" tone="textSecondary">
-              Your transactions will appear here.
-            </AppText>
-          </Card>
+            <Card
+              style={{
+                flex: 1,
+                gap: spacing.sm,
+              }}
+            >
+              <AppText
+                variant="caption"
+                tone="textSecondary"
+              >
+                Expenses
+              </AppText>
+
+              <AppText variant="h2">
+                $0.00
+              </AppText>
+            </Card>
+          </AnimatedEntrance>
+
+          <AnimatedEntrance
+            index={3}
+            style={{ flex: 1 }}
+          >
+            <Card
+              style={{
+                flex: 1,
+                gap: spacing.sm,
+              }}
+            >
+              <AppText
+                variant="caption"
+                tone="textSecondary"
+              >
+                Rental income
+              </AppText>
+
+              <AppText variant="h2">
+                $0.00
+              </AppText>
+            </Card>
+          </AnimatedEntrance>
         </View>
+
+        {/* Property overview */}
+        <AnimatedEntrance index={4}>
+          <PropertyOverview
+            property={property}
+            onEdit={handleEdit}
+          />
+        </AnimatedEntrance>
+
+        {/* Recent activity */}
+        <AnimatedEntrance index={5}>
+          <View style={{ gap: spacing.md }}>
+            <AppText variant="h3">
+              Recent activity
+            </AppText>
+
+            <Card
+              variant="outlined"
+              style={{
+                padding: spacing.xl,
+                alignItems: "center",
+              }}
+            >
+              <AppText
+                variant="caption"
+                tone="textSecondary"
+              >
+                Your transactions will appear here.
+              </AppText>
+            </Card>
+          </View>
+        </AnimatedEntrance>
       </View>
     </Screen>
   );
+
 }

@@ -1,4 +1,16 @@
 
+import AppTabs from "@/components/app-tabs";
+import { HomeFlowSplash } from "@/components/motion/homeflow-splash";
+import { useCallback, useState } from "react";
+
+import {
+  DATABASE_NAME,
+  initializeDatabase,
+} from "@/data/database/database";
+import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+import { AppServicesProvider } from "@/providers/app-services-provider";
+import { PropertyProvider } from "@/providers/property-provider";
+import { StartupContext } from "@/providers/startup-context";
 import {
   DarkTheme,
   DefaultTheme,
@@ -7,16 +19,6 @@ import {
 import * as SplashScreen from "expo-splash-screen";
 import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
-
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
-import AppTabs from "@/components/app-tabs";
-import {
-  DATABASE_NAME,
-  initializeDatabase,
-} from "@/data/database/database";
-import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
-import { AppServicesProvider } from "@/providers/app-services-provider";
-import { PropertyProvider } from "@/providers/property-provider";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -38,20 +40,38 @@ export default function TabLayout() {
     },
   };
 
+  const [isRevealed, setIsRevealed] =
+    useState(false);
+
+  const handleReveal = useCallback(() => {
+    setIsRevealed(true);
+  }, []);
+
   return (
     <ThemeProvider value={navigationTheme}>
-      <StatusBar style={isDark ? "light" : "dark"} />
-      <AnimatedSplashOverlay />
-      <SQLiteProvider
-        databaseName={DATABASE_NAME}
-        onInit={initializeDatabase}
+      <StatusBar
+        style={isDark ? "light" : "dark"}
+      />
+
+      <StartupContext.Provider
+        value={{ isRevealed }}
       >
-        <AppServicesProvider>
-          <PropertyProvider>
-            <AppTabs />
-          </PropertyProvider>
-        </AppServicesProvider>
-      </SQLiteProvider>
+        <HomeFlowSplash
+          onReveal={handleReveal}
+        />
+
+        <SQLiteProvider
+          databaseName={DATABASE_NAME}
+          onInit={initializeDatabase}
+        >
+          <AppServicesProvider>
+            <PropertyProvider>
+              <AppTabs />
+            </PropertyProvider>
+          </AppServicesProvider>
+        </SQLiteProvider>
+      </StartupContext.Provider>
     </ThemeProvider>
   );
+
 }

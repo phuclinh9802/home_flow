@@ -1,20 +1,21 @@
 
 import type { SQLiteDatabase } from "expo-sqlite";
 
+import type { CategoryRepositoryPort } from "@/application/ports/category-repository";
 import type {
-    Category,
-    CategoryKind,
+  Category,
+  CategoryKind,
 } from "@/domain/models/category";
-
 import {
-    mapCategoryRow,
-    type CategoryRow,
+  mapCategoryRow,
+  type CategoryRow,
 } from "../mappers/category.mapper";
 
-export class CategoryRepository {
-  constructor(
-    private readonly db: SQLiteDatabase,
-  ) {}
+export class CategoryRepository
+  implements CategoryRepositoryPort {
+    constructor(
+      private readonly db: SQLiteDatabase,
+    ) { }
 
   async findAll(): Promise<Category[]> {
     const rows = await this.db.getAllAsync<CategoryRow>(

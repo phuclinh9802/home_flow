@@ -1,19 +1,20 @@
 
 import type { SQLiteDatabase } from "expo-sqlite";
 
+import type { TransactionRepositoryPort } from "@/application/ports/transaction-repository";
 import type { Transaction } from "@/domain/models/transaction";
 import { getMonthRange } from "@/domain/utils/month-range";
 import { toCents } from "@/domain/value-objects/money";
-
 import {
-    mapTransactionRow,
-    type TransactionRow,
+  mapTransactionRow,
+  type TransactionRow,
 } from "../mappers/transaction.mapper";
 
-export class TransactionRepository {
-  constructor(
-    private readonly db: SQLiteDatabase,
-  ) {}
+export class TransactionRepository
+  implements TransactionRepositoryPort {
+    constructor(
+      private readonly db: SQLiteDatabase,
+    ) { }
 
   async findById(
     id: string,

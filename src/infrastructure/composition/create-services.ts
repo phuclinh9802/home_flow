@@ -1,7 +1,11 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 
 import { PropertyService } from "@/application/services/property.service";
+import { TransactionService } from "@/application/services/transaction.service";
+
+import { CategoryRepository } from "@/data/repositories/category.repository";
 import { PropertyRepository } from "@/data/repositories/property.repository";
+import { TransactionRepository } from "@/data/repositories/transaction.repository";
 
 import { ExpoIdGenerator } from "../runtime/expo-id-generator";
 import { SystemClock } from "../runtime/system-clock";
@@ -11,6 +15,8 @@ export function createServices(db: SQLiteDatabase) {
   const clock = new SystemClock();
 
   const propertyRepository = new PropertyRepository(db);
+  const categoryRepository = new CategoryRepository(db);
+  const transactionRepository = new TransactionRepository(db);
 
   const propertyService = new PropertyService(
     propertyRepository,
@@ -18,8 +24,17 @@ export function createServices(db: SQLiteDatabase) {
     clock,
   );
 
+  const transactionService = new TransactionService(
+    transactionRepository,
+    propertyRepository,
+    categoryRepository,
+    idGenerator,
+    clock,
+  );
+
   return {
     propertyService,
+    transactionService,
   };
 }
 

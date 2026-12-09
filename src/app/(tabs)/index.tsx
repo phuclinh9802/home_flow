@@ -1,6 +1,5 @@
 
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { View } from "react-native";
 
 import { AnimatedEntrance } from "@/components/motion/animated-entrance";
@@ -15,7 +14,6 @@ import { Separator } from "@/components/ui/separator";
 
 import { HomePropertyIdentity } from "@/features/home/components/home-property-identity";
 
-import { PropertyEditForm } from "@/features/property/components/property-edit-form";
 import { PropertyLoadError } from "@/features/property/components/property-load-error";
 import { PropertyLoading } from "@/features/property/components/property-loading";
 import { PropertyOverview } from "@/features/property/components/property-overview";
@@ -49,18 +47,11 @@ export default function HomeScreen() {
     clearSaveError,
   } = useProperty();
 
-  const [isEditing, setIsEditing] =
-    useState(false);
 
-  function handleEdit(): void {
-    clearSaveError();
-    setIsEditing(true);
-  }
-
-  function handleCloseEdit(): void {
-    clearSaveError();
-    setIsEditing(false);
-  }
+function handleEdit(): void {
+  clearSaveError();
+  router.push("/property/edit");
+}
 
   function handleOpenMoney(): void {
     router.navigate("/money");
@@ -83,16 +74,6 @@ export default function HomeScreen() {
   }
 
   const { property } = state;
-
-  if (isEditing) {
-    return (
-      <PropertyEditForm
-        key={property.id}
-        property={property}
-        onClose={handleCloseEdit}
-      />
-    );
-  }
 
   return (
     <Screen>

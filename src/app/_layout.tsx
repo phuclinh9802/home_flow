@@ -1,37 +1,47 @@
 
-import AppTabs from "@/components/app-tabs";
-import { HomeFlowSplash } from "@/components/motion/homeflow-splash";
 import { useCallback, useState } from "react";
+
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+} from "expo-router";
+
+import * as SplashScreen from "expo-splash-screen";
+import { SQLiteProvider } from "expo-sqlite";
+import { StatusBar } from "expo-status-bar";
+
+import { HomeFlowSplash } from "@/components/motion/homeflow-splash";
 
 import {
   DATABASE_NAME,
   initializeDatabase,
 } from "@/data/database/database";
+
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+
 import { AppServicesProvider } from "@/providers/app-services-provider";
 import { PropertyProvider } from "@/providers/property-provider";
 import { StartupContext } from "@/providers/startup-context";
-import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
-} from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { SQLiteProvider } from "expo-sqlite";
-import { StatusBar } from "expo-status-bar";
+import { ToastProvider } from "@/providers/toast-provider";
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
+export default function RootLayout() {
   const { colors, isDark } = useHomeFlowTheme();
 
-  const baseTheme = isDark ? DarkTheme : DefaultTheme;
+  const baseTheme = isDark
+    ? DarkTheme
+    : DefaultTheme;
 
   const navigationTheme = {
     ...baseTheme,
     colors: {
       ...baseTheme.colors,
-      primary: isDark ? colors.accent : colors.primary,
+      primary: isDark
+        ? colors.accent
+        : colors.primary,
       background: colors.background,
       card: colors.surface,
       text: colors.text,
@@ -66,12 +76,35 @@ export default function TabLayout() {
         >
           <AppServicesProvider>
             <PropertyProvider>
-              <AppTabs />
+              <ToastProvider>
+
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: {
+                      backgroundColor:
+                        colors.background,
+                    },
+                  }}
+                >
+                  <Stack.Screen
+                    name="(tabs)"
+                  />
+
+                  <Stack.Screen
+                    name="property/edit"
+                    options={{
+                      presentation: "card",
+                      animation: "default",
+                      gestureEnabled: false,
+                    }}
+                  />
+                </Stack>
+              </ToastProvider>
             </PropertyProvider>
           </AppServicesProvider>
         </SQLiteProvider>
       </StartupContext.Provider>
     </ThemeProvider>
   );
-
 }

@@ -19,7 +19,6 @@ import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 type PropertyFormLayoutProps = {
     mode: "create" | "edit";
-
     name: string;
     address: string;
     purchasePrice: string;
@@ -33,6 +32,8 @@ type PropertyFormLayoutProps = {
     canSubmit: boolean;
     isSaving: boolean;
     saveError: string | null;
+    hasChanges?: boolean;
+
 
     onSubmit: () => void;
     onCancel?: () => void;
@@ -53,6 +54,7 @@ export function PropertyFormLayout({
     saveError,
     onSubmit,
     onCancel,
+    hasChanges = false,
 }: PropertyFormLayoutProps) {
     const { colors, spacing, radius } =
         useHomeFlowTheme();
@@ -66,7 +68,7 @@ export function PropertyFormLayout({
             }
             style={{ flex: 1 }}
         >
-            <Screen>
+            <Screen layout={isEditing ? "stack" : "tab"}>
                 <View style={{ gap: spacing.xl }}>
 
                     {/* Navigation */}
@@ -102,8 +104,8 @@ export function PropertyFormLayout({
                         <View
                             style={{
                                 alignItems: "center",
-                                gap: spacing.md,
-                                paddingVertical: spacing.md,
+                                gap: spacing.sm,
+                                paddingVertical: spacing.sm,
                             }}
                         >
                             <View
@@ -118,7 +120,7 @@ export function PropertyFormLayout({
                             >
                                 <AppIcon
                                     name="house.fill"
-                                    size={36}
+                                    size={28}
                                     tone="primaryLight"
                                 />
                             </View>
@@ -233,6 +235,30 @@ export function PropertyFormLayout({
                     <AnimatedEntrance index={4}>
                         <View style={{ gap: spacing.lg }}>
                             <FormError message={saveError} />
+
+                            {isEditing && hasChanges && !isSaving ? (
+                                <View
+                                    style={{
+                                        flexDirection: "row",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        gap: spacing.xs,
+                                    }}
+                                >
+                                    <AppIcon
+                                        name="circle.fill"
+                                        size={7}
+                                        tone="warning"
+                                    />
+
+                                    <AppText
+                                        variant="caption"
+                                        tone="warning"
+                                    >
+                                        Unsaved changes
+                                    </AppText>
+                                </View>
+                            ) : null}
 
                             <AppButton
                                 label={

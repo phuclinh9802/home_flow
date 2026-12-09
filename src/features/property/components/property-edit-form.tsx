@@ -1,10 +1,11 @@
 
 import { useState } from "react";
-import { Keyboard } from "react-native";
+import { Alert, Keyboard } from "react-native";
 
 import type { Property } from "@/domain/models/property";
 import { toCents } from "@/domain/value-objects/money";
 import { useProperty } from "@/hooks/use-property";
+import { useToast } from "@/hooks/use-toast";
 
 import { PropertyFormLayout } from "./property-form-layout";
 
@@ -24,12 +25,14 @@ export function PropertyEditForm({
     clearSaveError,
   } = useProperty();
 
+  const { showToast } = useToast();
+
   const initialPrice =
     property.purchasePrice === null
       ? ""
       : (
-          toCents(property.purchasePrice) / 100
-        ).toFixed(2);
+        toCents(property.purchasePrice) / 100
+      ).toFixed(2);
 
   const initialDate = property.purchaseDate ?? "";
 
@@ -70,8 +73,15 @@ export function PropertyEditForm({
 
     if (success) {
       onClose();
+
+      showToast({
+        title: "Property updated",
+        tone: "success",
+        duration: 2500,
+      });
     }
   }
+
 
   function handleCancel(): void {
     if (isSaving) {
@@ -79,9 +89,34 @@ export function PropertyEditForm({
     }
 
     Keyboard.dismiss();
-    clearSaveError();
-    onClose();
+
+    function discardChanges(): void {
+      clearSaveError();
+      onClose();
+    }
+
+    if (!hasChanges) {
+      discardChanges();
+      return;
+    }
+
+    Alert.alert(
+      "Discard changes?",
+      "Your unsaved property changes will be lost.",
+      [
+        {
+          text: "Keep editing",
+          style: "cancel",
+        },
+        {
+          text: "Discard changes",
+          style: "destructive",
+          onPress: discardChanges,
+        },
+      ],
+    );
   }
+
 
   return (
     <PropertyFormLayout
@@ -101,6 +136,7 @@ export function PropertyEditForm({
         void handleSubmit();
       }}
       onCancel={handleCancel}
+      hasChanges={hasChanges}
     />
   );
 }

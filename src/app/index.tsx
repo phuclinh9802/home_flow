@@ -1,22 +1,48 @@
 
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
 import { AnimatedEntrance } from "@/components/motion/animated-entrance";
+
+import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
-import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { QuickAction } from "@/components/ui/quick-action";
 import { Screen } from "@/components/ui/screen";
+import { SectionHeader } from "@/components/ui/section-header";
+import { Separator } from "@/components/ui/separator";
+
+import { HomePropertyIdentity } from "@/features/home/components/home-property-identity";
+
 import { PropertyEditForm } from "@/features/property/components/property-edit-form";
 import { PropertyLoadError } from "@/features/property/components/property-load-error";
 import { PropertyLoading } from "@/features/property/components/property-loading";
 import { PropertyOverview } from "@/features/property/components/property-overview";
 import { PropertySetupForm } from "@/features/property/components/property-setup-form";
+
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { useProperty } from "@/hooks/use-property";
 
+function formatToday(): string {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(new Date());
+}
+
+function formatCurrentMonth(): string {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+  }).format(new Date());
+}
 
 export default function HomeScreen() {
-  const { spacing } = useHomeFlowTheme();
+  const router = useRouter();
+
+  const { colors, spacing, radius } =
+    useHomeFlowTheme();
 
   const {
     state,
@@ -34,6 +60,14 @@ export default function HomeScreen() {
   function handleCloseEdit(): void {
     clearSaveError();
     setIsEditing(false);
+  }
+
+  function handleOpenMoney(): void {
+    router.navigate("/money");
+  }
+
+  function handleOpenForecast(): void {
+    router.navigate("/forecast");
   }
 
   if (state.status === "loading") {
@@ -60,152 +94,240 @@ export default function HomeScreen() {
     );
   }
 
-  // Keep the existing dashboard return below.
   return (
     <Screen>
-      <View style={{ gap: spacing.xl }}>
-        {/* Header */}
+      <View style={{ gap: spacing.section }}>
+
+        {/* Dashboard identity */}
         <AnimatedEntrance index={0}>
           <View style={{ gap: spacing.xs }}>
             <AppText
-              variant="label"
+              variant="overline"
               tone="textSecondary"
             >
-              Welcome home
-            </AppText>
-
-            <AppText variant="h1">
-              {property.name}
+              {formatToday()}
             </AppText>
 
             <AppText
-              variant="body"
-              tone="textSecondary"
+              variant="h1"
+              accessibilityRole="header"
             >
-              {property.address}
+              Welcome home.
             </AppText>
           </View>
         </AnimatedEntrance>
 
-        {/* Monthly summary */}
+        {/* Property identity */}
         <AnimatedEntrance index={1}>
-          <Card
-            variant="primary"
-            style={{
-              padding: spacing.xl,
-              gap: spacing.md,
-            }}
-          >
-            <AppText
-              variant="label"
-              tone="onPrimaryMuted"
-            >
-              Monthly net cash outflow
-            </AppText>
-
-            <AppText
-              variant="display"
-              tone="onPrimary"
-            >
-              $0.00
-            </AppText>
-
-            <AppText
-              variant="caption"
-              tone="onPrimaryMuted"
-            >
-              No transactions recorded yet
-            </AppText>
-          </Card>
+          <HomePropertyIdentity
+            property={property}
+            onPress={handleEdit}
+          />
         </AnimatedEntrance>
 
-        {/* Financial metrics */}
-        <View
-          style={{
-            flexDirection: "row",
-            gap: spacing.md,
-          }}
-        >
-          <AnimatedEntrance
-            index={2}
-            style={{ flex: 1 }}
-          >
-            <Card
+        {/* Financial overview */}
+        <AnimatedEntrance index={2}>
+          <View style={{ gap: spacing.lg }}>
+            <View style={{ gap: spacing.xs }}>
+              <AppText
+                variant="overline"
+                tone="textSecondary"
+              >
+                {formatCurrentMonth()} · Net cash outflow
+              </AppText>
+
+              <AppText variant="display">
+                —
+              </AppText>
+
+              <AppText
+                variant="bodySmall"
+                tone="textSecondary"
+              >
+                Financial overview coming soon.
+              </AppText>
+            </View>
+
+            <View
               style={{
-                flex: 1,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: spacing.md,
+                padding: spacing.md,
+                backgroundColor: colors.primarySoft,
+                borderRadius: radius.md,
+              }}
+            >
+              <AppIcon
+                name="chart.line.uptrend.xyaxis"
+                size={22}
+                tone="primaryLight"
+              />
+
+              <View
+                style={{
+                  flex: 1,
+                  gap: spacing.xxs,
+                }}
+              >
+                <AppText variant="label">
+                  {"Understand your home's finances"}
+                </AppText>
+
+                <AppText
+                  variant="caption"
+                  tone="textSecondary"
+                >
+                  Track income, payments and the
+                  cost of homeownership.
+                </AppText>
+              </View>
+            </View>
+
+            <Separator />
+
+            <View
+              style={{
+                flexDirection: "row",
+                gap: spacing.lg,
+              }}
+            >
+              <View
+                style={{
+                  flex: 1,
+                  gap: spacing.xs,
+                }}
+              >
+                <AppText
+                  variant="caption"
+                  tone="textSecondary"
+                >
+                  Cash inflow
+                </AppText>
+
+                <AppText variant="metric">
+                  —
+                </AppText>
+              </View>
+
+              <Separator orientation="vertical" />
+
+              <View
+                style={{
+                  flex: 1,
+                  gap: spacing.xs,
+                }}
+              >
+                <AppText
+                  variant="caption"
+                  tone="textSecondary"
+                >
+                  Cash outflow
+                </AppText>
+
+                <AppText variant="metric">
+                  —
+                </AppText>
+              </View>
+            </View>
+          </View>
+        </AnimatedEntrance>
+
+        <Separator />
+
+        {/* Quick navigation */}
+        <AnimatedEntrance index={3}>
+          <View style={{ gap: spacing.md }}>
+            <SectionHeader title="Quick actions" />
+
+            <View
+              style={{
+                flexDirection: "row",
                 gap: spacing.sm,
               }}
             >
-              <AppText
-                variant="caption"
-                tone="textSecondary"
-              >
-                Expenses
-              </AppText>
+              <QuickAction
+                label="Money"
+                icon="wallet.bifold.fill"
+                onPress={handleOpenMoney}
+              />
 
-              <AppText variant="h2">
-                $0.00
-              </AppText>
-            </Card>
-          </AnimatedEntrance>
+              <QuickAction
+                label="Forecast"
+                icon="chart.line.uptrend.xyaxis"
+                onPress={handleOpenForecast}
+              />
 
-          <AnimatedEntrance
-            index={3}
-            style={{ flex: 1 }}
-          >
-            <Card
-              style={{
-                flex: 1,
-                gap: spacing.sm,
-              }}
-            >
-              <AppText
-                variant="caption"
-                tone="textSecondary"
-              >
-                Rental income
-              </AppText>
+              <QuickAction
+                label="Property"
+                icon="house.fill"
+                onPress={handleEdit}
+              />
+            </View>
+          </View>
+        </AnimatedEntrance>
 
-              <AppText variant="h2">
-                $0.00
-              </AppText>
-            </Card>
-          </AnimatedEntrance>
-        </View>
+        <Separator />
 
-        {/* Property overview */}
+        {/* Recent financial activity */}
         <AnimatedEntrance index={4}>
+          <View style={{ gap: spacing.sm }}>
+            <SectionHeader
+              title="Recent activity"
+              actionLabel="Money"
+              onAction={handleOpenMoney}
+            />
+
+            <EmptyState
+              icon="list.bullet.rectangle"
+              title="Your financial timeline"
+              description="Recorded expenses, rental income and other payments will appear here once financial tracking is connected."
+            />
+          </View>
+        </AnimatedEntrance>
+
+        <Separator />
+
+        {/* Property information */}
+        <AnimatedEntrance index={5}>
           <PropertyOverview
             property={property}
             onEdit={handleEdit}
           />
         </AnimatedEntrance>
 
-        {/* Recent activity */}
-        <AnimatedEntrance index={5}>
-          <View style={{ gap: spacing.md }}>
-            <AppText variant="h3">
-              Recent activity
+        {/* Product signature */}
+        <AnimatedEntrance index={6}>
+          <View
+            style={{
+              alignItems: "center",
+              gap: spacing.xs,
+              paddingVertical: spacing.lg,
+            }}
+          >
+            <AppIcon
+              name="house"
+              size={18}
+              tone="textTertiary"
+            />
+
+            <AppText
+              variant="overline"
+              tone="textTertiary"
+            >
+              HomeFlow
             </AppText>
 
-            <Card
-              variant="outlined"
-              style={{
-                padding: spacing.xl,
-                alignItems: "center",
-              }}
+            <AppText
+              variant="micro"
+              tone="textTertiary"
             >
-              <AppText
-                variant="caption"
-                tone="textSecondary"
-              >
-                Your transactions will appear here.
-              </AppText>
-            </Card>
+              Own better. Live better.
+            </AppText>
           </View>
         </AnimatedEntrance>
+
       </View>
     </Screen>
   );
-
 }

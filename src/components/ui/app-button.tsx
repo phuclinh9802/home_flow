@@ -28,7 +28,13 @@ const AnimatedPressable =
 type AppButtonProps = {
     label: string;
     onPress: () => void;
-    variant?: "primary" | "secondary";
+    variant?:
+    | "primary"
+    | "secondary"
+    | "ghost"
+    | "destructive";
+    size?: "small" | "medium" | "large";
+    shape?: "rounded" | "pill";
     disabled?: boolean;
     loading?: boolean;
     loadingLabel?: string;
@@ -39,6 +45,8 @@ export function AppButton({
     label,
     onPress,
     variant = "primary",
+    size = "large",
+    shape = "rounded",
     disabled = false,
     loading = false,
     loadingLabel,
@@ -48,15 +56,57 @@ export function AppButton({
         useHomeFlowTheme();
 
     const isDisabled = disabled || loading;
-    const isPrimary = variant === "primary";
+    const appearance = {
+        primary: {
+            backgroundColor: colors.primary,
+            borderColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            tone: "onPrimary",
+        },
+        secondary: {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            foregroundColor: colors.text,
+            tone: "text",
+        },
+        ghost: {
+            backgroundColor: "transparent",
+            borderColor: "transparent",
+            foregroundColor: colors.success,
+            tone: "success",
+        },
+        destructive: {
+            backgroundColor: colors.errorSoft,
+            borderColor: "transparent",
+            foregroundColor: colors.error,
+            tone: "error",
+        },
+    } as const;
+
+    const dimensions = {
+        small: {
+            minHeight: 44,
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.sm,
+        },
+        medium: {
+            minHeight: 48,
+            paddingHorizontal: spacing.lg,
+            paddingVertical: spacing.sm,
+        },
+        large: {
+            minHeight: 52,
+            paddingHorizontal: spacing.xl,
+            paddingVertical: spacing.md,
+        },
+    } as const;
+
+    const currentAppearance = appearance[variant];
+    const currentDimensions = dimensions[size];
 
     const scale = useSharedValue<number>(
         HomeFlowMotion.scale.normal,
     );
-
-    const foregroundColor = isPrimary
-        ? colors.onPrimary
-        : colors.text;
 
     const animatedStyle = useAnimatedStyle(() => ({
         transform: [{ scale: scale.value }],
@@ -112,19 +162,17 @@ export function AppButton({
             onPressOut={handlePressOut}
             style={[
                 {
-                    minHeight: 52,
+                    ...currentDimensions,
                     justifyContent: "center",
                     alignItems: "center",
-                    paddingHorizontal: spacing.xl,
-                    paddingVertical: spacing.md,
-                    borderRadius: radius.lg,
+                    borderRadius:
+                        shape === "pill"
+                            ? radius.full
+                            : radius.lg,
                     borderWidth: 1,
-                    borderColor: isPrimary
-                        ? colors.primary
-                        : colors.border,
-                    backgroundColor: isPrimary
-                        ? colors.primary
-                        : colors.surface,
+                    borderColor: currentAppearance.borderColor,
+                    backgroundColor:
+                        currentAppearance.backgroundColor,
                     opacity: isDisabled ? 0.6 : 1,
                 },
                 style,
@@ -142,13 +190,13 @@ export function AppButton({
                 {loading ? (
                     <ActivityIndicator
                         size="small"
-                        color={foregroundColor}
+                        color={currentAppearance.foregroundColor}
                     />
                 ) : null}
 
                 <AppText
                     variant="label"
-                    tone={isPrimary ? "onPrimary" : "text"}
+                    tone={currentAppearance.tone}
                     style={{ textAlign: "center" }}
                 >
                     {loading ? loadingLabel ?? label : label}

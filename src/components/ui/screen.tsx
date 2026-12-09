@@ -13,20 +13,31 @@ import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 type ScreenProps = {
   children: ReactNode;
   scrollable?: boolean;
+  horizontalPadding?: boolean;
+  topPadding?: boolean;
+  bottomPadding?: number;
   style?: StyleProp<ViewStyle>;
 };
 
 export function Screen({
   children,
   scrollable = true,
+  horizontalPadding = true,
+  topPadding = true,
+  bottomPadding,
   style,
 }: ScreenProps) {
   const { colors, spacing } = useHomeFlowTheme();
 
   const contentStyle: ViewStyle = {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xxxl + 48
+    paddingHorizontal: horizontalPadding
+      ? spacing.screen
+      : 0,
+    paddingTop: topPadding
+      ? spacing.md
+      : 0,
+    paddingBottom:
+      bottomPadding ?? spacing.xxxl + 48,
   };
 
   return (

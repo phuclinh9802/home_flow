@@ -1,16 +1,13 @@
 
-import {
-    Text,
-    type TextProps,
-} from "react-native";
+import { Text, type TextProps } from "react-native";
 
 import {
-    HomeFlowTypography,
-    type HomeFlowPalette,
+  HomeFlowTypography,
+  type HomeFlowPalette,
 } from "@/constants/homeflow-theme";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
-type AppTextProps = TextProps & {
+export type AppTextProps = TextProps & {
   variant?: keyof typeof HomeFlowTypography;
   tone?: keyof HomeFlowPalette;
 };
@@ -23,20 +20,13 @@ export function AppText({
 }: AppTextProps) {
   const { colors, typography } = useHomeFlowTheme();
 
-  const { fontSize, fontWeight } = typography[variant];
-
   return (
     <Text
       {...props}
       style={[
+        typography[variant],
         {
-          fontSize,
-          fontWeight,
           color: colors[tone],
-          fontVariant:
-            variant === "display"
-              ? ["tabular-nums"]
-              : undefined,
         },
         style,
       ]}

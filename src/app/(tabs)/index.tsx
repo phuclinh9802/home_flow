@@ -6,7 +6,9 @@ import { AnimatedEntrance } from "@/components/motion/animated-entrance";
 
 import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
-import { EmptyState } from "@/components/ui/empty-state";
+import { useFinancialDashboard } from "@/features/finance/hooks/use-financial-dashboard";
+import { HomeFinancialOverview } from "@/features/home/components/home-financial-overview";
+import { HomeRecentActivity } from "@/features/home/components/home-recent-activity";
 import { QuickAction } from "@/components/ui/quick-action";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -30,16 +32,12 @@ function formatToday(): string {
   }).format(new Date());
 }
 
-function formatCurrentMonth(): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-  }).format(new Date());
-}
+
 
 export default function HomeScreen() {
   const router = useRouter();
 
-  const { colors, spacing, radius } =
+  const { spacing } =
     useHomeFlowTheme();
 
   const {
@@ -48,7 +46,18 @@ export default function HomeScreen() {
   } = useProperty();
 
 
-function handleEdit(): void {
+  const propertyId =
+    state.status === "ready"
+      ? state.property.id
+      : null;
+
+  const {
+    state: financialState,
+    month,
+    refresh,
+  } = useFinancialDashboard(propertyId);
+
+  function handleEdit(): void {
   clearSaveError();
   router.push("/property/edit");
 }
@@ -108,110 +117,11 @@ function handleEdit(): void {
 
         {/* Financial overview */}
         <AnimatedEntrance index={2}>
-          <View style={{ gap: spacing.lg }}>
-            <View style={{ gap: spacing.xs }}>
-              <AppText
-                variant="overline"
-                tone="textSecondary"
-              >
-                {formatCurrentMonth()} · Net cash outflow
-              </AppText>
-
-              <AppText variant="display">
-                —
-              </AppText>
-
-              <AppText
-                variant="bodySmall"
-                tone="textSecondary"
-              >
-                Financial overview coming soon.
-              </AppText>
-            </View>
-
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing.md,
-                padding: spacing.md,
-                backgroundColor: colors.primarySoft,
-                borderRadius: radius.md,
-              }}
-            >
-              <AppIcon
-                name="chart.line.uptrend.xyaxis"
-                size={22}
-                tone="primaryLight"
-              />
-
-              <View
-                style={{
-                  flex: 1,
-                  gap: spacing.xxs,
-                }}
-              >
-                <AppText variant="label">
-                  {"Understand your home's finances"}
-                </AppText>
-
-                <AppText
-                  variant="caption"
-                  tone="textSecondary"
-                >
-                  Track income, payments and the
-                  cost of homeownership.
-                </AppText>
-              </View>
-            </View>
-
-            <Separator />
-
-            <View
-              style={{
-                flexDirection: "row",
-                gap: spacing.lg,
-              }}
-            >
-              <View
-                style={{
-                  flex: 1,
-                  gap: spacing.xs,
-                }}
-              >
-                <AppText
-                  variant="caption"
-                  tone="textSecondary"
-                >
-                  Cash inflow
-                </AppText>
-
-                <AppText variant="metric">
-                  —
-                </AppText>
-              </View>
-
-              <Separator orientation="vertical" />
-
-              <View
-                style={{
-                  flex: 1,
-                  gap: spacing.xs,
-                }}
-              >
-                <AppText
-                  variant="caption"
-                  tone="textSecondary"
-                >
-                  Cash outflow
-                </AppText>
-
-                <AppText variant="metric">
-                  —
-                </AppText>
-              </View>
-            </View>
-          </View>
+          <HomeFinancialOverview
+            state={financialState}
+            month={month}
+            onRetry={refresh}
+          />
         </AnimatedEntrance>
 
         <Separator />
@@ -252,19 +162,10 @@ function handleEdit(): void {
 
         {/* Recent financial activity */}
         <AnimatedEntrance index={4}>
-          <View style={{ gap: spacing.sm }}>
-            <SectionHeader
-              title="Recent activity"
-              actionLabel="Money"
-              onAction={handleOpenMoney}
-            />
-
-            <EmptyState
-              icon="list.bullet.rectangle"
-              title="Your financial timeline"
-              description="Recorded expenses, rental income and other payments will appear here once financial tracking is connected."
-            />
-          </View>
+          <HomeRecentActivity
+            state={financialState}
+            onOpenMoney={handleOpenMoney}
+          />
         </AnimatedEntrance>
 
         <Separator />

@@ -1,8 +1,8 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 
+import { FinancialDashboardService } from "@/application/services/financial-dashboard.service";
 import { PropertyService } from "@/application/services/property.service";
 import { TransactionService } from "@/application/services/transaction.service";
-
 import { CategoryRepository } from "@/data/repositories/category.repository";
 import { PropertyRepository } from "@/data/repositories/property.repository";
 import { TransactionRepository } from "@/data/repositories/transaction.repository";
@@ -32,9 +32,15 @@ export function createServices(db: SQLiteDatabase) {
     clock,
   );
 
+  const financialDashboardService =
+  new FinancialDashboardService(
+    transactionService,
+  );
+
   return {
     propertyService,
     transactionService,
+    financialDashboardService,
   };
 }
 

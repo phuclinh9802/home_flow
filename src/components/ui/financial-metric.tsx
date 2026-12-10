@@ -1,18 +1,17 @@
 
 import {
-    View,
-    type StyleProp,
-    type ViewStyle,
+  View,
+  type StyleProp,
+  type ViewStyle,
 } from "react-native";
 
-import { AppText } from "./app-text";
+import { AnimatedMoney } from "@/components/motion/animated-money";
 
-import {
-    formatMoney,
-    type Money,
-} from "@/domain/value-objects/money";
+import type { Money } from "@/domain/value-objects/money";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+
+import { AppText } from "./app-text";
 
 type FinancialMetricProps = {
   label: string;
@@ -20,6 +19,7 @@ type FinancialMetricProps = {
   size?: "hero" | "large" | "compact";
   tone?: "text" | "success" | "warning" | "error";
   description?: string;
+  animated?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -35,6 +35,7 @@ export function FinancialMetric({
   size = "compact",
   tone = "text",
   description,
+  animated = true,
   style,
 }: FinancialMetricProps) {
   const { spacing } = useHomeFlowTheme();
@@ -42,9 +43,7 @@ export function FinancialMetric({
   return (
     <View
       style={[
-        {
-          gap: spacing.xxs,
-        },
+        { gap: spacing.xxs },
         style,
       ]}
     >
@@ -59,12 +58,15 @@ export function FinancialMetric({
         {label}
       </AppText>
 
-      <AppText
+      <AnimatedMoney
+        amount={amount}
         variant={typographyBySize[size]}
         tone={tone}
-      >
-        {formatMoney(amount)}
-      </AppText>
+        animated={animated}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        numberOfLines={1}
+      />
 
       {description ? (
         <AppText

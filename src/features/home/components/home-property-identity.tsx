@@ -1,5 +1,7 @@
 
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+
+import { MotionPressable } from "@/components/motion/motion-pressable";
 
 import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
@@ -21,65 +23,117 @@ export function HomePropertyIdentity({
     useHomeFlowTheme();
 
   return (
-    <Pressable
+    <MotionPressable
       accessibilityRole="button"
       accessibilityLabel={`Manage ${property.name}`}
       accessibilityHint="Opens property editing"
       onPress={onPress}
-      style={({ pressed }) => ({
-        flexDirection: "row",
-        alignItems: "center",
-        gap: spacing.md,
-        padding: spacing.md,
-        borderRadius: radius.lg,
-        backgroundColor: pressed
-          ? colors.surfaceSecondary
-          : colors.surface,
-        borderWidth: 1,
-        borderColor: colors.separator,
-      })}
+      style={{
+        backgroundColor: colors.primary,
+        borderRadius: radius.xl,
+        padding: spacing.lg,
+        overflow: "hidden",
+        gap: spacing.lg,
+      }}
     >
       <View
+        pointerEvents="none"
+        accessible={false}
         style={{
-          width: 52,
-          height: 52,
-          borderRadius: radius.md,
-          backgroundColor: colors.primarySoft,
-          alignItems: "center",
-          justifyContent: "center",
+          position: "absolute",
+          width: 220,
+          height: 220,
+          borderRadius: 110,
+          borderWidth: 1,
+          borderColor: colors.onPrimary,
+          opacity: 0.08,
+          right: -85,
+          top: -90,
         }}
-      >
-        <AppIcon
-          name="house.fill"
-          size={25}
-          tone="primaryLight"
-        />
-      </View>
+      />
+
+      <View
+        pointerEvents="none"
+        accessible={false}
+        style={{
+          position: "absolute",
+          width: 170,
+          height: 170,
+          borderRadius: 85,
+          borderWidth: 1,
+          borderColor: colors.onPrimary,
+          opacity: 0.06,
+          right: -60,
+          top: -65,
+        }}
+      />
 
       <View
         style={{
-          flex: 1,
-          gap: spacing.xxs,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
         }}
       >
-        <AppText variant="h3">
+        <View
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: radius.lg,
+            backgroundColor: "rgba(255,255,255,0.10)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <AppIcon
+            name="house.fill"
+            size={24}
+            tone="onPrimary"
+          />
+        </View>
+
+        <View
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: radius.full,
+            backgroundColor: "rgba(255,255,255,0.08)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <AppIcon
+            name="arrow.up.right"
+            size={15}
+            tone="onPrimary"
+          />
+        </View>
+      </View>
+
+      <View style={{ gap: spacing.xs }}>
+        <AppText
+          variant="overline"
+          tone="onPrimaryMuted"
+        >
+          Your property
+        </AppText>
+
+        <AppText
+          variant="h2"
+          tone="onPrimary"
+          numberOfLines={2}
+        >
           {property.name}
         </AppText>
 
         <AppText
-          variant="caption"
-          tone="textSecondary"
+          variant="bodySmall"
+          tone="onPrimaryMuted"
           numberOfLines={2}
         >
           {property.address}
         </AppText>
       </View>
-
-      <AppIcon
-        name="chevron.right"
-        size={15}
-        tone="textSecondary"
-      />
-    </Pressable>
+    </MotionPressable>
   );
 }

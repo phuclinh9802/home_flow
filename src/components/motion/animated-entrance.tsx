@@ -1,16 +1,19 @@
 
-import type { ReactNode } from "react";
+import {
+  useState,
+  type ReactNode,
+} from "react";
 
 import {
-    View,
-    type StyleProp,
-    type ViewStyle,
+  View,
+  type StyleProp,
+  type ViewStyle,
 } from "react-native";
 
 import Animated, {
-    Easing,
-    FadeInDown,
-    ReduceMotion,
+  Easing,
+  FadeInDown,
+  ReduceMotion,
 } from "react-native-reanimated";
 
 import { HomeFlowMotion } from "@/constants/homeflow-motion";
@@ -33,11 +36,11 @@ export function AnimatedEntrance({
 }: AnimatedEntranceProps) {
   const { isRevealed } = useStartup();
 
+  const [shouldAnimate] = useState(() => !isRevealed);
+
   const entering = FadeInDown
     .duration(duration)
-    .delay(
-      index * HomeFlowMotion.stagger.normal,
-    )
+    .delay(index * HomeFlowMotion.stagger.normal)
     .easing(Easing.out(Easing.cubic))
     .withInitialValues({
       opacity: 0,
@@ -49,7 +52,11 @@ export function AnimatedEntrance({
     <View style={style}>
       {isRevealed ? (
         <Animated.View
-          entering={entering}
+          entering={
+            shouldAnimate
+              ? entering
+              : undefined
+          }
           style={{ flexGrow: 1 }}
         >
           {children}

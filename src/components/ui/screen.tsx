@@ -12,6 +12,7 @@ import {
   SafeAreaView,
 } from "react-native-safe-area-context";
 
+import { AnimatedPage } from "@/components/motion/animated-page";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 type ScreenProps = {
@@ -21,6 +22,7 @@ type ScreenProps = {
   horizontalPadding?: boolean;
   topPadding?: boolean;
   bottomPadding?: number;
+  animated?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -31,12 +33,14 @@ export function Screen({
   horizontalPadding = true,
   topPadding = true,
   bottomPadding,
+  animated,
   style,
 }: ScreenProps) {
   const { colors, spacing } =
     useHomeFlowTheme();
 
   const isStack = layout === "stack";
+  const shouldAnimate = animated ?? false;
 
   const contentStyle: ViewStyle = {
     paddingHorizontal: horizontalPadding
@@ -48,10 +52,7 @@ export function Screen({
       : 0,
 
     paddingBottom:
-      bottomPadding ??
-      (isStack
-        ? spacing.xl
-        : spacing.xxxl + 48),
+      bottomPadding ?? spacing.xl,
   };
 
   return (
@@ -66,29 +67,31 @@ export function Screen({
         backgroundColor: colors.background,
       }}
     >
-      {scrollable ? (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          contentContainerStyle={[
-            contentStyle,
-            style,
-          ]}
-        >
-          {children}
-        </ScrollView>
-      ) : (
-        <View
-          style={[
-            { flex: 1 },
-            contentStyle,
-            style,
-          ]}
-        >
-          {children}
-        </View>
-      )}
+      <AnimatedPage enabled={shouldAnimate}>
+        {scrollable ? (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            contentContainerStyle={[
+              contentStyle,
+              style,
+            ]}
+          >
+            {children}
+          </ScrollView>
+        ) : (
+          <View
+            style={[
+              { flex: 1 },
+              contentStyle,
+              style,
+            ]}
+          >
+            {children}
+          </View>
+        )}
+      </AnimatedPage>
     </SafeAreaView>
   );
 }

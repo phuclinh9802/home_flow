@@ -4,15 +4,17 @@ export const HomeFlowMotion = {
     instant: 80,
     fast: 120,
     normal: 250,
-    entrance: 450,
+    entrance: 350,
+    page: 220,
+    exit: 180,
     slow: 600,
     counter: 800,
   },
 
   stagger: {
-    fast: 40,
-    normal: 70,
-    relaxed: 100,
+    fast: 25,
+    normal: 35,
+    relaxed: 60,
   },
 
   distance: {

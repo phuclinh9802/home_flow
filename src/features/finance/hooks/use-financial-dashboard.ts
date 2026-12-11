@@ -1,7 +1,7 @@
 
 import {
-    useCallback,
-    useState,
+  useCallback,
+  useState,
 } from "react";
 
 import { useFocusEffect } from "expo-router";
@@ -46,10 +46,14 @@ export function useFinancialDashboard(
   const { financialDashboardService } =
     useAppServices();
 
-  const [revision, setRevision] = useState(0);
+  const [revision, setRevision] =
+    useState(0);
 
   const [result, setResult] =
     useState<DashboardResult | null>(null);
+
+  const [isRefreshing, setIsRefreshing] =
+    useState(false);
 
   const month =
     selectedMonth ?? getLocalMonth();
@@ -61,6 +65,7 @@ export function useFinancialDashboard(
   useFocusEffect(
     useCallback(() => {
       if (propertyId === null) {
+        setIsRefreshing(false);
         return;
       }
 
@@ -72,9 +77,25 @@ export function useFinancialDashboard(
         revision,
       };
 
-      setResult({
-        request,
-        state: { status: "loading" },
+      setIsRefreshing(true);
+
+      setResult((previous) => {
+        const canPreserve =
+          previous !== null &&
+          previous.request.propertyId ===
+            request.propertyId &&
+          previous.request.month ===
+            request.month &&
+          previous.state.status === "ready";
+
+        if (canPreserve) {
+          return previous;
+        }
+
+        return {
+          request,
+          state: { status: "loading" },
+        };
       });
 
       async function loadDashboard() {
@@ -117,6 +138,10 @@ export function useFinancialDashboard(
                 "Unable to load your financial records.",
             },
           });
+        } finally {
+          if (isActive) {
+            setIsRefreshing(false);
+          }
         }
       }
 
@@ -140,8 +165,7 @@ export function useFinancialDashboard(
   } else if (
     result === null ||
     result.request.propertyId !== propertyId ||
-    result.request.month !== month ||
-    result.request.revision !== revision
+    result.request.month !== month
   ) {
     state = { status: "loading" };
   } else {
@@ -152,5 +176,7 @@ export function useFinancialDashboard(
     state,
     month,
     refresh,
+    isRefreshing:
+      propertyId !== null && isRefreshing,
   };
 }

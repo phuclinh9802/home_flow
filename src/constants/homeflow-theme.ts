@@ -143,14 +143,14 @@ export const HomeFlowRadius = {
   full: 999,
 } as const;
 
+
 export const HomeFlowTypography = {
   display: {
-    fontSize: 42,
+    fontSize: 36,
     fontWeight: "600",
-    lineHeight: 50,
-    letterSpacing: -1.8,
+    lineHeight: 44,
+    letterSpacing: -1.4,
     fontVariant: ["tabular-nums"],
-
   },
 
   currencyInput: {
@@ -162,47 +162,47 @@ export const HomeFlowTypography = {
   },
 
   financial: {
-    fontSize: 36,
+    fontSize: 30,
     fontWeight: "600",
-    lineHeight: 44,
-    letterSpacing: -1.4,
+    lineHeight: 38,
+    letterSpacing: -1.0,
     fontVariant: ["tabular-nums"],
   },
 
   h1: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: "700",
-    lineHeight: 40,
-    letterSpacing: -1.1,
+    lineHeight: 36,
+    letterSpacing: -0.9,
   },
 
   h2: {
-    fontSize: 24,
+    fontSize: 23,
     fontWeight: "600",
     lineHeight: 30,
     letterSpacing: -0.6,
   },
 
   h3: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: "600",
-    lineHeight: 26,
+    lineHeight: 25,
     letterSpacing: -0.4,
   },
 
   metric: {
-    fontSize: 24,
+    fontSize: 21,
     fontWeight: "600",
-    lineHeight: 30,
-    letterSpacing: -0.7,
+    lineHeight: 28,
+    letterSpacing: -0.5,
     fontVariant: ["tabular-nums"],
   },
 
   amount: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "600",
     lineHeight: 22,
-    letterSpacing: -0.3,
+    letterSpacing: -0.2,
     fontVariant: ["tabular-nums"],
   },
 
@@ -234,7 +234,7 @@ export const HomeFlowTypography = {
     fontSize: 11,
     fontWeight: "600",
     lineHeight: 16,
-    letterSpacing: 1,
+    letterSpacing: 0.8,
     textTransform: "uppercase",
   },
 

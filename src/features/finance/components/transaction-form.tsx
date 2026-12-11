@@ -252,12 +252,11 @@ export function TransactionForm({
               label="Transaction date"
               required
               value={values.date}
-              onChange={(value) =>
-                setField("date", value)
-              }
+              onChange={(value) => setField("date", value)}
               variant="underline"
               disabled={isSaving}
               error={errors.date}
+              showQuickActions={true}
             />
 
             <AppInput

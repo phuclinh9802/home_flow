@@ -88,9 +88,6 @@ export function DatePickerField({
 
     const presets = getDatePresets();
 
-    const [showCalendar, setShowCalendar] =
-        useState(true);
-
     function isSelectable(date: string): boolean {
         if (!isValidCalendarDate(date)) {
             return false;
@@ -127,7 +124,6 @@ export function DatePickerField({
         }
 
         setDraftDate(initialDate);
-        setShowCalendar(!showQuickActions);
         setIsOpen(true);
     }
 
@@ -373,19 +369,16 @@ export function DatePickerField({
                                                     selected: isSelected,
                                                     disabled: isDisabled,
                                                 }}
-                                                onPress={() => {
-                                                    selectDate(preset.date);
-                                                    setShowCalendar(false);
-                                                }}
+                                                onPress={() => selectDate(preset.date)}
                                                 style={({ pressed }) => ({
-                                                    width: "48%",
+                                                    flexBasis: "30%",
                                                     flexGrow: 1,
-                                                    minHeight: 52,
-                                                    padding: spacing.md,
+                                                    minHeight: 44,
+                                                    padding: spacing.sm,
 
                                                     flexDirection: "row",
                                                     alignItems: "center",
-                                                    justifyContent: "space-between",
+                                                    justifyContent: "center",
 
                                                     borderRadius: radius.lg,
                                                     borderWidth: 1,
@@ -406,93 +399,20 @@ export function DatePickerField({
                                                 })}
                                             >
                                                 <AppText
-                                                    variant="bodySmall"
-                                                    tone={
-                                                        isSelected
-                                                            ? "primaryLight"
-                                                            : "text"
-                                                    }
-                                                    style={{ flex: 1 }}
+                                                    variant="caption"
+                                                    tone={isSelected ? "primaryLight" : "text"}
+                                                    style={{
+                                                        flex: 1,
+                                                        textAlign: "center",
+                                                        fontWeight: isSelected ? "600" : "400",
+                                                    }}
                                                 >
                                                     {preset.label}
                                                 </AppText>
-
-                                                {isSelected ? (
-                                                    <AppIcon
-                                                        name="checkmark.circle.fill"
-                                                        size={18}
-                                                        tone="primaryLight"
-                                                    />
-                                                ) : null}
                                             </Pressable>
                                         );
                                     })}
                                 </View>
-
-                                <Pressable
-                                    disabled={disabled}
-                                    accessibilityRole="button"
-                                    accessibilityState={{
-                                        expanded: showCalendar,
-                                        disabled,
-                                    }}
-                                    onPress={() =>
-                                        setShowCalendar((previous) => !previous)
-                                    }
-                                    style={{
-                                        flexDirection: "row",
-                                        alignItems: "center",
-                                        gap: spacing.md,
-                                        minHeight: 52,
-                                        padding: spacing.md,
-                                        backgroundColor: colors.surface,
-                                        borderRadius: radius.lg,
-                                        borderWidth: 1,
-                                        borderColor: colors.border,
-                                    }}
-                                >
-                                    <AppIcon
-                                        name="calendar"
-                                        size={22}
-                                        tone="primaryLight"
-                                    />
-
-                                    <AppText
-                                        variant="body"
-                                        style={{ flex: 1 }}
-                                    >
-                                        Custom date
-                                    </AppText>
-
-                                    <AppIcon
-                                        name={
-                                            showCalendar
-                                                ? "chevron.up"
-                                                : "chevron.down"
-                                        }
-                                        size={14}
-                                        tone="textSecondary"
-                                    />
-                                </Pressable>
-                            </View>
-                        ) : null}
-
-                        {isOpen && showCalendar ? (
-                            <View
-                                style={{
-                                    backgroundColor: colors.surface,
-                                    borderRadius: radius.xl,
-                                    padding: spacing.sm,
-                                    borderWidth: 1,
-                                    borderColor: colors.border,
-                                }}
-                            >
-                                <CalendarPicker
-                                    value={draftDate}
-                                    onChange={selectDate}
-                                    minimumDate={minimumDate}
-                                    maximumDate={maximumDate}
-                                />
                             </View>
                         ) : null}
 

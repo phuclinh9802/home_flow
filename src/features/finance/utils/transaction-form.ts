@@ -1,0 +1,122 @@
+
+import type {
+    CreateTransactionInput,
+} from "@/application/services/transaction.service";
+
+import {
+    isValidCalendarDate,
+} from "@/domain/utils/calendar-date";
+
+import {
+    getLocalDate,
+} from "@/domain/utils/local-calendar";
+
+import {
+    fromDollars,
+    toCents,
+} from "@/domain/value-objects/money";
+
+import type {
+    TransactionKind,
+} from "./transaction-kind";
+
+export type TransactionFormValues = {
+  kind: TransactionKind;
+  categoryId: string;
+  amount: string;
+  description: string;
+  date: string;
+  notes: string;
+};
+
+export type TransactionFormErrors = Partial<
+  Record<
+    Exclude<keyof TransactionFormValues, "kind">,
+    string
+  >
+>;
+
+export function createInitialTransactionForm(
+  date: string = getLocalDate(),
+): TransactionFormValues {
+  return {
+    kind: "expense",
+    categoryId: "",
+    amount: "",
+    description: "",
+    date,
+    notes: "",
+  };
+}
+
+export function validateTransactionForm(
+  values: TransactionFormValues,
+): TransactionFormErrors {
+  const errors: TransactionFormErrors = {};
+
+  if (!values.categoryId.trim()) {
+    errors.categoryId = "Select a category.";
+  }
+
+  const amount = values.amount.trim();
+
+  if (!amount) {
+    errors.amount = "Enter an amount.";
+  } else {
+    try {
+      if (toCents(fromDollars(amount)) <= 0) {
+        errors.amount =
+          "Amount must be greater than zero.";
+      }
+    } catch {
+      errors.amount =
+        "Enter a valid amount with up to two decimal places.";
+    }
+  }
+
+  const description = values.description.trim();
+
+  if (!description) {
+    errors.description = "Enter a description.";
+  } else if (description.length > 200) {
+    errors.description =
+      "Description must not exceed 200 characters.";
+  }
+
+  if (!isValidCalendarDate(values.date.trim())) {
+    errors.date = "Enter a valid YYYY-MM-DD date.";
+  }
+
+  if (values.notes.trim().length > 1000) {
+    errors.notes =
+      "Notes must not exceed 1000 characters.";
+  }
+
+  return errors;
+}
+
+export function toCreateTransactionInput(
+  values: TransactionFormValues,
+): CreateTransactionInput {
+  return {
+    categoryId: values.categoryId.trim(),
+    amount: values.amount.trim(),
+    description: values.description.trim(),
+    date: values.date.trim(),
+    notes: values.notes.trim() || null,
+  };
+}
+
+export function hasTransactionFormChanges(
+  values: TransactionFormValues,
+  initial: TransactionFormValues,
+): boolean {
+  return (
+    values.kind !== initial.kind ||
+    values.categoryId !== initial.categoryId ||
+    values.amount !== initial.amount ||
+    values.description !== initial.description ||
+    values.date !== initial.date ||
+    values.notes !== initial.notes
+  );
+}

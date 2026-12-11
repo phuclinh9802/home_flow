@@ -1,6 +1,6 @@
 
-import type { ComponentProps } from "react";
 import { View } from "react-native";
+import { getCategoryIcon } from "../utils/category-icon";
 
 import type { DashboardTransaction } from "@/application/services/financial-dashboard.service";
 
@@ -14,33 +14,6 @@ import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 type TransactionRowProps = {
   entry: DashboardTransaction;
-};
-
-type IconName =
-  ComponentProps<typeof AppIcon>["name"];
-
-const CATEGORY_ICONS: Record<
-  string,
-  IconName
-> = {
-  "rental-income": "house.fill",
-  "utility-reimbursement": "arrow.down.left",
-  "mortgage-interest": "house.fill",
-  "mortgage-principal": "house.fill",
-  "mortgage-escrow": "house.fill",
-  electricity: "bolt.fill",
-  water: "drop.fill",
-  "natural-gas": "flame.fill",
-  internet: "wifi",
-  "home-security": "shield.fill",
-  "home-maintenance": "wrench.fill",
-  "lawn-care": "leaf.fill",
-  "pest-control": "shield.fill",
-  "home-improvements": "hammer.fill",
-  "property-taxes": "doc.text.fill",
-  "home-insurance": "shield.fill",
-  "hoa-fees": "house.fill",
-  miscellaneous: "ellipsis.circle",
 };
 
 function isCashInflow(
@@ -76,11 +49,7 @@ export function TransactionRow({
     category.kind,
   );
 
-  const icon =
-    CATEGORY_ICONS[category.id] ??
-    (inflow
-      ? "arrow.down.left"
-      : "arrow.up.right");
+  const icon = getCategoryIcon(category);
 
   const amount =
     `${inflow ? "+" : "−"}` +

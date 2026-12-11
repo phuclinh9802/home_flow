@@ -4,17 +4,17 @@ import { View } from "react-native";
 
 import { AnimatedEntrance } from "@/components/motion/animated-entrance";
 
+import { AppButton } from "@/components/ui/app-button";
 import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
-import { useFinancialDashboard } from "@/features/finance/hooks/use-financial-dashboard";
-import { HomeFinancialOverview } from "@/features/home/components/home-financial-overview";
-import { HomeRecentActivity } from "@/features/home/components/home-recent-activity";
 import { QuickAction } from "@/components/ui/quick-action";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Separator } from "@/components/ui/separator";
-
+import { useFinancialDashboard } from "@/features/finance/hooks/use-financial-dashboard";
+import { HomeFinancialOverview } from "@/features/home/components/home-financial-overview";
 import { HomePropertyIdentity } from "@/features/home/components/home-property-identity";
+import { HomeRecentActivity } from "@/features/home/components/home-recent-activity";
 
 import { PropertyLoadError } from "@/features/property/components/property-load-error";
 import { PropertyLoading } from "@/features/property/components/property-loading";
@@ -57,10 +57,14 @@ export default function HomeScreen() {
     refresh,
   } = useFinancialDashboard(propertyId);
 
+  function handleCreateTransaction(): void {
+    router.push("/transaction/create");
+  }
+
   function handleEdit(): void {
-  clearSaveError();
-  router.push("/property/edit");
-}
+    clearSaveError();
+    router.push("/property/edit");
+  }
 
   function handleOpenMoney(): void {
     router.navigate("/money");
@@ -117,11 +121,19 @@ export default function HomeScreen() {
 
         {/* Financial overview */}
         <AnimatedEntrance index={2}>
-          <HomeFinancialOverview
-            state={financialState}
-            month={month}
-            onRetry={refresh}
-          />
+          <View style={{ gap: spacing.lg }}>
+            <HomeFinancialOverview
+              state={financialState}
+              month={month}
+              onRetry={refresh}
+            />
+
+            <AppButton
+              label="+ Add transaction"
+              shape="pill"
+              onPress={handleCreateTransaction}
+            />
+          </View>
         </AnimatedEntrance>
 
         <Separator />

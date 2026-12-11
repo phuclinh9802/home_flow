@@ -1,159 +1,113 @@
+import type { ComponentProps } from "react";
 
-import { Tabs } from "expo-router/js-tabs";
-import { Easing } from "react-native";
+import {
+  HomeFlowTabBar,
+} from "@/components/navigation/homeflow-tab-bar";
+import { TopTabs } from "expo-router/js-top-tabs";
+import { useWindowDimensions } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { AppIcon } from "@/components/ui/app-icon";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
+type IconName = ComponentProps<typeof AppIcon>["name"];
+
+const TAB_ITEMS = [
+  {
+    name: "index",
+    title: "Home",
+    icon: "house",
+    focusedIcon: "house.fill",
+  },
+  {
+    name: "money",
+    title: "Money",
+    icon: "wallet.pass",
+    focusedIcon: "wallet.pass.fill",
+  },
+  {
+    name: "forecast",
+    title: "Forecast",
+    icon: "chart.line.uptrend.xyaxis",
+    focusedIcon: "chart.line.uptrend.xyaxis",
+  },
+  {
+    name: "projects",
+    title: "Projects",
+    icon: "hammer",
+    focusedIcon: "hammer.fill",
+  },
+  {
+    name: "services",
+    title: "Services",
+    icon: "wrench.and.screwdriver",
+    focusedIcon: "wrench.and.screwdriver.fill",
+  },
+] as const satisfies readonly {
+  name: string;
+  title: string;
+  icon: IconName;
+  focusedIcon: IconName;
+}[];
+
 export default function AppTabs() {
   const { colors, isDark } = useHomeFlowTheme();
+  const { width } = useWindowDimensions();
+
   const reduceMotion = useReducedMotion();
 
-  const activeColor = isDark
-    ? colors.accent
-    : colors.primary;
-
-  const inactiveColor = colors.textSecondary;
-
   return (
-    <Tabs
+    <TopTabs
+      initialLayout={{ width }}
+      tabBarPosition="bottom"
+      tabBar={(props) => (
+        <HomeFlowTabBar {...props} />
+      )}
       screenOptions={{
-        headerShown: false,
+        swipeEnabled: !reduceMotion,
 
-        animation: reduceMotion
-          ? "none"
-          : "shift",
+        animationEnabled: !reduceMotion,
 
-        transitionSpec: {
-          animation: "timing",
-          config: {
-            duration: reduceMotion ? 0 : 200,
-            easing: Easing.inOut(Easing.ease),
-          },
-        },
+        lazy: false,
+
+        lazyPreloadDistance: 0,
 
         sceneStyle: {
           backgroundColor: colors.background,
         },
-
-        tabBarActiveTintColor: activeColor,
-        tabBarInactiveTintColor: inactiveColor,
-
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.separator,
-          borderTopWidth: 1,
-          elevation: 0,
-          shadowOpacity: 0,
-          paddingTop: 6,
-        },
-
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: "600",
-        },
-
-        tabBarHideOnKeyboard: true,
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ focused }) => (
-            <AppIcon
-              name={focused ? "house.fill" : "house"}
-              size={24}
-              tone={
-                focused
-                  ? isDark ? "accent" : "primary"
-                  : "textSecondary"
-              }
-            />
-          ),
-        }}
-      />
+      {TAB_ITEMS.map((tab) => (
+        <TopTabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: tab.title,
 
-      <Tabs.Screen
-        name="money"
-        options={{
-          title: "Money",
-          tabBarIcon: ({ focused }) => (
-            <AppIcon
-              name={
-                focused
-                  ? "wallet.pass.fill"
-                  : "wallet.pass"
-              }
-              size={24}
-              tone={
-                focused
-                  ? isDark ? "accent" : "primary"
-                  : "textSecondary"
-              }
-            />
-          ),
-        }}
-      />
+            tabBarAccessibilityLabel: tab.title,
 
-      <Tabs.Screen
-        name="forecast"
-        options={{
-          title: "Forecast",
-          tabBarIcon: ({ focused }) => (
-            <AppIcon
-              name="chart.line.uptrend.xyaxis"
-              size={24}
-              tone={
-                focused
-                  ? isDark ? "accent" : "primary"
-                  : "textSecondary"
-              }
-            />
-          ),
-        }}
-      />
+            tabBarButtonTestID: `tab-${tab.name}`,
 
-      <Tabs.Screen
-        name="projects"
-        options={{
-          title: "Projects",
-          tabBarIcon: ({ focused }) => (
-            <AppIcon
-              name={focused ? "hammer.fill" : "hammer"}
-              size={24}
-              tone={
-                focused
-                  ? isDark ? "accent" : "primary"
-                  : "textSecondary"
-              }
-            />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="services"
-        options={{
-          title: "Services",
-          tabBarIcon: ({ focused }) => (
-            <AppIcon
-              name={
-                focused
-                  ? "wrench.and.screwdriver.fill"
-                  : "wrench.and.screwdriver"
-              }
-              size={24}
-              tone={
-                focused
-                  ? isDark ? "accent" : "primary"
-                  : "textSecondary"
-              }
-            />
-          ),
-        }}
-      />
-    </Tabs>
+            tabBarIcon: ({ focused }) => (
+              <AppIcon
+                name={
+                  focused
+                    ? tab.focusedIcon
+                    : tab.icon
+                }
+                size={24}
+                tone={
+                  focused
+                    ? isDark
+                      ? "accent"
+                      : "primary"
+                    : "textSecondary"
+                }
+              />
+            ),
+          }}
+        />
+      ))}
+    </TopTabs>
   );
 }

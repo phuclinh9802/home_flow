@@ -1,11 +1,11 @@
 
 import {
-    ActivityIndicator,
-    Alert,
-    Keyboard,
-    KeyboardAvoidingView,
-    Platform,
-    View,
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  View,
 } from "react-native";
 
 import { AnimatedEntrance } from "@/components/motion/animated-entrance";
@@ -15,10 +15,10 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { AppInput } from "@/components/ui/app-input";
 import { AppText } from "@/components/ui/app-text";
 import { CurrencyInput } from "@/components/ui/currency-input";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { FormError } from "@/components/ui/form-error";
 import { Screen } from "@/components/ui/screen";
 import { Separator } from "@/components/ui/separator";
-
 import type { Transaction } from "@/domain/models/transaction";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
@@ -189,7 +189,7 @@ export function TransactionForm({
             />
 
             {categoryState.status ===
-            "loading" ? (
+              "loading" ? (
               <View
                 style={{
                   alignItems: "center",
@@ -248,20 +248,15 @@ export function TransactionForm({
               error={errors.description}
             />
 
-            <AppInput
+            <DatePickerField
               label="Transaction date"
               required
               value={values.date}
-              onChangeText={(value) =>
+              onChange={(value) =>
                 setField("date", value)
               }
-              placeholder="YYYY-MM-DD"
-              helperText="YYYY-MM-DD"
               variant="underline"
-              autoCorrect={false}
-              autoCapitalize="none"
-              maxLength={10}
-              editable={!isSaving}
+              disabled={isSaving}
               error={errors.date}
             />
 

@@ -10,11 +10,11 @@ import { AppButton } from "@/components/ui/app-button";
 import { AppIcon } from "@/components/ui/app-icon";
 import { AppInput } from "@/components/ui/app-input";
 import { AppText } from "@/components/ui/app-text";
+import { CurrencyInput } from "@/components/ui/currency-input";
+import { DatePickerField } from "@/components/ui/date-picker-field";
 import { FormError } from "@/components/ui/form-error";
 import { Screen } from "@/components/ui/screen";
 import { Separator } from "@/components/ui/separator";
-
-import { CurrencyInput } from "@/components/ui/currency-input";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 type PropertyFormLayoutProps = {
@@ -215,18 +215,15 @@ export function PropertyFormLayout({
                                 helperText="Optional"
                             />
 
-                            <AppInput
+                            <DatePickerField
                                 label="Purchase date"
-                                icon="calendar"
-                                variant="underline"
                                 value={purchaseDate}
-                                onChangeText={onPurchaseDateChange}
-                                placeholder="YYYY-MM-DD"
-                                autoCapitalize="none"
-                                autoCorrect={false}
-                                maxLength={10}
-                                editable={!isSaving}
-                                helperText="Optional. Use YYYY-MM-DD."
+                                onChange={onPurchaseDateChange}
+                                variant="underline"
+                                disabled={isSaving}
+                                allowClear
+                                showQuickActions={false}
+                                helperText="Optional"
                             />
                         </View>
                     </AnimatedEntrance>

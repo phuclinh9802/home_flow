@@ -1,5 +1,5 @@
-
 import { useRouter } from "expo-router";
+
 import {
   ActivityIndicator,
   View,
@@ -14,10 +14,17 @@ import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Separator } from "@/components/ui/separator";
 
-import { TransactionRow } from "@/features/finance/components/transaction-row";
-import { useFinancialDashboard } from "@/features/finance/hooks/use-financial-dashboard";
+import {
+  TransactionHistory,
+} from "@/features/finance/components/transaction-history";
 
-import { HomeFinancialOverview } from "@/features/home/components/home-financial-overview";
+import {
+  useFinancialDashboard,
+} from "@/features/finance/hooks/use-financial-dashboard";
+
+import {
+  HomeFinancialOverview,
+} from "@/features/home/components/home-financial-overview";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { useProperty } from "@/hooks/use-property";
@@ -117,58 +124,39 @@ export default function MoneyScreen() {
           <Separator />
 
           <AnimatedEntrance index={2}>
-            <View style={{ gap: spacing.md }}>
-              <SectionHeader
-                title="Transactions"
-                subtitle="This month"
+            {state.status === "ready" ? (
+              <TransactionHistory
+                key={`${propertyId}:${month}`}
+                entries={state.data.transactions}
+                onOpenTransaction={
+                  handleOpenTransaction
+                }
+                onAddTransaction={
+                  handleCreateTransaction
+                }
               />
-
-              {state.status === "loading" ? (
-                <ActivityIndicator
-                  color={colors.primaryLight}
+            ) : (
+              <View style={{ gap: spacing.md }}>
+                <SectionHeader
+                  title="Transactions"
+                  subtitle="This month"
                 />
-              ) : state.status === "error" ? (
-                <AppText
-                  variant="bodySmall"
-                  tone="textSecondary"
-                >
-                  Unable to load transactions.
-                </AppText>
-              ) : state.status === "ready" ? (
-                state.data.transactions.length === 0 ? (
-                  <EmptyState
-                    icon="list.bullet.rectangle"
-                    title="No transactions yet"
-                    description="Record your first expense or rental payment to get started."
-                    actionLabel="Add transaction"
-                    onAction={handleCreateTransaction}
-                  />
-                ) : (
-                  <View>
-                    {state.data.transactions.map(
-                      (entry, index) => (
-                        <View
-                          key={entry.transaction.id}
-                        >
-                          {index > 0 ? (
-                            <Separator />
-                          ) : null}
 
-                          <TransactionRow
-                            entry={entry}
-                            onPress={() =>
-                              handleOpenTransaction(
-                                entry.transaction.id,
-                              )
-                            }
-                          />
-                        </View>
-                      ),
-                    )}
-                  </View>
-                )
-              ) : null}
-            </View>
+                {state.status === "loading" ? (
+                  <ActivityIndicator
+                    color={colors.primaryLight}
+                  />
+                ) : state.status === "error" ? (
+                  <EmptyState
+                    icon="exclamationmark.circle"
+                    title="Unable to load transactions"
+                    description={state.message}
+                    actionLabel="Try again"
+                    onAction={refresh}
+                  />
+                ) : null}
+              </View>
+            )}
           </AnimatedEntrance>
         </>
       )}

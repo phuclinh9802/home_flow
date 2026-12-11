@@ -15,6 +15,7 @@ import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 type TransactionRowProps = {
   entry: DashboardTransaction;
   onPress: () => void;
+  showDate?: boolean;
 };
 
 function isCashInflow(
@@ -41,6 +42,7 @@ function formatTransactionDate(
 export function TransactionRow({
   entry,
   onPress,
+  showDate = true,
 }: TransactionRowProps) {
   const { colors, spacing, radius } =
     useHomeFlowTheme();
@@ -121,10 +123,9 @@ export function TransactionRow({
           numberOfLines={2}
         >
           {category.name}
-          {" · "}
-          {formatTransactionDate(
-            transaction.date,
-          )}
+          {showDate
+            ? ` · ${formatTransactionDate(transaction.date)}`
+            : ""}
         </AppText>
       </View>
 

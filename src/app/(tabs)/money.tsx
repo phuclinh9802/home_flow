@@ -46,6 +46,17 @@ export default function MoneyScreen() {
     router.push("/transaction/create");
   }
 
+  function handleOpenTransaction(
+    transactionId: string,
+  ): void {
+    router.push({
+      pathname: "/transaction/[id]",
+      params: {
+        id: transactionId,
+      },
+    });
+  }
+
   return (
     <Screen style={{ gap: spacing.section }}>
       <AnimatedEntrance index={0}>
@@ -145,6 +156,11 @@ export default function MoneyScreen() {
 
                           <TransactionRow
                             entry={entry}
+                            onPress={() =>
+                              handleOpenTransaction(
+                                entry.transaction.id,
+                              )
+                            }
                           />
                         </View>
                       ),

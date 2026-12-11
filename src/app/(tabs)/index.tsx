@@ -74,6 +74,17 @@ export default function HomeScreen() {
     router.navigate("/forecast");
   }
 
+  function handleOpenTransaction(
+    transactionId: string,
+  ): void {
+    router.push({
+      pathname: "/transaction/[id]",
+      params: {
+        id: transactionId,
+      },
+    });
+  }
+
   if (state.status === "loading") {
     return <PropertyLoading />;
   }
@@ -177,6 +188,7 @@ export default function HomeScreen() {
           <HomeRecentActivity
             state={financialState}
             onOpenMoney={handleOpenMoney}
+            onOpenTransaction={handleOpenTransaction}
           />
         </AnimatedEntrance>
 

@@ -1,5 +1,5 @@
 
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { getCategoryIcon } from "../utils/category-icon";
 
 import type { DashboardTransaction } from "@/application/services/financial-dashboard.service";
@@ -14,6 +14,7 @@ import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 type TransactionRowProps = {
   entry: DashboardTransaction;
+  onPress: () => void;
 };
 
 function isCashInflow(
@@ -39,6 +40,7 @@ function formatTransactionDate(
 
 export function TransactionRow({
   entry,
+  onPress,
 }: TransactionRowProps) {
   const { colors, spacing, radius } =
     useHomeFlowTheme();
@@ -56,14 +58,23 @@ export function TransactionRow({
     formatMoney(transaction.amount);
 
   return (
-    <View
-      style={{
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={
+        `${transaction.description}, ` +
+        `${category.name}, ${amount}, ` +
+        formatTransactionDate(transaction.date)
+      }
+      accessibilityHint="Opens transaction details"
+      style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.md,
         paddingVertical: spacing.md,
         minHeight: 64,
-      }}
+        opacity: pressed ? 0.65 : 1,
+      })}
     >
       <View
         style={{
@@ -125,6 +136,11 @@ export function TransactionRow({
       >
         {amount}
       </AppText>
-    </View>
+      <AppIcon
+        name="chevron.right"
+        size={12}
+        tone="textTertiary"
+      />
+    </Pressable>
   );
 }

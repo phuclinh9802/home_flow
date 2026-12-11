@@ -14,11 +14,15 @@ import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 type HomeRecentActivityProps = {
   state: FinancialDashboardState;
   onOpenMoney: () => void;
+  onOpenTransaction: (
+    transactionId: string,
+  ) => void;
 };
 
 export function HomeRecentActivity({
   state,
   onOpenMoney,
+  onOpenTransaction,
 }: HomeRecentActivityProps) {
   const { colors, spacing } = useHomeFlowTheme();
 
@@ -63,7 +67,14 @@ export function HomeRecentActivity({
             (entry, index) => (
               <View key={entry.transaction.id}>
                 {index > 0 ? <Separator /> : null}
-                <TransactionRow entry={entry} />
+                <TransactionRow
+                  entry={entry}
+                  onPress={() =>
+                    onOpenTransaction(
+                      entry.transaction.id,
+                    )
+                  }
+                />
               </View>
             ),
           )}

@@ -70,6 +70,7 @@ export default function CreateTransactionScreen() {
   return (
     <TransactionForm
       key={state.property.id}
+      mode="create"
       propertyId={state.property.id}
       onCancel={handleClose}
       onSaved={handleSaved}

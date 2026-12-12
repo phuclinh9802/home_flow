@@ -59,6 +59,19 @@ export default function TransactionDetailScreen() {
         }
     }
 
+    function handleEdit(): void {
+        if (!transactionId || state.status !== "ready") {
+            return;
+        }
+
+        router.push({
+            pathname: "/transaction/edit/[id]",
+            params: {
+                id: transactionId,
+            },
+        });
+    }
+
     if (
         property &&
         transactionId &&
@@ -70,6 +83,7 @@ export default function TransactionDetailScreen() {
                     detail={state.data}
                     propertyName={property.name}
                     onClose={handleClose}
+                    onEdit={handleEdit}
                 />
             </Screen>
         );

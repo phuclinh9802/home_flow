@@ -1,24 +1,28 @@
 
 import type {
-    CreateTransactionInput,
+  CreateTransactionInput,
 } from "@/application/services/transaction.service";
 
 import {
-    isValidCalendarDate,
+  isValidCalendarDate,
 } from "@/domain/utils/calendar-date";
 
 import {
-    getLocalDate,
+  getLocalDate,
 } from "@/domain/utils/local-calendar";
 
 import {
-    fromDollars,
-    toCents,
+  fromDollars,
+  toCents,
 } from "@/domain/value-objects/money";
 
-import type {
-    TransactionKind,
+import {
+  getTransactionKind,
+  type TransactionKind,
 } from "./transaction-kind";
+
+import type { Category } from "@/domain/models/category";
+import type { Transaction } from "@/domain/models/transaction";
 
 export type TransactionFormValues = {
   kind: TransactionKind;
@@ -47,6 +51,34 @@ export function createInitialTransactionForm(
     date,
     notes: "",
   };
+}
+
+export function createEditTransactionForm(
+    transaction: Transaction,
+    category: Category,
+): TransactionFormValues {
+    if (transaction.categoryId !== category.id) {
+        throw new Error(
+            "Transaction category does not match.",
+        );
+    }
+
+    const cents = toCents(transaction.amount);
+
+    const whole = Math.floor(cents / 100);
+    const fraction = cents % 100;
+
+    const amount =
+        `${whole}.${String(fraction).padStart(2, "0")}`;
+
+    return {
+        kind: getTransactionKind(category.kind),
+        categoryId: transaction.categoryId,
+        amount,
+        description: transaction.description,
+        date: transaction.date,
+        notes: transaction.notes ?? "",
+    };
 }
 
 export function validateTransactionForm(

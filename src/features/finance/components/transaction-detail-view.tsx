@@ -22,12 +22,14 @@ type TransactionDetailViewProps = {
     detail: TransactionDetail;
     propertyName: string;
     onClose: () => void;
+    onEdit: () => void;
 };
 
 export function TransactionDetailView({
     detail,
     propertyName,
     onClose,
+    onEdit,
 }: TransactionDetailViewProps) {
     const { spacing } = useHomeFlowTheme();
 
@@ -58,7 +60,12 @@ export function TransactionDetailView({
                     Transaction details
                 </AppText>
 
-                <View style={{ width: 56 }} />
+                <AppButton
+                    label="Edit"
+                    variant="ghost"
+                    size="small"
+                    onPress={onEdit}
+                />
             </View>
 
             <TransactionDetailHero

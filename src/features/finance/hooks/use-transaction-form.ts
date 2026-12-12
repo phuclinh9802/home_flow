@@ -12,6 +12,7 @@ import type { Transaction } from "@/domain/models/transaction";
 import { useAppServices } from "@/hooks/use-app-services";
 
 import {
+    createEditTransactionForm,
     createInitialTransactionForm,
     hasTransactionFormChanges,
     toCreateTransactionInput,
@@ -24,6 +25,18 @@ import {
     type TransactionKind,
 } from "../utils/transaction-kind";
 
+export type TransactionFormOptions =
+    | {
+        mode: "create";
+        propertyId: string;
+    }
+    | {
+        mode: "edit";
+        propertyId: string;
+        transaction: Transaction;
+        category: Category;
+    };
+
 type CategoryState =
     | { status: "loading" }
     | { status: "ready"; categories: Category[] }
@@ -34,15 +47,23 @@ type EditableField = Exclude<
     "kind"
 >;
 
-export function useCreateTransaction(
-    propertyId: string,
+export function useTransactionForm(
+    options: TransactionFormOptions,
 ) {
     const { transactionService } =
         useAppServices();
 
-    const [initialValues] = useState(
-        createInitialTransactionForm,
-    );
+    const [initialValues] =
+        useState<TransactionFormValues>(() => {
+            if (options.mode === "edit") {
+                return createEditTransactionForm(
+                    options.transaction,
+                    options.category,
+                );
+            }
+
+            return createInitialTransactionForm();
+        });
 
     const [values, setValues] =
         useState<TransactionFormValues>(
@@ -72,7 +93,7 @@ export function useCreateTransaction(
     useEffect(() => {
         let isActive = true;
 
-        async function loadCategories() {
+        async function loadCategories(): Promise<void> {
             try {
                 const categories =
                     await transactionService.getCategories();
@@ -112,6 +133,7 @@ export function useCreateTransaction(
 
     const retryCategories = useCallback(() => {
         setCategoryState({ status: "loading" });
+
         setCategoryRevision(
             (current) => current + 1,
         );
@@ -148,7 +170,10 @@ export function useCreateTransaction(
         field: EditableField,
         value: string,
     ): void {
-        if (submissionLock.current) {
+        if (
+            submissionLock.current ||
+            hasSaved.current
+        ) {
             return;
         }
 
@@ -163,7 +188,10 @@ export function useCreateTransaction(
     function setKind(
         kind: TransactionKind,
     ): void {
-        if (submissionLock.current) {
+        if (
+            submissionLock.current ||
+            hasSaved.current
+        ) {
             return;
         }
 
@@ -184,7 +212,17 @@ export function useCreateTransaction(
 
     async function submit():
         Promise<Transaction | null> {
-        if (submissionLock.current || hasSaved.current) {
+        if (
+            submissionLock.current ||
+            hasSaved.current
+        ) {
+            return null;
+        }
+
+        if (
+            options.mode === "edit" &&
+            !hasChanges
+        ) {
             return null;
         }
 
@@ -209,15 +247,36 @@ export function useCreateTransaction(
             return null;
         }
 
+        if (
+            options.mode === "edit" &&
+            options.transaction.propertyId !==
+                options.propertyId
+        ) {
+            setSaveError(
+                "This transaction does not belong to your property.",
+            );
+
+            return null;
+        }
+
         submissionLock.current = true;
         setIsSaving(true);
 
         try {
+            const input =
+                toCreateTransactionInput(values);
+
             const transaction =
-                await transactionService.createTransaction(
-                    propertyId,
-                    toCreateTransactionInput(values),
-                );
+                options.mode === "edit"
+                    ? await transactionService.updateTransaction(
+                        options.propertyId,
+                        options.transaction.id,
+                        input,
+                    )
+                    : await transactionService.createTransaction(
+                        options.propertyId,
+                        input,
+                    );
 
             hasSaved.current = true;
 
@@ -225,13 +284,15 @@ export function useCreateTransaction(
         } catch (error) {
             if (__DEV__) {
                 console.warn(
-                    "[HomeFlow] Transaction creation failed",
+                    `[HomeFlow] Transaction ${options.mode} failed`,
                     error,
                 );
             }
 
             setSaveError(
-                "Unable to save your transaction. Please try again.",
+                options.mode === "edit"
+                    ? "Unable to update your transaction. Please try again."
+                    : "Unable to save your transaction. Please try again.",
             );
 
             return null;

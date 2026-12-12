@@ -23,22 +23,26 @@ import type { Transaction } from "@/domain/models/transaction";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
-import { useCreateTransaction } from "../hooks/use-create-transaction";
+import {
+  useTransactionForm,
+  type TransactionFormOptions,
+} from "../hooks/use-transaction-form";
 
 import { CategoryPicker } from "./category-picker";
 import { TransactionKindSelector } from "./transaction-kind-selector";
 
-type TransactionFormProps = {
-  propertyId: string;
-  onCancel: () => void;
-  onSaved: (transaction: Transaction) => void;
-};
+type TransactionFormProps =
+  TransactionFormOptions & {
+    onCancel: () => void;
+    onSaved: (transaction: Transaction) => void;
+  };
 
-export function TransactionForm({
-  propertyId,
-  onCancel,
-  onSaved,
-}: TransactionFormProps) {
+export function TransactionForm(
+  props: TransactionFormProps,
+) {
+  const { onCancel, onSaved } = props;
+
+  const isEditMode = props.mode === "edit";
   const { colors, spacing } =
     useHomeFlowTheme();
 
@@ -54,7 +58,7 @@ export function TransactionForm({
     setKind,
     retryCategories,
     submit,
-  } = useCreateTransaction(propertyId);
+  } = useTransactionForm(props);
 
   function handleCancel(): void {
     if (isSaving) {
@@ -69,8 +73,12 @@ export function TransactionForm({
     }
 
     Alert.alert(
-      "Discard transaction?",
-      "Your unsaved transaction will be lost.",
+      isEditMode
+        ? "Discard changes?"
+        : "Discard transaction?",
+      isEditMode
+        ? "Your changes will not be saved. The original transaction will remain unchanged."
+        : "Your unsaved transaction will be lost.",
       [
         {
           text: "Keep editing",
@@ -131,7 +139,9 @@ export function TransactionForm({
               variant="overline"
               tone="textSecondary"
             >
-              New transaction
+              {isEditMode
+                ? "Edit transaction"
+                : "New transaction"}
             </AppText>
           </View>
         </AnimatedEntrance>
@@ -142,15 +152,18 @@ export function TransactionForm({
               variant="h1"
               accessibilityRole="header"
             >
-              Record a transaction.
+              {isEditMode
+                ? "Edit transaction."
+                : "Record a transaction."}
             </AppText>
 
             <AppText
               variant="bodySmall"
               tone="textSecondary"
             >
-              Keep track of the money moving
-              in and out of your home.
+              {isEditMode
+                ? "Update the details of your existing financial record."
+                : "Keep track of the money moving in and out of your home."}
             </AppText>
           </View>
         </AnimatedEntrance>
@@ -279,15 +292,33 @@ export function TransactionForm({
         <AnimatedEntrance index={4}>
           <View style={{ gap: spacing.lg }}>
             <FormError message={saveError} />
-
+            {isEditMode && !hasChanges && (
+              <AppText
+                variant="caption"
+                tone="textTertiary"
+                style={{ textAlign: "center" }}
+              >
+                No unsaved changes
+              </AppText>
+            )}
             <AppButton
-              label="Save transaction"
-              loadingLabel="Saving transaction..."
+              label={
+                isEditMode
+                  ? "Save changes"
+                  : "Save transaction"
+              }
+              loadingLabel={
+                isEditMode
+                  ? "Saving changes..."
+                  : "Saving transaction..."
+              }
               shape="pill"
               loading={isSaving}
               disabled={
+                isSaving ||
                 categoryState.status !== "ready" ||
-                availableCategories.length === 0
+                availableCategories.length === 0 ||
+                (isEditMode && !hasChanges)
               }
               onPress={() => {
                 void handleSave();

@@ -115,6 +115,14 @@ export default function RootLayout() {
                       gestureEnabled: true,
                     }}
                   />
+                  <Stack.Screen
+                    name="transaction/edit/[id]"
+                    options={{
+                      presentation: "card",
+                      animation: "slide_from_bottom",
+                      gestureEnabled: false,
+                    }}
+                  />
                 </Stack>
               </ToastProvider>
             </PropertyProvider>

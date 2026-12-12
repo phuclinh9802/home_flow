@@ -1,21 +1,21 @@
 
 import {
-    describe,
-    expect,
-    it,
-    jest,
+  describe,
+  expect,
+  it,
+  jest,
 } from "@jest/globals";
 
 import type {
-    Category,
-    CategoryKind,
+  Category,
+  CategoryKind,
 } from "@/domain/models/category";
 
 import type { Transaction } from "@/domain/models/transaction";
 
 import {
-    fromDollars,
-    ZERO_MONEY,
+  fromDollars,
+  ZERO_MONEY,
 } from "@/domain/value-objects/money";
 
 import { FinancialDashboardService } from "../financial-dashboard.service";
@@ -388,4 +388,280 @@ describe("FinancialDashboardService", () => {
       "Category retrieval failed",
     );
   });
+});
+
+
+describe("FinancialDashboardService deletion regression", () => {
+    it.each([
+        {
+            name: "rental income",
+            transactionId: "1",
+            income: "0",
+            reimbursements: "100",
+            expenses: "1323.86",
+            principal: "500",
+            escrow: "767.43",
+            cashInflow: "100",
+            cashOutflow: "2591.29",
+            netCashOutflow: "2491.29",
+        },
+        {
+            name: "utility reimbursement",
+            transactionId: "2",
+            income: "1700",
+            reimbursements: "0",
+            expenses: "1323.86",
+            principal: "500",
+            escrow: "767.43",
+            cashInflow: "1700",
+            cashOutflow: "2591.29",
+            netCashOutflow: "891.29",
+        },
+        {
+            name: "mortgage interest",
+            transactionId: "3",
+            income: "1700",
+            reimbursements: "100",
+            expenses: "123.86",
+            principal: "500",
+            escrow: "767.43",
+            cashInflow: "1800",
+            cashOutflow: "1391.29",
+            netCashOutflow: "-408.71",
+        },
+        {
+            name: "mortgage principal",
+            transactionId: "4",
+            income: "1700",
+            reimbursements: "100",
+            expenses: "1323.86",
+            principal: "0",
+            escrow: "767.43",
+            cashInflow: "1800",
+            cashOutflow: "2091.29",
+            netCashOutflow: "291.29",
+        },
+        {
+            name: "mortgage escrow",
+            transactionId: "5",
+            income: "1700",
+            reimbursements: "100",
+            expenses: "1323.86",
+            principal: "500",
+            escrow: "0",
+            cashInflow: "1800",
+            cashOutflow: "1823.86",
+            netCashOutflow: "23.86",
+        },
+        {
+            name: "electricity expense",
+            transactionId: "6",
+            income: "1700",
+            reimbursements: "100",
+            expenses: "1200",
+            principal: "500",
+            escrow: "767.43",
+            cashInflow: "1800",
+            cashOutflow: "2467.43",
+            netCashOutflow: "667.43",
+        },
+    ])(
+        "recalculates all financial metrics after removing $name",
+        async (scenario) => {
+            const { service, reader } = setup();
+
+            const before = await service.getDashboard(
+                PROPERTY_ID,
+                MONTH,
+            );
+
+            expect(
+                before.summary.transactionCount,
+            ).toBe(6);
+
+            expect(
+                before.summary.netCashOutflow,
+            ).toBe(fromDollars("791.29"));
+
+            const remainingTransactions =
+                transactions.filter(
+                    (transaction) =>
+                        transaction.id !==
+                        scenario.transactionId,
+                );
+
+            reader.getTransactionsByMonth
+                .mockResolvedValueOnce(
+                    remainingTransactions,
+                );
+
+            const after = await service.getDashboard(
+                PROPERTY_ID,
+                MONTH,
+            );
+
+            const { summary } = after;
+
+            expect(summary.totalIncome).toBe(
+                fromDollars(scenario.income),
+            );
+
+            expect(summary.totalReimbursements).toBe(
+                fromDollars(scenario.reimbursements),
+            );
+
+            expect(summary.totalExpenses).toBe(
+                fromDollars(scenario.expenses),
+            );
+
+            expect(summary.totalPrincipal).toBe(
+                fromDollars(scenario.principal),
+            );
+
+            expect(summary.totalEscrow).toBe(
+                fromDollars(scenario.escrow),
+            );
+
+            expect(summary.totalCashInflow).toBe(
+                fromDollars(scenario.cashInflow),
+            );
+
+            expect(summary.totalCashOutflow).toBe(
+                fromDollars(scenario.cashOutflow),
+            );
+
+            expect(summary.netCashOutflow).toBe(
+                fromDollars(scenario.netCashOutflow),
+            );
+
+            expect(summary.transactionCount).toBe(5);
+
+            expect(after.transactions).toHaveLength(5);
+
+            expect(
+                after.recentTransactions,
+            ).toHaveLength(5);
+
+            expect(
+                after.transactions.some(
+                    (entry) =>
+                        entry.transaction.id ===
+                        scenario.transactionId,
+                ),
+            ).toBe(false);
+
+            expect(
+                after.recentTransactions.some(
+                    (entry) =>
+                        entry.transaction.id ===
+                        scenario.transactionId,
+                ),
+            ).toBe(false);
+
+            expect(
+                after.transactions.map(
+                    (entry) => entry.transaction.id,
+                ).sort(),
+            ).toEqual(
+                remainingTransactions.map(
+                    (transaction) => transaction.id,
+                ).sort(),
+            );
+
+            expect(
+                before.summary.transactionCount,
+            ).toBe(6);
+
+            expect(
+                reader.getTransactionsByMonth,
+            ).toHaveBeenCalledTimes(2);
+        },
+    );
+
+    it("recalculates zero balances after removing the final transaction", async () => {
+        const { service, reader } = setup([
+            makeTransaction(
+                "last",
+                "electricity",
+                "123.86",
+            ),
+        ]);
+
+        const before = await service.getDashboard(
+            PROPERTY_ID,
+            MONTH,
+        );
+
+        expect(
+            before.summary.transactionCount,
+        ).toBe(1);
+
+        expect(
+            before.summary.totalExpenses,
+        ).toBe(fromDollars("123.86"));
+
+        reader.getTransactionsByMonth
+            .mockResolvedValueOnce([]);
+
+        const after = await service.getDashboard(
+            PROPERTY_ID,
+            MONTH,
+        );
+
+        expect(after.summary).toMatchObject({
+            totalIncome: ZERO_MONEY,
+            totalReimbursements: ZERO_MONEY,
+            totalExpenses: ZERO_MONEY,
+            totalPrincipal: ZERO_MONEY,
+            totalEscrow: ZERO_MONEY,
+            totalCashInflow: ZERO_MONEY,
+            totalCashOutflow: ZERO_MONEY,
+            netCashOutflow: ZERO_MONEY,
+            transactionCount: 0,
+        });
+
+        expect(after.transactions).toEqual([]);
+
+        expect(
+            after.recentTransactions,
+        ).toEqual([]);
+    });
+
+    it("backfills recent activity after removing the newest transaction", async () => {
+        const { service, reader } = setup();
+
+        const before = await service.getDashboard(
+            PROPERTY_ID,
+            MONTH,
+        );
+
+        expect(
+            before.recentTransactions.map(
+                (entry) => entry.transaction.id,
+            ),
+        ).toEqual(["6", "5", "4", "3", "2"]);
+
+        reader.getTransactionsByMonth
+            .mockResolvedValueOnce(
+                transactions.filter(
+                    (transaction) =>
+                        transaction.id !== "6",
+                ),
+            );
+
+        const after = await service.getDashboard(
+            PROPERTY_ID,
+            MONTH,
+        );
+
+        expect(
+            after.recentTransactions.map(
+                (entry) => entry.transaction.id,
+            ),
+        ).toEqual(["5", "4", "3", "2", "1"]);
+
+        expect(
+            after.summary.transactionCount,
+        ).toBe(5);
+    });
 });

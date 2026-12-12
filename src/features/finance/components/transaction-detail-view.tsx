@@ -1,3 +1,4 @@
+
 import { View } from "react-native";
 
 import { AppButton } from "@/components/ui/app-button";
@@ -18,18 +19,28 @@ import {
     TransactionDetailInformation,
 } from "./transaction-detail-information";
 
+import {
+    TransactionDeleteAction,
+} from "./transaction-delete-action";
+
 type TransactionDetailViewProps = {
     detail: TransactionDetail;
     propertyName: string;
+    isDeleting: boolean;
+    deleteError: string | null;
     onClose: () => void;
     onEdit: () => void;
+    onDelete: () => void;
 };
 
 export function TransactionDetailView({
     detail,
     propertyName,
+    isDeleting,
+    deleteError,
     onClose,
     onEdit,
+    onDelete,
 }: TransactionDetailViewProps) {
     const { spacing } = useHomeFlowTheme();
 
@@ -46,6 +57,7 @@ export function TransactionDetailView({
                     label="Back"
                     variant="ghost"
                     size="small"
+                    disabled={isDeleting}
                     onPress={onClose}
                 />
 
@@ -64,6 +76,7 @@ export function TransactionDetailView({
                     label="Edit"
                     variant="ghost"
                     size="small"
+                    disabled={isDeleting}
                     onPress={onEdit}
                 />
             </View>
@@ -77,6 +90,12 @@ export function TransactionDetailView({
             <TransactionDetailInformation
                 detail={detail}
                 propertyName={propertyName}
+            />
+
+            <TransactionDeleteAction
+                isDeleting={isDeleting}
+                error={deleteError}
+                onDelete={onDelete}
             />
         </View>
     );

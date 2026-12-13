@@ -1,18 +1,14 @@
 import { useState } from "react";
 
-import {
-    Pressable,
-    TextInput,
-    View,
-} from "react-native";
+import { Pressable, TextInput, View } from "react-native";
 
 import Animated, {
-    Easing,
-    ReduceMotion,
-    interpolateColor,
-    useAnimatedStyle,
-    useSharedValue,
-    withTiming,
+  Easing,
+  ReduceMotion,
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
 } from "react-native-reanimated";
 
 import { AppIcon } from "@/components/ui/app-icon";
@@ -28,14 +24,13 @@ export function TransactionSearchBar({
   value,
   onChange,
 }: TransactionSearchBarProps) {
-  const { colors, spacing, radius, typography } =
-    useHomeFlowTheme();
+  const { colors, spacing, radius, typography } = useHomeFlowTheme();
 
   const [isFocused, setIsFocused] = useState(false);
 
   const focusProgress = useSharedValue(0);
 
-  const inactiveColor = colors.border;
+  const inactiveColor = colors.surfaceSecondary;
   const activeColor = colors.primaryLight;
 
   const animatedBorder = useAnimatedStyle(() => ({
@@ -64,27 +59,23 @@ export function TransactionSearchBar({
         {
           flex: 1,
           minWidth: 0,
-          minHeight: 50,
+          minHeight: 44,
           flexDirection: "row",
           alignItems: "center",
           gap: spacing.sm,
           paddingLeft: spacing.md,
           paddingRight: spacing.xs,
-          backgroundColor: colors.surface,
+          backgroundColor: colors.surfaceSecondary,
           borderWidth: 1,
-          borderRadius: radius.lg,
+          borderRadius: radius.md,
         },
         animatedBorder,
       ]}
     >
       <AppIcon
         name="magnifyingglass"
-        size={19}
-        tone={
-          isFocused
-            ? "primaryLight"
-            : "textTertiary"
-        }
+        size={16}
+        tone={isFocused ? "primaryLight" : "textTertiary"}
       />
 
       <TextInput
@@ -92,7 +83,7 @@ export function TransactionSearchBar({
         onChangeText={onChange}
         onFocus={() => handleFocus(true)}
         onBlur={() => handleFocus(false)}
-        placeholder="Search transactions..."
+        placeholder="Search transactions"
         placeholderTextColor={colors.textTertiary}
         selectionColor={colors.primaryLight}
         accessibilityLabel="Search transactions"
@@ -104,9 +95,9 @@ export function TransactionSearchBar({
           {
             flex: 1,
             minWidth: 0,
-            minHeight: 48,
+            minHeight: 42,
             color: colors.text,
-            paddingVertical: spacing.sm,
+            paddingVertical: spacing.xs,
           },
         ]}
       />
@@ -121,14 +112,10 @@ export function TransactionSearchBar({
             height: 44,
             alignItems: "center",
             justifyContent: "center",
-            opacity: pressed ? 0.65 : 1,
+            opacity: pressed ? 0.6 : 1,
           })}
         >
-          <AppIcon
-            name="xmark.circle.fill"
-            size={18}
-            tone="textTertiary"
-          />
+          <AppIcon name="xmark.circle.fill" size={16} tone="textTertiary" />
         </Pressable>
       ) : (
         <View style={{ width: spacing.sm }} />

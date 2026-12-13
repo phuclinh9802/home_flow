@@ -1,20 +1,15 @@
 import { useEffect } from "react";
 
-import {
-    Pressable,
-    View,
-} from "react-native";
+import { Pressable, View } from "react-native";
 
 import Animated, {
-    Easing,
-    ReduceMotion,
-    interpolateColor,
-    useAnimatedStyle,
-    useSharedValue,
-    withTiming,
+  Easing,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
 } from "react-native-reanimated";
 
-import { MotionPressable } from "@/components/motion/motion-pressable";
 import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
 
@@ -25,54 +20,36 @@ import type { Category } from "@/domain/models/category";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 import type {
-    TransactionHistoryFilters as HistoryFilters,
-    TransactionHistoryKind,
+  TransactionHistoryFilters as HistoryFilters,
+  TransactionHistoryKind,
 } from "../utils/transaction-history";
 
-import {
-    TransactionCategoryFilter,
-} from "./transaction-category-filter";
+import { TransactionCategoryFilter } from "./transaction-category-filter";
 
-import {
-    TransactionSearchBar,
-} from "./transaction-search-bar";
+import { TransactionSearchBar } from "./transaction-search-bar";
 
 const FILTER_OPTIONS: readonly {
   value: TransactionHistoryKind;
   label: string;
 }[] = [
   { value: "all", label: "All" },
-  { value: "expense", label: "Expense" },
+  { value: "expense", label: "Expenses" },
   { value: "income", label: "Income" },
   { value: "other", label: "Other" },
 ];
 
-type FilterChipProps = {
+type FilterTabProps = {
   label: string;
   selected: boolean;
   onPress: () => void;
 };
 
-function FilterChip({
-  label,
-  selected,
-  onPress,
-}: FilterChipProps) {
-  const { colors, spacing, radius } =
-    useHomeFlowTheme();
+function FilterTab({ label, selected, onPress }: FilterTabProps) {
+  const { colors, spacing, radius, isDark } = useHomeFlowTheme();
 
-  const progress = useSharedValue(
-    selected ? 1 : 0,
-  );
+  const progress = useSharedValue(selected ? 1 : 0);
 
-  const inactiveBackground =
-    colors.surfaceSecondary;
-
-  const activeBackground =
-    colors.primarySoft;
-
-  const inactiveBorder = colors.border;
-  const activeBorder = colors.primaryLight;
+  const activeColor = isDark ? colors.accent : colors.primary;
 
   useEffect(() => {
     progress.set(
@@ -84,52 +61,60 @@ function FilterChip({
     );
   }, [selected, progress]);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(
-      progress.get(),
-      [0, 1],
-      [inactiveBackground, activeBackground],
-    ),
-    borderColor: interpolateColor(
-      progress.get(),
-      [0, 1],
-      [inactiveBorder, activeBorder],
-    ),
+  const indicatorStyle = useAnimatedStyle(() => ({
+    opacity: progress.get(),
+    transform: [
+      {
+        scaleX: 0.65 + progress.get() * 0.35,
+      },
+    ],
   }));
 
   return (
-    <MotionPressable
+    <Pressable
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
-      style={{ flexGrow: 1 }}
+      accessibilityState={{
+        checked: selected,
+      }}
+      style={({ pressed }) => ({
+        flex: 1,
+        minHeight: 44,
+        alignItems: "center",
+        justifyContent: "center",
+        paddingHorizontal: spacing.xs,
+        paddingVertical: spacing.sm,
+        opacity: pressed ? 0.6 : 1,
+      })}
     >
+      <AppText
+        variant="bodySmall"
+        tone={selected ? (isDark ? "accent" : "primary") : "textSecondary"}
+        style={{
+          fontWeight: selected ? "600" : "400",
+          textAlign: "center",
+        }}
+      >
+        {label}
+      </AppText>
+
       <Animated.View
+        pointerEvents="none"
         style={[
           {
-            minHeight: 44,
-            paddingHorizontal: spacing.md,
-            paddingVertical: spacing.sm,
-            alignItems: "center",
-            justifyContent: "center",
-            borderWidth: 1,
+            position: "absolute",
+            bottom: 0,
+            left: spacing.sm,
+            right: spacing.sm,
+            height: 2,
             borderRadius: radius.full,
+            backgroundColor: activeColor,
           },
-          animatedStyle,
+          indicatorStyle,
         ]}
-      >
-        <AppText
-          variant="bodySmall"
-          tone={selected ? "text" : "textSecondary"}
-          style={{
-            fontWeight: selected ? "600" : "400",
-          }}
-        >
-          {label}
-        </AppText>
-      </Animated.View>
-    </MotionPressable>
+      />
+    </Pressable>
   );
 }
 
@@ -140,12 +125,8 @@ type TransactionHistoryFiltersProps = {
   filteredCount: number;
   hasActiveFilters: boolean;
   onSearchChange: (search: string) => void;
-  onKindChange: (
-    kind: TransactionHistoryKind,
-  ) => void;
-  onCategoryChange: (
-    categoryId: string | null,
-  ) => void;
+  onKindChange: (kind: TransactionHistoryKind) => void;
+  onCategoryChange: (categoryId: string | null) => void;
   onClearFilters: () => void;
 };
 
@@ -160,23 +141,18 @@ export function TransactionHistoryFilters({
   onCategoryChange,
   onClearFilters,
 }: TransactionHistoryFiltersProps) {
-  const { colors, spacing, radius } =
-    useHomeFlowTheme();
+  const { colors, spacing, radius, isDark } = useHomeFlowTheme();
 
   const selectedCategory = categories.find(
     (category) => category.id === filters.categoryId,
   );
 
-  const resultLabel = hasActiveFilters
-    ? `${filteredCount} of ${totalCount} transactions`
-    : `${totalCount} ${
-        totalCount === 1
-          ? "transaction"
-          : "transactions"
-      }`;
+  const resultLabel =
+    `${filteredCount} of ${totalCount} ` +
+    (totalCount === 1 ? "transaction" : "transactions");
 
   return (
-    <View style={{ gap: spacing.md }}>
+    <View style={{ gap: spacing.sm }}>
       <View
         style={{
           flexDirection: "row",
@@ -198,20 +174,20 @@ export function TransactionHistoryFilters({
 
       <View
         accessibilityRole="radiogroup"
+        accessibilityLabel="Transaction type"
         style={{
           flexDirection: "row",
-          flexWrap: "wrap",
-          gap: spacing.sm,
+          alignItems: "stretch",
+          borderBottomWidth: 1,
+          borderBottomColor: colors.separator,
         }}
       >
         {FILTER_OPTIONS.map((option) => (
-          <FilterChip
+          <FilterTab
             key={option.value}
             label={option.label}
             selected={filters.kind === option.value}
-            onPress={() =>
-              onKindChange(option.value)
-            }
+            onPress={() => onKindChange(option.value)}
           />
         ))}
       </View>
@@ -225,56 +201,58 @@ export function TransactionHistoryFilters({
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Remove category filter"
+            accessibilityLabel={`Remove category filter: ${
+              selectedCategory?.name ?? "Unavailable category"
+            }`}
             onPress={() => onCategoryChange(null)}
             style={({ pressed }) => ({
               flexDirection: "row",
               alignItems: "center",
               gap: spacing.sm,
               minHeight: 44,
+              maxWidth: "100%",
               paddingHorizontal: spacing.md,
-              borderRadius: radius.full,
-              backgroundColor: colors.primarySoft,
-              opacity: pressed ? 0.65 : 1,
+              borderRadius: radius.md,
+              backgroundColor: colors.surfaceSecondary,
+              opacity: pressed ? 0.6 : 1,
             })}
           >
             <AppText
               variant="caption"
-              tone="primaryLight"
-              style={{ flexShrink: 1 }}
+              tone={isDark ? "accent" : "primary"}
+              numberOfLines={1}
+              style={{
+                flexShrink: 1,
+                fontWeight: "500",
+              }}
             >
-              {selectedCategory?.name ??
-                "Unavailable category"}
+              {selectedCategory?.name ?? "Unavailable category"}
             </AppText>
 
-            <AppIcon
-              name="xmark"
-              size={12}
-              tone="primaryLight"
-            />
+            <AppIcon name="xmark" size={12} tone="textSecondary" />
           </Pressable>
         </View>
       ) : null}
 
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: spacing.sm,
-          minHeight: 44,
-        }}
-      >
-        <AppText
-          variant="caption"
-          tone="textSecondary"
-          accessibilityLiveRegion="polite"
-          style={{ flex: 1 }}
+      {hasActiveFilters ? (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: spacing.sm,
+            minHeight: 44,
+          }}
         >
-          {resultLabel}
-        </AppText>
+          <AppText
+            variant="caption"
+            tone="textTertiary"
+            accessibilityLiveRegion="polite"
+            style={{ flex: 1 }}
+          >
+            {resultLabel}
+          </AppText>
 
-        {hasActiveFilters ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Clear all filters"
@@ -282,20 +260,20 @@ export function TransactionHistoryFilters({
             style={({ pressed }) => ({
               minHeight: 44,
               justifyContent: "center",
-              paddingHorizontal: spacing.sm,
-              opacity: pressed ? 0.65 : 1,
+              paddingHorizontal: spacing.xs,
+              opacity: pressed ? 0.6 : 1,
             })}
           >
             <AppText
               variant="caption"
-              tone="primaryLight"
+              tone={isDark ? "accent" : "primary"}
               style={{ fontWeight: "600" }}
             >
               Clear filters
             </AppText>
           </Pressable>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
     </View>
   );
 }

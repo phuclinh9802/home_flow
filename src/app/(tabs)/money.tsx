@@ -1,9 +1,8 @@
+import { useState } from "react";
+
 import { useRouter } from "expo-router";
 
-import {
-  ActivityIndicator,
-  View,
-} from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
 import { AnimatedEntrance } from "@/components/motion/animated-entrance";
 
@@ -15,16 +14,18 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Separator } from "@/components/ui/separator";
 
 import {
-  TransactionHistory,
-} from "@/features/finance/components/transaction-history";
+  parseLocalCalendarDate
+} from "@/domain/utils/date-conversion";
 
-import {
-  useFinancialDashboard,
-} from "@/features/finance/hooks/use-financial-dashboard";
+import { getLocalMonth } from "@/domain/utils/local-calendar";
 
-import {
-  HomeFinancialOverview,
-} from "@/features/home/components/home-financial-overview";
+import { FinancialMonthSelector } from "@/features/finance/components/financial-month-selector";
+
+import { TransactionHistory } from "@/features/finance/components/transaction-history";
+
+import { useFinancialDashboard } from "@/features/finance/hooks/use-financial-dashboard";
+
+import { HomeFinancialOverview } from "@/features/home/components/home-financial-overview";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { useProperty } from "@/hooks/use-property";
@@ -32,30 +33,36 @@ import { useProperty } from "@/hooks/use-property";
 export default function MoneyScreen() {
   const router = useRouter();
 
-  const { colors, spacing } =
-    useHomeFlowTheme();
+  const { colors, spacing } = useHomeFlowTheme();
 
-  const { state: propertyState } =
-    useProperty();
+  const { state: propertyState } = useProperty();
+
+  const [selectedMonth, setSelectedMonth] = useState<string | undefined>(
+    undefined,
+  );
 
   const propertyId =
-    propertyState.status === "ready"
-      ? propertyState.property.id
-      : null;
+    propertyState.status === "ready" ? propertyState.property.id : null;
 
-  const {
-    state,
-    month,
-    refresh,
-  } = useFinancialDashboard(propertyId);
+  const { state, month, refresh } = useFinancialDashboard(
+    propertyId,
+    selectedMonth,
+  );
+
+  const monthLabel = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+  }).format(parseLocalCalendarDate(`${month}-01`));
+
+  function handleMonthChange(nextMonth: string): void {
+    setSelectedMonth(nextMonth === getLocalMonth() ? undefined : nextMonth);
+  }
 
   function handleCreateTransaction(): void {
     router.push("/transaction/create");
   }
 
-  function handleOpenTransaction(
-    transactionId: string,
-  ): void {
+  function handleOpenTransaction(transactionId: string): void {
     router.push({
       pathname: "/transaction/[id]",
       params: {
@@ -68,33 +75,22 @@ export default function MoneyScreen() {
     <Screen style={{ gap: spacing.section }}>
       <AnimatedEntrance index={0}>
         <View style={{ gap: spacing.xs }}>
-          <AppText
-            variant="overline"
-            tone="textSecondary"
-          >
+          <AppText variant="overline" tone="textSecondary">
             Your finances
           </AppText>
 
-          <AppText
-            variant="h1"
-            accessibilityRole="header"
-          >
+          <AppText variant="h1" accessibilityRole="header">
             Money
           </AppText>
 
-          <AppText
-            variant="bodySmall"
-            tone="textSecondary"
-          >
+          <AppText variant="bodySmall" tone="textSecondary">
             Understand where your money goes.
           </AppText>
         </View>
       </AnimatedEntrance>
 
       {propertyState.status === "loading" ? (
-        <ActivityIndicator
-          color={colors.primaryLight}
-        />
+        <ActivityIndicator color={colors.primaryLight} />
       ) : propertyId === null ? (
         <EmptyState
           icon="house.fill"
@@ -107,6 +103,11 @@ export default function MoneyScreen() {
         <>
           <AnimatedEntrance index={1}>
             <View style={{ gap: spacing.lg }}>
+              <FinancialMonthSelector
+                month={month}
+                onChange={handleMonthChange}
+              />
+
               <HomeFinancialOverview
                 state={state}
                 month={month}
@@ -128,24 +129,15 @@ export default function MoneyScreen() {
               <TransactionHistory
                 key={`${propertyId}:${month}`}
                 entries={state.data.transactions}
-                onOpenTransaction={
-                  handleOpenTransaction
-                }
-                onAddTransaction={
-                  handleCreateTransaction
-                }
+                onOpenTransaction={handleOpenTransaction}
+                onAddTransaction={handleCreateTransaction}
               />
             ) : (
               <View style={{ gap: spacing.md }}>
-                <SectionHeader
-                  title="Transactions"
-                  subtitle="This month"
-                />
+                <SectionHeader title="Transactions" subtitle={monthLabel} />
 
                 {state.status === "loading" ? (
-                  <ActivityIndicator
-                    color={colors.primaryLight}
-                  />
+                  <ActivityIndicator color={colors.primaryLight} />
                 ) : state.status === "error" ? (
                   <EmptyState
                     icon="exclamationmark.circle"

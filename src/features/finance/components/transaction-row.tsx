@@ -1,6 +1,4 @@
-
 import { Pressable, View } from "react-native";
-import { getCategoryIcon } from "../utils/category-icon";
 
 import type { DashboardTransaction } from "@/application/services/financial-dashboard.service";
 
@@ -12,31 +10,24 @@ import { formatMoney } from "@/domain/value-objects/money";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
+import { getCategoryIcon } from "../utils/category-icon";
+
 type TransactionRowProps = {
   entry: DashboardTransaction;
   onPress: () => void;
   showDate?: boolean;
 };
 
-function isCashInflow(
-  kind: CategoryKind,
-): boolean {
-  return (
-    kind === "income" ||
-    kind === "reimbursement"
-  );
+function isCashInflow(kind: CategoryKind): boolean {
+  return kind === "income" || kind === "reimbursement";
 }
 
-function formatTransactionDate(
-  date: string,
-): string {
+function formatTransactionDate(date: string): string {
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
     timeZone: "UTC",
-  }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
+  }).format(new Date(`${date}T00:00:00Z`));
 }
 
 export function TransactionRow({
@@ -44,20 +35,15 @@ export function TransactionRow({
   onPress,
   showDate = true,
 }: TransactionRowProps) {
-  const { colors, spacing, radius } =
-    useHomeFlowTheme();
+  const { colors, spacing, radius } = useHomeFlowTheme();
 
   const { transaction, category } = entry;
 
-  const inflow = isCashInflow(
-    category.kind,
-  );
+  const inflow = isCashInflow(category.kind);
 
   const icon = getCategoryIcon(category);
 
-  const amount =
-    `${inflow ? "+" : "−"}` +
-    formatMoney(transaction.amount);
+  const amount = `${inflow ? "+" : "−"}` + formatMoney(transaction.amount);
 
   return (
     <Pressable
@@ -73,16 +59,16 @@ export function TransactionRow({
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.md,
-        paddingVertical: spacing.md,
-        minHeight: 64,
-        opacity: pressed ? 0.65 : 1,
+        paddingVertical: spacing.sm,
+        minHeight: 56,
+        opacity: pressed ? 0.6 : 1,
       })}
     >
       <View
         style={{
-          width: 44,
-          height: 44,
-          borderRadius: radius.md,
+          width: 36,
+          height: 36,
+          borderRadius: radius.full,
           backgroundColor: inflow
             ? colors.successSoft
             : colors.surfaceSecondary,
@@ -92,56 +78,44 @@ export function TransactionRow({
       >
         <AppIcon
           name={icon}
-          size={20}
-          tone={
-            inflow
-              ? "success"
-              : "textSecondary"
-          }
+          size={16}
+          tone={inflow ? "success" : "textSecondary"}
         />
       </View>
 
       <View
         style={{
           flex: 1,
+          minWidth: 0,
           gap: spacing.xxs,
         }}
       >
         <AppText
           variant="bodySmall"
-          numberOfLines={2}
-          style={{
-            fontWeight: "600",
-          }}
+          numberOfLines={1}
+          style={{ fontWeight: "500" }}
         >
           {transaction.description}
         </AppText>
 
-        <AppText
-          variant="caption"
-          tone="textSecondary"
-          numberOfLines={2}
-        >
+        <AppText variant="caption" tone="textTertiary" numberOfLines={1}>
           {category.name}
-          {showDate
-            ? ` · ${formatTransactionDate(transaction.date)}`
-            : ""}
+          {showDate ? ` · ${formatTransactionDate(transaction.date)}` : ""}
         </AppText>
       </View>
 
       <AppText
         variant="amount"
-        tone={
-          inflow ? "success" : "text"
-        }
+        tone={inflow ? "success" : "text"}
+        style={{
+          fontVariant: ["tabular-nums"],
+          textAlign: "right",
+          fontWeight: "600",
+          flexShrink: 1,
+        }}
       >
         {amount}
       </AppText>
-      <AppIcon
-        name="chevron.right"
-        size={12}
-        tone="textTertiary"
-      />
     </Pressable>
   );
 }

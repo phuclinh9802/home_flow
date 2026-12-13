@@ -1,31 +1,21 @@
 import { View } from "react-native";
 
-import type {
-    DashboardTransaction,
-} from "@/application/services/financial-dashboard.service";
+import type { DashboardTransaction } from "@/application/services/financial-dashboard.service";
 
 import { AppText } from "@/components/ui/app-text";
 import { EmptyState } from "@/components/ui/empty-state";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
-import {
-    useTransactionHistory,
-} from "../hooks/use-transaction-history";
+import { useTransactionHistory } from "../hooks/use-transaction-history";
 
-import {
-    TransactionDateGroup,
-} from "./transaction-date-group";
+import { TransactionDateGroup } from "./transaction-date-group";
 
-import {
-    TransactionHistoryFilters,
-} from "./transaction-history-filters";
+import { TransactionHistoryFilters } from "./transaction-history-filters";
 
 type TransactionHistoryProps = {
   entries: readonly DashboardTransaction[];
-  onOpenTransaction: (
-    transactionId: string,
-  ) => void;
+  onOpenTransaction: (transactionId: string) => void;
   onAddTransaction: () => void;
 };
 
@@ -38,40 +28,34 @@ export function TransactionHistory({
 
   const history = useTransactionHistory(entries);
 
+  const recordLabel =
+    `${history.totalCount} ` +
+    (history.totalCount === 1 ? "record" : "records");
+
   return (
-    <View style={{ gap: spacing.lg }}>
+    <View style={{ gap: spacing.md }}>
       <View
         style={{
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: spacing.md,
+          gap: spacing.sm,
         }}
       >
-        <AppText
-          variant="h3"
-          accessibilityRole="header"
-          style={{ flex: 1 }}
-        >
+        <AppText variant="h3" accessibilityRole="header" style={{ flex: 1 }}>
           Transactions
         </AppText>
 
-        <AppText
-          variant="caption"
-          tone="textSecondary"
-        >
-          This month
+        <AppText variant="caption" tone="textTertiary">
+          {recordLabel}
         </AppText>
       </View>
 
       {history.totalCount === 0 ? (
         <EmptyState
           icon="wallet.pass"
-          title="No transactions yet"
-          description={
-            "Record your first transaction to " +
-            "start tracking your home's finances."
-          }
+          title="No transactions"
+          description="No financial activity recorded for this period."
           actionLabel="Add transaction"
           onAction={onAddTransaction}
         />
@@ -82,9 +66,7 @@ export function TransactionHistory({
             categories={history.availableCategories}
             totalCount={history.totalCount}
             filteredCount={history.filteredCount}
-            hasActiveFilters={
-              history.hasActiveFilters
-            }
+            hasActiveFilters={history.hasActiveFilters}
             onSearchChange={history.setSearch}
             onKindChange={history.setKind}
             onCategoryChange={history.setCategory}
@@ -95,22 +77,22 @@ export function TransactionHistory({
             <EmptyState
               icon="magnifyingglass"
               title="No matching transactions"
-              description={
-                "Try another search or clear your " +
-                "filters to see more transactions."
-              }
+              description="Try another search or adjust your filters."
               actionLabel="Clear filters"
               onAction={history.clearFilters}
             />
           ) : (
-            <View style={{ gap: spacing.xl }}>
+            <View
+              style={{
+                gap: spacing.lg,
+                paddingTop: spacing.xs,
+              }}
+            >
               {history.groups.map((group) => (
                 <TransactionDateGroup
                   key={group.date}
                   group={group}
-                  onOpenTransaction={
-                    onOpenTransaction
-                  }
+                  onOpenTransaction={onOpenTransaction}
                 />
               ))}
             </View>

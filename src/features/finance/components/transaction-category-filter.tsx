@@ -1,16 +1,8 @@
 import { useState } from "react";
 
-import {
-    FlatList,
-    Keyboard,
-    Modal,
-    Pressable,
-    View,
-} from "react-native";
+import { FlatList, Keyboard, Modal, Pressable, View } from "react-native";
 
-import {
-    SafeAreaView,
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { MotionPressable } from "@/components/motion/motion-pressable";
 import { AppButton } from "@/components/ui/app-button";
@@ -35,14 +27,11 @@ export function TransactionCategoryFilter({
   value,
   onChange,
 }: TransactionCategoryFilterProps) {
-  const { colors, spacing, radius } =
-    useHomeFlowTheme();
+  const { colors, spacing, radius, isDark } = useHomeFlowTheme();
 
   const [isOpen, setIsOpen] = useState(false);
 
-  const selectedCategory = categories.find(
-    (category) => category.id === value,
-  );
+  const selectedCategory = categories.find((category) => category.id === value);
 
   const isActive = value !== null;
 
@@ -55,11 +44,68 @@ export function TransactionCategoryFilter({
     setIsOpen(false);
   }
 
-  function handleSelect(
-    categoryId: string | null,
-  ): void {
+  function handleSelect(categoryId: string | null): void {
     onChange(categoryId);
     handleClose();
+  }
+
+  function renderCategory(category: Category | null) {
+    const categoryId = category?.id ?? null;
+    const isSelected = categoryId === value;
+
+    return (
+      <Pressable
+        accessibilityRole="radio"
+        accessibilityLabel={category?.name ?? "All categories"}
+        accessibilityState={{
+          checked: isSelected,
+        }}
+        onPress={() => handleSelect(categoryId)}
+        style={({ pressed }) => ({
+          flexDirection: "row",
+          alignItems: "center",
+          minHeight: 56,
+          gap: spacing.md,
+          paddingVertical: spacing.sm,
+          opacity: pressed ? 0.6 : 1,
+        })}
+      >
+        <View
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: radius.full,
+            backgroundColor: isSelected
+              ? colors.primarySoft
+              : colors.surfaceSecondary,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <AppIcon
+            name={category ? getCategoryIcon(category) : "square.grid.2x2"}
+            size={16}
+            tone={
+              isSelected ? (isDark ? "accent" : "primary") : "textSecondary"
+            }
+          />
+        </View>
+
+        <AppText
+          variant="bodySmall"
+          style={{
+            flex: 1,
+            fontWeight: isSelected ? "600" : "400",
+          }}
+        >
+          {category?.name ?? "All categories"}
+        </AppText>
+
+        {isSelected ? (
+          <AppIcon name="checkmark" size={16} tone="success" />
+        ) : null}
+      </Pressable>
+    );
   }
 
   return (
@@ -67,48 +113,34 @@ export function TransactionCategoryFilter({
       <MotionPressable
         onPress={handleOpen}
         accessibilityRole="button"
-        accessibilityLabel={
-          `Filter by category, ${
-            selectedCategory?.name ??
-            (isActive
-              ? "Unavailable category"
-              : "All categories")
-          }`
-        }
+        accessibilityLabel={`Filter by category, ${
+          selectedCategory?.name ??
+          (isActive ? "Unavailable category" : "All categories")
+        }`}
         accessibilityHint="Opens category filters"
         style={{
-          width: 50,
-          height: 50,
+          width: 44,
+          height: 44,
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: radius.lg,
-          borderWidth: 1,
-          borderColor: isActive
-            ? colors.primaryLight
-            : colors.border,
-          backgroundColor: isActive
-            ? colors.primarySoft
-            : colors.surface,
+          borderRadius: radius.md,
+          backgroundColor: isActive ? colors.primarySoft : "transparent",
         }}
       >
         <AppIcon
           name="slider.horizontal.3"
-          size={22}
-          tone={
-            isActive
-              ? "primaryLight"
-              : "textSecondary"
-          }
+          size={20}
+          tone={isActive ? (isDark ? "accent" : "primary") : "textSecondary"}
         />
 
         {isActive ? (
           <View
             style={{
               position: "absolute",
-              top: 7,
-              right: 7,
-              width: 7,
-              height: 7,
+              top: 6,
+              right: 6,
+              width: 5,
+              height: 5,
               borderRadius: radius.full,
               backgroundColor: colors.accent,
             }}
@@ -134,7 +166,7 @@ export function TransactionCategoryFilter({
               flex: 1,
               paddingHorizontal: spacing.screen,
               paddingTop: spacing.lg,
-              gap: spacing.lg,
+              gap: spacing.md,
             }}
           >
             <View
@@ -144,11 +176,8 @@ export function TransactionCategoryFilter({
                 gap: spacing.md,
               }}
             >
-              <AppText
-                variant="h2"
-                style={{ flex: 1 }}
-              >
-                Filter by category
+              <AppText variant="h2" style={{ flex: 1 }}>
+                Categories
               </AppText>
 
               <AppButton
@@ -158,14 +187,6 @@ export function TransactionCategoryFilter({
                 onPress={handleClose}
               />
             </View>
-
-            <AppText
-              variant="bodySmall"
-              tone="textSecondary"
-            >
-              Choose a category to refine your
-              transaction history.
-            </AppText>
 
             <FlatList<Category>
               data={categories}
@@ -177,64 +198,9 @@ export function TransactionCategoryFilter({
               }}
               ListHeaderComponent={
                 <>
-                  <Pressable
-                    accessibilityRole="radio"
-                    accessibilityState={{
-                      checked: value === null,
-                    }}
-                    onPress={() => handleSelect(null)}
-                    style={({ pressed }) => ({
-                      flexDirection: "row",
-                      alignItems: "center",
-                      minHeight: 64,
-                      gap: spacing.md,
-                      paddingVertical: spacing.md,
-                      opacity: pressed ? 0.65 : 1,
-                    })}
-                  >
-                    <View
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: radius.md,
-                        backgroundColor:
-                          colors.primarySoft,
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <AppIcon
-                        name="square.grid.2x2"
-                        size={22}
-                        tone="primaryLight"
-                      />
-                    </View>
+                  {renderCategory(null)}
 
-                    <AppText
-                      variant="body"
-                      style={{ flex: 1 }}
-                    >
-                      All categories
-                    </AppText>
-
-                    <AppIcon
-                      name={
-                        value === null
-                          ? "checkmark.circle.fill"
-                          : "circle"
-                      }
-                      size={22}
-                      tone={
-                        value === null
-                          ? "success"
-                          : "textTertiary"
-                      }
-                    />
-                  </Pressable>
-
-                  {categories.length > 0 ? (
-                    <Separator />
-                  ) : null}
+                  {categories.length > 0 ? <Separator /> : null}
                 </>
               }
               ListEmptyComponent={
@@ -246,74 +212,10 @@ export function TransactionCategoryFilter({
                     paddingVertical: spacing.xl,
                   }}
                 >
-                  No categories with recorded
-                  transactions.
+                  No categories with recorded transactions.
                 </AppText>
               }
-              renderItem={({ item }) => {
-                const isSelected = item.id === value;
-
-                return (
-                  <Pressable
-                    accessibilityRole="radio"
-                    accessibilityLabel={item.name}
-                    accessibilityState={{
-                      checked: isSelected,
-                    }}
-                    onPress={() =>
-                      handleSelect(item.id)
-                    }
-                    style={({ pressed }) => ({
-                      flexDirection: "row",
-                      alignItems: "center",
-                      minHeight: 64,
-                      gap: spacing.md,
-                      paddingVertical: spacing.md,
-                      opacity: pressed ? 0.65 : 1,
-                    })}
-                  >
-                    <View
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: radius.md,
-                        backgroundColor: isSelected
-                          ? colors.primarySoft
-                          : colors.surfaceSecondary,
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <AppIcon
-                        name={getCategoryIcon(item)}
-                        size={22}
-                        tone="primaryLight"
-                      />
-                    </View>
-
-                    <AppText
-                      variant="body"
-                      style={{ flex: 1 }}
-                    >
-                      {item.name}
-                    </AppText>
-
-                    <AppIcon
-                      name={
-                        isSelected
-                          ? "checkmark.circle.fill"
-                          : "circle"
-                      }
-                      size={22}
-                      tone={
-                        isSelected
-                          ? "success"
-                          : "textTertiary"
-                      }
-                    />
-                  </Pressable>
-                );
-              }}
+              renderItem={({ item }) => renderCategory(item)}
             />
           </View>
         </SafeAreaView>

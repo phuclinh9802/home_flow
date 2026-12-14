@@ -1,12 +1,8 @@
-
 import { View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
 
-import {
-    toCents,
-    type Money,
-} from "@/domain/value-objects/money";
+import { toCents, type Money } from "@/domain/value-objects/money";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
@@ -19,30 +15,22 @@ export function CashFlowCoverage({
   cashInflow,
   cashOutflow,
 }: CashFlowCoverageProps) {
-  const { colors, spacing, radius } =
-    useHomeFlowTheme();
+  const { colors, spacing, radius } = useHomeFlowTheme();
 
   const inflow = toCents(cashInflow);
   const outflow = toCents(cashOutflow);
 
-  if (outflow <= 0) {
-    return null;
-  }
+  const hasOutflow = outflow > 0;
 
-  const coverage =
-    (inflow / outflow) * 100;
+  const coverage = hasOutflow ? (inflow / outflow) * 100 : 0;
 
-  const progress = Math.min(
-    100,
-    Math.max(0, coverage),
-  );
+  const progress = Math.min(100, Math.max(0, coverage));
 
   return (
     <View
       style={{
         gap: spacing.md,
-        backgroundColor:
-          colors.surfaceSecondary,
+        backgroundColor: colors.surfaceSecondary,
         borderRadius: radius.lg,
         padding: spacing.lg,
       }}
@@ -55,18 +43,12 @@ export function CashFlowCoverage({
           gap: spacing.sm,
         }}
       >
-        <AppText
-          variant="bodySmall"
-          style={{ flex: 1 }}
-        >
+        <AppText variant="bodySmall" style={{ flex: 1 }}>
           Cash outflow coverage
         </AppText>
 
-        <AppText
-          variant="amount"
-          tone="success"
-        >
-          {coverage.toFixed(1)}%
+        <AppText variant="amount" tone="success">
+          {hasOutflow ? `${coverage.toFixed(1)}%` : "\u2014"}
         </AppText>
       </View>
 
@@ -77,7 +59,9 @@ export function CashFlowCoverage({
           min: 0,
           max: 100,
           now: progress,
-          text: `${coverage.toFixed(1)} percent`,
+          text: hasOutflow
+            ? `${coverage.toFixed(1)} percent`
+            : "No recorded cash outflow",
         }}
         style={{
           height: 6,
@@ -96,12 +80,10 @@ export function CashFlowCoverage({
         />
       </View>
 
-      <AppText
-        variant="caption"
-        tone="textSecondary"
-      >
-        Portion of recorded cash outflow
-        covered by recorded inflows.
+      <AppText variant="caption" tone="textSecondary">
+        {hasOutflow
+          ? "Portion of recorded cash outflow covered by recorded inflows."
+          : "No recorded cash outflow for this period."}
       </AppText>
     </View>
   );

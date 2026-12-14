@@ -124,6 +124,7 @@ type TransactionHistoryFiltersProps = {
   totalCount: number;
   filteredCount: number;
   hasActiveFilters: boolean;
+  isReady?: boolean;
   onSearchChange: (search: string) => void;
   onKindChange: (kind: TransactionHistoryKind) => void;
   onCategoryChange: (categoryId: string | null) => void;
@@ -136,6 +137,7 @@ export function TransactionHistoryFilters({
   totalCount,
   filteredCount,
   hasActiveFilters,
+  isReady = true,
   onSearchChange,
   onKindChange,
   onCategoryChange,
@@ -147,9 +149,15 @@ export function TransactionHistoryFilters({
     (category) => category.id === filters.categoryId,
   );
 
-  const resultLabel =
-    `${filteredCount} of ${totalCount} ` +
-    (totalCount === 1 ? "transaction" : "transactions");
+  const selectedCategoryLabel =
+    selectedCategory?.name ??
+    (isReady ? "Unavailable category" : "Selected category");
+
+  const resultLabel = isReady
+    ? `${filteredCount} of ${totalCount} ${
+        totalCount === 1 ? "transaction" : "transactions"
+      }`
+    : "Results pending";
 
   return (
     <View style={{ gap: spacing.sm }}>
@@ -165,11 +173,19 @@ export function TransactionHistoryFilters({
           onChange={onSearchChange}
         />
 
-        <TransactionCategoryFilter
-          categories={categories}
-          value={filters.categoryId}
-          onChange={onCategoryChange}
-        />
+        <View
+          pointerEvents={isReady ? "auto" : "none"}
+          accessibilityElementsHidden={!isReady}
+          importantForAccessibility={isReady ? "auto" : "no-hide-descendants"}
+          style={{ opacity: isReady ? 1 : 0.4 }}
+        >
+          <TransactionCategoryFilter
+            key={isReady ? "ready" : "pending"}
+            categories={categories}
+            value={filters.categoryId}
+            onChange={onCategoryChange}
+          />
+        </View>
       </View>
 
       <View
@@ -202,7 +218,7 @@ export function TransactionHistoryFilters({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Remove category filter: ${
-              selectedCategory?.name ?? "Unavailable category"
+              selectedCategoryLabel
             }`}
             onPress={() => onCategoryChange(null)}
             style={({ pressed }) => ({
@@ -226,7 +242,7 @@ export function TransactionHistoryFilters({
                 fontWeight: "500",
               }}
             >
-              {selectedCategory?.name ?? "Unavailable category"}
+              {selectedCategoryLabel}
             </AppText>
 
             <AppIcon name="xmark" size={12} tone="textSecondary" />

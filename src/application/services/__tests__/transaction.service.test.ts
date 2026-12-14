@@ -1,17 +1,16 @@
-import {
-    beforeEach,
-    describe,
-    expect,
-    it,
-} from "@jest/globals";
+import { beforeEach, describe, expect, it } from "@jest/globals";
 
-import type {
-    Category,
-    CategoryKind,
-} from "@/domain/models/category";
+import type { Category, CategoryKind } from "@/domain/models/category";
 
 import type { Property } from "@/domain/models/property";
 import type { Transaction } from "@/domain/models/transaction";
+
+import type { FinancialDateRange } from "@/domain/models/financial-period";
+
+import {
+  isDateInFinancialRange,
+  validateFinancialDateRange,
+} from "@/domain/utils/financial-period";
 
 import { getMonthRange } from "@/domain/utils/month-range";
 import { fromCents, toCents } from "@/domain/value-objects/money";
@@ -22,23 +21,18 @@ import type { Clock, IdGenerator } from "../../ports/runtime";
 import type { TransactionRepositoryPort } from "../../ports/transaction-repository";
 
 import {
-    TransactionService,
-    type CreateTransactionInput,
+  TransactionService,
+  type CreateTransactionInput,
 } from "../transaction.service";
-
 
 const INITIAL_TIME = "2026-12-07T12:00:00.000Z";
 const UPDATED_TIME = "2026-12-07T15:00:00.000Z";
 
-class InMemoryPropertyRepository
-  implements PropertyRepositoryPort
-{
+class InMemoryPropertyRepository implements PropertyRepositoryPort {
   private readonly records = new Map<string, Property>();
 
   async findAll(): Promise<Property[]> {
-    return [...this.records.values()].map(
-      (property) => ({ ...property }),
-    );
+    return [...this.records.values()].map((property) => ({ ...property }));
   }
 
   async findById(id: string): Promise<Property | null> {
@@ -60,58 +54,38 @@ class InMemoryPropertyRepository
   }
 }
 
-class InMemoryCategoryRepository
-  implements CategoryRepositoryPort
-{
-  constructor(
-    private readonly categories: Category[],
-  ) {}
+class InMemoryCategoryRepository implements CategoryRepositoryPort {
+  constructor(private readonly categories: Category[]) {}
 
   async findAll(): Promise<Category[]> {
-    return this.categories.map(
-      (category) => ({ ...category }),
-    );
+    return this.categories.map((category) => ({ ...category }));
   }
 
   async findById(id: string): Promise<Category | null> {
-    const category = this.categories.find(
-      (item) => item.id === id,
-    );
+    const category = this.categories.find((item) => item.id === id);
 
     return category ? { ...category } : null;
   }
 
-  async findByKind(
-    kind: CategoryKind,
-  ): Promise<Category[]> {
+  async findByKind(kind: CategoryKind): Promise<Category[]> {
     return this.categories
       .filter((category) => category.kind === kind)
       .map((category) => ({ ...category }));
   }
 }
 
-class InMemoryTransactionRepository
-  implements TransactionRepositoryPort
-{
-  private readonly records =
-    new Map<string, Transaction>();
+class InMemoryTransactionRepository implements TransactionRepositoryPort {
+  private readonly records = new Map<string, Transaction>();
 
-  async findById(
-    id: string,
-  ): Promise<Transaction | null> {
+  async findById(id: string): Promise<Transaction | null> {
     const transaction = this.records.get(id);
 
     return transaction ? { ...transaction } : null;
   }
 
-  async findByPropertyId(
-    propertyId: string,
-  ): Promise<Transaction[]> {
+  async findByPropertyId(propertyId: string): Promise<Transaction[]> {
     return [...this.records.values()]
-      .filter(
-        (transaction) =>
-          transaction.propertyId === propertyId,
-      )
+      .filter((transaction) => transaction.propertyId === propertyId)
       .sort(
         (a, b) =>
           b.date.localeCompare(a.date) ||
@@ -121,20 +95,20 @@ class InMemoryTransactionRepository
       .map((transaction) => ({ ...transaction }));
   }
 
-  async findByMonth(
+  async findByMonth(propertyId: string, month: string): Promise<Transaction[]> {
+    return this.findByDateRange(propertyId, getMonthRange(month));
+  }
+
+  async findByDateRange(
     propertyId: string,
-    month: string,
+    range: FinancialDateRange,
   ): Promise<Transaction[]> {
-    const { startDate, endDateExclusive } =
-      getMonthRange(month);
+    validateFinancialDateRange(range);
 
-    const transactions =
-      await this.findByPropertyId(propertyId);
+    const transactions = await this.findByPropertyId(propertyId);
 
-    return transactions.filter(
-      (transaction) =>
-        transaction.date >= startDate &&
-        transaction.date < endDateExclusive,
+    return transactions.filter((transaction) =>
+      isDateInFinancialRange(transaction.date, range),
     );
   }
 
@@ -143,10 +117,7 @@ class InMemoryTransactionRepository
       throw new Error("Transaction already exists.");
     }
 
-    this.records.set(
-      transaction.id,
-      { ...transaction },
-    );
+    this.records.set(transaction.id, { ...transaction });
   }
 
   async update(transaction: Transaction): Promise<void> {
@@ -154,10 +125,7 @@ class InMemoryTransactionRepository
       throw new Error("Transaction not found.");
     }
 
-    this.records.set(
-      transaction.id,
-      { ...transaction },
-    );
+    this.records.set(transaction.id, { ...transaction });
   }
 
   async delete(id: string): Promise<void> {
@@ -178,9 +146,7 @@ class SequentialIdGenerator implements IdGenerator {
 }
 
 class MutableClock implements Clock {
-  constructor(
-    private currentTime: string,
-  ) {}
+  constructor(private currentTime: string) {}
 
   now(): string {
     return this.currentTime;
@@ -190,7 +156,6 @@ class MutableClock implements Clock {
     this.currentTime = value;
   }
 }
-
 
 function createProperty(id: string): Property {
   return {
@@ -242,40 +207,21 @@ describe("TransactionService", () => {
   let clock: MutableClock;
 
   beforeEach(async () => {
-    propertyRepository =
-      new InMemoryPropertyRepository();
+    propertyRepository = new InMemoryPropertyRepository();
 
-    categoryRepository =
-      new InMemoryCategoryRepository([
-        createCategory(
-          "electricity",
-          "Electricity",
-          "expense",
-        ),
-        createCategory(
-          "rental-income",
-          "Rental Income",
-          "income",
-        ),
-        createCategory(
-          "utility-reimbursement",
-          "Utility Reimbursement",
-          "reimbursement",
-        ),
-        createCategory(
-          "mortgage-principal",
-          "Mortgage Principal",
-          "principal",
-        ),
-        createCategory(
-          "mortgage-escrow",
-          "Mortgage Escrow",
-          "escrow",
-        ),
-      ]);
+    categoryRepository = new InMemoryCategoryRepository([
+      createCategory("electricity", "Electricity", "expense"),
+      createCategory("rental-income", "Rental Income", "income"),
+      createCategory(
+        "utility-reimbursement",
+        "Utility Reimbursement",
+        "reimbursement",
+      ),
+      createCategory("mortgage-principal", "Mortgage Principal", "principal"),
+      createCategory("mortgage-escrow", "Mortgage Escrow", "escrow"),
+    ]);
 
-    transactionRepository =
-      new InMemoryTransactionRepository();
+    transactionRepository = new InMemoryTransactionRepository();
 
     clock = new MutableClock(INITIAL_TIME);
 
@@ -287,23 +233,17 @@ describe("TransactionService", () => {
       clock,
     );
 
-    await propertyRepository.create(
-      createProperty("property-1"),
-    );
+    await propertyRepository.create(createProperty("property-1"));
 
-    await propertyRepository.create(
-      createProperty("property-2"),
-    );
+    await propertyRepository.create(createProperty("property-2"));
   });
-
 
   describe("createTransaction", () => {
     it("creates and persists a valid transaction", async () => {
-      const transaction =
-        await service.createTransaction(
-          "property-1",
-          validInput(),
-        );
+      const transaction = await service.createTransaction(
+        "property-1",
+        validInput(),
+      );
 
       expect(transaction).toEqual({
         id: "transaction-1",
@@ -317,35 +257,27 @@ describe("TransactionService", () => {
         updatedAt: INITIAL_TIME,
       });
 
-      expect(
-        await transactionRepository.findById(
-          transaction.id,
-        ),
-      ).toEqual(transaction);
+      expect(await transactionRepository.findById(transaction.id)).toEqual(
+        transaction,
+      );
     });
 
     it("converts dollars into integer cents", async () => {
-      const transaction =
-        await service.createTransaction(
-          "property-1",
-          validInput({ amount: "0.01" }),
-        );
+      const transaction = await service.createTransaction(
+        "property-1",
+        validInput({ amount: "0.01" }),
+      );
 
       expect(toCents(transaction.amount)).toBe(1);
     });
 
     it("generates unique transaction IDs", async () => {
-      const first =
-        await service.createTransaction(
-          "property-1",
-          validInput(),
-        );
+      const first = await service.createTransaction("property-1", validInput());
 
-      const second =
-        await service.createTransaction(
-          "property-1",
-          validInput(),
-        );
+      const second = await service.createTransaction(
+        "property-1",
+        validInput(),
+      );
 
       expect(first.id).toBe("transaction-1");
       expect(second.id).toBe("transaction-2");
@@ -355,28 +287,26 @@ describe("TransactionService", () => {
     it("assigns creation and modification timestamps", async () => {
       clock.setTime(UPDATED_TIME);
 
-      const transaction =
-        await service.createTransaction(
-          "property-1",
-          validInput(),
-        );
+      const transaction = await service.createTransaction(
+        "property-1",
+        validInput(),
+      );
 
       expect(transaction.createdAt).toBe(UPDATED_TIME);
       expect(transaction.updatedAt).toBe(UPDATED_TIME);
     });
 
     it("trims whitespace from transaction input", async () => {
-      const transaction =
-        await service.createTransaction(
-          "property-1",
-          validInput({
-            categoryId: " electricity ",
-            amount: " 123.86 ",
-            date: " 2026-12-07 ",
-            description: " Electricity bill ",
-            notes: " Paid online ",
-          }),
-        );
+      const transaction = await service.createTransaction(
+        "property-1",
+        validInput({
+          categoryId: " electricity ",
+          amount: " 123.86 ",
+          date: " 2026-12-07 ",
+          description: " Electricity bill ",
+          notes: " Paid online ",
+        }),
+      );
 
       expect(transaction.categoryId).toBe("electricity");
       expect(toCents(transaction.amount)).toBe(12386);
@@ -395,22 +325,19 @@ describe("TransactionService", () => {
       ];
 
       for (const categoryId of categories) {
-        const transaction =
-          await service.createTransaction(
-            "property-1",
-            validInput({ categoryId }),
-          );
+        const transaction = await service.createTransaction(
+          "property-1",
+          validInput({ categoryId }),
+        );
 
         expect(transaction.categoryId).toBe(categoryId);
       }
 
-      const transactions =
-        await service.getTransactions("property-1");
+      const transactions = await service.getTransactions("property-1");
 
       expect(transactions).toHaveLength(5);
     });
   });
-
 
   describe("amount validation", () => {
     it.each([
@@ -422,69 +349,41 @@ describe("TransactionService", () => {
       "abc",
       "1,000.00",
       "90071992547409.92",
-    ])(
-      "rejects invalid amount %j without persisting",
-      async (amount) => {
-        await expect(
-          service.createTransaction(
-            "property-1",
-            validInput({ amount }),
-          ),
-        ).rejects.toThrow();
+    ])("rejects invalid amount %j without persisting", async (amount) => {
+      await expect(
+        service.createTransaction("property-1", validInput({ amount })),
+      ).rejects.toThrow();
 
-        expect(
-          await transactionRepository.findByPropertyId(
-            "property-1",
-          ),
-        ).toHaveLength(0);
-      },
-    );
+      expect(
+        await transactionRepository.findByPropertyId("property-1"),
+      ).toHaveLength(0);
+    });
   });
 
-
   describe("date validation", () => {
-    it.each([
-      "",
-      "12/07/2026",
-      "2026-13-01",
-      "2026-02-29",
-      "2026-04-31",
-    ])(
+    it.each(["", "12/07/2026", "2026-13-01", "2026-02-29", "2026-04-31"])(
       "rejects invalid calendar date %j",
       async (date) => {
         await expect(
-          service.createTransaction(
-            "property-1",
-            validInput({ date }),
-          ),
-        ).rejects.toThrow(
-          "Transaction date must be a valid YYYY-MM-DD date.",
-        );
+          service.createTransaction("property-1", validInput({ date })),
+        ).rejects.toThrow("Transaction date must be a valid YYYY-MM-DD date.");
 
         expect(
-          await transactionRepository.findByPropertyId(
-            "property-1",
-          ),
+          await transactionRepository.findByPropertyId("property-1"),
         ).toHaveLength(0);
       },
     );
   });
-
 
   describe("description and notes validation", () => {
     it.each(["", "   "])(
       "rejects empty description %j",
       async (description) => {
         await expect(
-          service.createTransaction(
-            "property-1",
-            validInput({ description }),
-          ),
+          service.createTransaction("property-1", validInput({ description })),
         ).rejects.toThrow("Description is required.");
 
-        expect(
-          await service.getTransactions("property-1"),
-        ).toHaveLength(0);
+        expect(await service.getTransactions("property-1")).toHaveLength(0);
       },
     );
 
@@ -496,35 +395,26 @@ describe("TransactionService", () => {
             description: "a".repeat(201),
           }),
         ),
-      ).rejects.toThrow(
-        "Description must not exceed 200 characters.",
-      );
+      ).rejects.toThrow("Description must not exceed 200 characters.");
     });
 
     it("accepts a 200-character description", async () => {
       const description = "a".repeat(200);
 
-      const transaction =
-        await service.createTransaction(
-          "property-1",
-          validInput({ description }),
-        );
+      const transaction = await service.createTransaction(
+        "property-1",
+        validInput({ description }),
+      );
 
       expect(transaction.description).toBe(description);
     });
 
     it("normalizes empty or omitted notes to null", async () => {
-      for (const notes of [
-        undefined,
-        null,
-        "",
-        "   ",
-      ]) {
-        const transaction =
-          await service.createTransaction(
-            "property-1",
-            validInput({ notes }),
-          );
+      for (const notes of [undefined, null, "", "   "]) {
+        const transaction = await service.createTransaction(
+          "property-1",
+          validInput({ notes }),
+        );
 
         expect(transaction.notes).toBeNull();
       }
@@ -538,40 +428,29 @@ describe("TransactionService", () => {
             notes: "a".repeat(1001),
           }),
         ),
-      ).rejects.toThrow(
-        "Notes must not exceed 1000 characters.",
-      );
+      ).rejects.toThrow("Notes must not exceed 1000 characters.");
     });
 
     it("accepts notes containing exactly 1000 characters", async () => {
       const notes = "a".repeat(1000);
 
-      const transaction =
-        await service.createTransaction(
-          "property-1",
-          validInput({ notes }),
-        );
+      const transaction = await service.createTransaction(
+        "property-1",
+        validInput({ notes }),
+      );
 
       expect(transaction.notes).toBe(notes);
     });
   });
 
-
   describe("property and category validation", () => {
     it("rejects transactions for nonexistent properties", async () => {
       await expect(
-        service.createTransaction(
-          "missing-property",
-          validInput(),
-        ),
-      ).rejects.toThrow(
-        "Property not found: missing-property",
-      );
+        service.createTransaction("missing-property", validInput()),
+      ).rejects.toThrow("Property not found: missing-property");
 
       expect(
-        await transactionRepository.findByPropertyId(
-          "missing-property",
-        ),
+        await transactionRepository.findByPropertyId("missing-property"),
       ).toHaveLength(0);
     });
 
@@ -583,32 +462,19 @@ describe("TransactionService", () => {
             categoryId: "missing-category",
           }),
         ),
-      ).rejects.toThrow(
-        "Category not found: missing-category",
-      );
+      ).rejects.toThrow("Category not found: missing-category");
 
-      expect(
-        await service.getTransactions("property-1"),
-      ).toHaveLength(0);
+      expect(await service.getTransactions("property-1")).toHaveLength(0);
     });
 
-    it.each(["", "   "])(
-      "rejects missing category %j",
-      async (categoryId) => {
-        await expect(
-          service.createTransaction(
-            "property-1",
-            validInput({ categoryId }),
-          ),
-        ).rejects.toThrow("Category is required.");
+    it.each(["", "   "])("rejects missing category %j", async (categoryId) => {
+      await expect(
+        service.createTransaction("property-1", validInput({ categoryId })),
+      ).rejects.toThrow("Category is required.");
 
-        expect(
-          await service.getTransactions("property-1"),
-        ).toHaveLength(0);
-      },
-    );
+      expect(await service.getTransactions("property-1")).toHaveLength(0);
+    });
   });
-
 
   describe("transaction retrieval", () => {
     it("retrieves an existing transaction by ID", async () => {
@@ -617,10 +483,7 @@ describe("TransactionService", () => {
         validInput(),
       );
 
-      const retrieved = await service.getTransaction(
-        "property-1",
-        created.id,
-      );
+      const retrieved = await service.getTransaction("property-1", created.id);
 
       expect(retrieved).toEqual(created);
     });
@@ -640,56 +503,40 @@ describe("TransactionService", () => {
         validInput(),
       );
 
-      const retrieved = await service.getTransaction(
-        "property-1",
-        created.id,
-      );
+      const retrieved = await service.getTransaction("property-1", created.id);
 
       expect(retrieved).toBeNull();
     });
 
     it("returns only transactions belonging to the requested property", async () => {
-      const first = await service.createTransaction(
-        "property-1",
-        validInput(),
-      );
+      const first = await service.createTransaction("property-1", validInput());
 
       const second = await service.createTransaction(
         "property-1",
         validInput(),
       );
 
-      await service.createTransaction(
-        "property-2",
-        validInput(),
-      );
+      await service.createTransaction("property-2", validInput());
 
-      const transactions =
-        await service.getTransactions("property-1");
+      const transactions = await service.getTransactions("property-1");
 
       expect(transactions).toHaveLength(2);
 
-      expect(transactions).toEqual(
-        expect.arrayContaining([first, second]),
-      );
+      expect(transactions).toEqual(expect.arrayContaining([first, second]));
 
       expect(
         transactions.every(
-          (transaction) =>
-            transaction.propertyId === "property-1",
+          (transaction) => transaction.propertyId === "property-1",
         ),
       ).toBe(true);
     });
 
     it("rejects retrieval for nonexistent properties", async () => {
-      await expect(
-        service.getTransactions("missing-property"),
-      ).rejects.toThrow(
+      await expect(service.getTransactions("missing-property")).rejects.toThrow(
         "Property not found: missing-property",
       );
     });
   });
-
 
   describe("monthly retrieval", () => {
     it("retrieves transactions within the requested month and property", async () => {
@@ -718,40 +565,196 @@ describe("TransactionService", () => {
         validInput({ date: "2026-12-15" }),
       );
 
-      const transactions =
-        await service.getTransactionsByMonth(
-          "property-1",
-          "2026-12",
-        );
+      const transactions = await service.getTransactionsByMonth(
+        "property-1",
+        "2026-12",
+      );
 
       expect(transactions).toEqual([last, first]);
     });
 
     it("returns an empty array for a month without transactions", async () => {
-      await service.createTransaction(
-        "property-1",
-        validInput(),
-      );
+      await service.createTransaction("property-1", validInput());
 
-      const transactions =
-        await service.getTransactionsByMonth(
-          "property-1",
-          "2026-11",
-        );
+      const transactions = await service.getTransactionsByMonth(
+        "property-1",
+        "2026-11",
+      );
 
       expect(transactions).toEqual([]);
     });
 
     it("rejects invalid month formats", async () => {
       await expect(
-        service.getTransactionsByMonth(
-          "property-1",
-          "2026-13",
-        ),
+        service.getTransactionsByMonth("property-1", "2026-13"),
       ).rejects.toThrow();
     });
   });
 
+  describe("date-range retrieval", () => {
+    const cases: {
+      name: string;
+      range: FinancialDateRange;
+      expectedDates: string[];
+    }[] = [
+      {
+        name: "bounded date range",
+        range: {
+          startDate: "2026-11-01",
+          endDateExclusive: "2027-01-01",
+        },
+        expectedDates: ["2026-12-31", "2026-12-01", "2026-11-01"],
+      },
+      {
+        name: "lower-bound-only range",
+        range: {
+          startDate: "2026-12-01",
+          endDateExclusive: null,
+        },
+        expectedDates: ["2027-01-01", "2026-12-31", "2026-12-01"],
+      },
+      {
+        name: "upper-bound-only range",
+        range: {
+          startDate: null,
+          endDateExclusive: "2026-12-01",
+        },
+        expectedDates: ["2026-11-01", "2026-10-31"],
+      },
+      {
+        name: "unbounded range",
+        range: {
+          startDate: null,
+          endDateExclusive: null,
+        },
+        expectedDates: [
+          "2027-01-01",
+          "2026-12-31",
+          "2026-12-01",
+          "2026-11-01",
+          "2026-10-31",
+        ],
+      },
+      {
+        name: "empty date range",
+        range: {
+          startDate: "2027-02-01",
+          endDateExclusive: "2027-03-01",
+        },
+        expectedDates: [],
+      },
+    ];
+
+    it.each(cases)(
+      "retrieves transactions for $name",
+      async ({ range, expectedDates }) => {
+        const dates = [
+          "2026-10-31",
+          "2026-11-01",
+          "2026-12-01",
+          "2026-12-31",
+          "2027-01-01",
+        ];
+
+        for (const date of dates) {
+          await service.createTransaction("property-1", validInput({ date }));
+
+          await service.createTransaction("property-2", validInput({ date }));
+        }
+
+        const transactions = await service.getTransactionsByDateRange(
+          "property-1",
+          range,
+        );
+
+        expect(transactions.map((transaction) => transaction.date)).toEqual(
+          expectedDates,
+        );
+
+        expect(
+          transactions.every(
+            (transaction) => transaction.propertyId === "property-1",
+          ),
+        ).toBe(true);
+      },
+    );
+
+    const invalidRanges: FinancialDateRange[] = [
+      {
+        startDate: "2026-02-30",
+        endDateExclusive: null,
+      },
+      {
+        startDate: null,
+        endDateExclusive: "2026-13-01",
+      },
+      {
+        startDate: "2027-01-01",
+        endDateExclusive: "2026-12-01",
+      },
+      {
+        startDate: "2026-12-01",
+        endDateExclusive: "2026-12-01",
+      },
+    ];
+
+    it.each(invalidRanges)(
+      "rejects invalid financial range %j",
+      async (range) => {
+        await expect(
+          service.getTransactionsByDateRange("property-1", range),
+        ).rejects.toThrow();
+      },
+    );
+
+    it("rejects date-range retrieval for nonexistent properties", async () => {
+      await expect(
+        service.getTransactionsByDateRange("missing-property", {
+          startDate: null,
+          endDateExclusive: null,
+        }),
+      ).rejects.toThrow("Property not found: missing-property");
+    });
+
+    it("preserves deterministic ordering for identical dates", async () => {
+      const first = await service.createTransaction(
+        "property-1",
+        validInput({
+          date: "2026-12-01",
+        }),
+      );
+
+      const second = await service.createTransaction(
+        "property-1",
+        validInput({
+          date: "2026-12-01",
+        }),
+      );
+
+      clock.setTime(UPDATED_TIME);
+
+      const third = await service.createTransaction(
+        "property-1",
+        validInput({
+          date: "2026-12-01",
+        }),
+      );
+
+      const transactions = await service.getTransactionsByDateRange(
+        "property-1",
+        {
+          startDate: "2026-12-01",
+          endDateExclusive: "2027-01-01",
+        },
+      );
+
+      expect(transactions.map((transaction) => transaction.id)).toEqual([
+        third.id,
+        second.id,
+        first.id,
+      ]);
+    });
+  });
 
   describe("transaction updates", () => {
     it("updates and persists transaction details", async () => {
@@ -778,13 +781,9 @@ describe("TransactionService", () => {
       expect(updated.description).toBe("December room rent");
       expect(updated.notes).toBe("Payment received");
 
-      expect(
-        await transactionRepository.findById(created.id),
-      ).toEqual(updated);
+      expect(await transactionRepository.findById(created.id)).toEqual(updated);
 
-      expect(
-        await service.getTransactions("property-1"),
-      ).toHaveLength(1);
+      expect(await service.getTransactions("property-1")).toHaveLength(1);
     });
 
     it("preserves identity and creation timestamp", async () => {
@@ -821,9 +820,7 @@ describe("TransactionService", () => {
 
       expect(updated.notes).toBeNull();
 
-      expect(
-        await transactionRepository.findById(created.id),
-      ).toEqual(updated);
+      expect(await transactionRepository.findById(created.id)).toEqual(updated);
     });
 
     it("rejects updates to nonexistent transactions", async () => {
@@ -833,9 +830,7 @@ describe("TransactionService", () => {
           "missing-transaction",
           validInput(),
         ),
-      ).rejects.toThrow(
-        "Transaction not found: missing-transaction",
-      );
+      ).rejects.toThrow("Transaction not found: missing-transaction");
     });
 
     it("prevents updating another property's transaction", async () => {
@@ -850,13 +845,9 @@ describe("TransactionService", () => {
           created.id,
           validInput({ amount: "999.00" }),
         ),
-      ).rejects.toThrow(
-        `Transaction not found: ${created.id}`,
-      );
+      ).rejects.toThrow(`Transaction not found: ${created.id}`);
 
-      expect(
-        await transactionRepository.findById(created.id),
-      ).toEqual(created);
+      expect(await transactionRepository.findById(created.id)).toEqual(created);
     });
 
     it("preserves the original record after invalid updates", async () => {
@@ -879,13 +870,12 @@ describe("TransactionService", () => {
           ),
         ).rejects.toThrow();
 
-        expect(
-          await transactionRepository.findById(created.id),
-        ).toEqual(created);
+        expect(await transactionRepository.findById(created.id)).toEqual(
+          created,
+        );
       }
     });
   });
-
 
   describe("transaction deletion", () => {
     it("deletes an existing transaction", async () => {
@@ -894,29 +884,17 @@ describe("TransactionService", () => {
         validInput(),
       );
 
-      await service.deleteTransaction(
-        "property-1",
-        created.id,
-      );
+      await service.deleteTransaction("property-1", created.id);
 
-      expect(
-        await transactionRepository.findById(created.id),
-      ).toBeNull();
+      expect(await transactionRepository.findById(created.id)).toBeNull();
 
-      expect(
-        await service.getTransactions("property-1"),
-      ).toHaveLength(0);
+      expect(await service.getTransactions("property-1")).toHaveLength(0);
     });
 
     it("rejects deletion of nonexistent transactions", async () => {
       await expect(
-        service.deleteTransaction(
-          "property-1",
-          "missing-transaction",
-        ),
-      ).rejects.toThrow(
-        "Transaction not found: missing-transaction",
-      );
+        service.deleteTransaction("property-1", "missing-transaction"),
+      ).rejects.toThrow("Transaction not found: missing-transaction");
     });
 
     it("prevents deleting another property's transaction", async () => {
@@ -926,50 +904,29 @@ describe("TransactionService", () => {
       );
 
       await expect(
-        service.deleteTransaction(
-          "property-1",
-          created.id,
-        ),
-      ).rejects.toThrow(
-        `Transaction not found: ${created.id}`,
-      );
+        service.deleteTransaction("property-1", created.id),
+      ).rejects.toThrow(`Transaction not found: ${created.id}`);
 
-      expect(
-        await transactionRepository.findById(created.id),
-      ).toEqual(created);
+      expect(await transactionRepository.findById(created.id)).toEqual(created);
     });
 
     it("does not affect unrelated transactions", async () => {
-      const first = await service.createTransaction(
-        "property-1",
-        validInput(),
-      );
+      const first = await service.createTransaction("property-1", validInput());
 
       const second = await service.createTransaction(
         "property-1",
         validInput({ amount: "91.00" }),
       );
 
-      const third = await service.createTransaction(
-        "property-2",
-        validInput(),
-      );
+      const third = await service.createTransaction("property-2", validInput());
 
-      await service.deleteTransaction(
-        "property-1",
-        first.id,
-      );
+      await service.deleteTransaction("property-1", first.id);
 
-      expect(
-        await service.getTransactions("property-1"),
-      ).toEqual([second]);
+      expect(await service.getTransactions("property-1")).toEqual([second]);
 
-      expect(
-        await service.getTransactions("property-2"),
-      ).toEqual([third]);
+      expect(await service.getTransactions("property-2")).toEqual([third]);
     });
   });
-
 
   describe("category retrieval", () => {
     it("retrieves all available categories", async () => {
@@ -977,9 +934,7 @@ describe("TransactionService", () => {
 
       expect(categories).toHaveLength(5);
 
-      expect(
-        categories.map((category) => category.kind),
-      ).toEqual(
+      expect(categories.map((category) => category.kind)).toEqual(
         expect.arrayContaining([
           "expense",
           "income",
@@ -1000,8 +955,7 @@ describe("TransactionService", () => {
       ];
 
       for (const kind of kinds) {
-        const categories =
-          await service.getCategories(kind);
+        const categories = await service.getCategories(kind);
 
         expect(categories).toHaveLength(1);
         expect(categories[0]?.kind).toBe(kind);

@@ -1,19 +1,24 @@
-
 import type { Money } from "../value-objects/money";
+import type { FinancialDateRange } from "./financial-period";
 
-export type FinancialSummary = {
-  propertyId: string;
-  month: string;
+export interface FinancialTotals {
+  readonly totalIncome: Money;
+  readonly totalReimbursements: Money;
+  readonly totalExpenses: Money;
+  readonly totalPrincipal: Money;
+  readonly totalEscrow: Money;
+  readonly totalCashInflow: Money;
+  readonly totalCashOutflow: Money;
+  readonly netCashOutflow: Money;
+  readonly transactionCount: number;
+}
 
-  totalIncome: Money;
-  totalReimbursements: Money;
-  totalExpenses: Money;
-  totalPrincipal: Money;
-  totalEscrow: Money;
+export interface FinancialSummary extends FinancialTotals {
+  readonly propertyId: string;
+  readonly month: string;
+}
 
-  totalCashInflow: Money;
-  totalCashOutflow: Money;
-  netCashOutflow: Money;
-
-  transactionCount: number;
-};
+export interface FinancialRangeSummary extends FinancialTotals {
+  readonly propertyId: string;
+  readonly range: FinancialDateRange;
+}

@@ -1,75 +1,78 @@
-
 import type { SQLiteDatabase } from "expo-sqlite";
 
 import type { TransactionRepositoryPort } from "@/application/ports/transaction-repository";
+import type { FinancialDateRange } from "@/domain/models/financial-period";
 import type { Transaction } from "@/domain/models/transaction";
+
+import { validateFinancialDateRange } from "@/domain/utils/financial-period";
 import { getMonthRange } from "@/domain/utils/month-range";
 import { toCents } from "@/domain/value-objects/money";
+
 import {
   mapTransactionRow,
   type TransactionRow,
 } from "../mappers/transaction.mapper";
 
-export class TransactionRepository
-  implements TransactionRepositoryPort {
-    constructor(
-      private readonly db: SQLiteDatabase,
-    ) { }
+export class TransactionRepository implements TransactionRepositoryPort {
+  constructor(private readonly db: SQLiteDatabase) {}
 
-  async findById(
-    id: string,
-  ): Promise<Transaction | null> {
+  async findById(id: string): Promise<Transaction | null> {
     const row = await this.db.getFirstAsync<TransactionRow>(
       `SELECT *
-       FROM transactions
-       WHERE id = ?;`,
+         FROM transactions
+         WHERE id = ?;`,
       [id],
     );
 
     return row ? mapTransactionRow(row) : null;
   }
 
-  async findByPropertyId(
+  async findByPropertyId(propertyId: string): Promise<Transaction[]> {
+    return this.findByDateRange(propertyId, {
+      startDate: null,
+      endDateExclusive: null,
+    });
+  }
+
+  async findByMonth(propertyId: string, month: string): Promise<Transaction[]> {
+    return this.findByDateRange(propertyId, getMonthRange(month));
+  }
+
+  async findByDateRange(
     propertyId: string,
+    range: FinancialDateRange,
   ): Promise<Transaction[]> {
+    validateFinancialDateRange(range);
+
+    const conditions: string[] = ["property_id = ?"];
+
+    const parameters: string[] = [propertyId];
+
+    if (range.startDate !== null) {
+      conditions.push("date >= ?");
+      parameters.push(range.startDate);
+    }
+
+    if (range.endDateExclusive !== null) {
+      conditions.push("date < ?");
+      parameters.push(range.endDateExclusive);
+    }
+
     const rows = await this.db.getAllAsync<TransactionRow>(
       `SELECT *
-       FROM transactions
-       WHERE property_id = ?
-       ORDER BY date DESC, created_at DESC, id DESC;`,
-      [propertyId],
+         FROM transactions
+         WHERE ${conditions.join(" AND ")}
+         ORDER BY
+           date DESC,
+           created_at DESC,
+           id DESC;`,
+      parameters,
     );
 
     return rows.map(mapTransactionRow);
   }
 
-  async findByMonth(
-    propertyId: string,
-    month: string,
-  ): Promise<Transaction[]> {
-    const { startDate, endDateExclusive } =
-      getMonthRange(month);
-
-    const rows = await this.db.getAllAsync<TransactionRow>(
-      `SELECT *
-       FROM transactions
-       WHERE property_id = ?
-         AND date >= ?
-         AND date < ?
-       ORDER BY date DESC, created_at DESC, id DESC;`,
-      [
-        propertyId,
-        startDate,
-        endDateExclusive,
-      ],
-    );
-
-    return rows.map(mapTransactionRow);
-  }
-
-  async create(
-    transaction: Transaction,
-  ): Promise<void> {
+  async create(transaction: Transaction): Promise<void> {
     await this.db.runAsync(
       `INSERT INTO transactions (
         id,
@@ -96,9 +99,7 @@ export class TransactionRepository
     );
   }
 
-  async update(
-    transaction: Transaction,
-  ): Promise<void> {
+  async update(transaction: Transaction): Promise<void> {
     const result = await this.db.runAsync(
       `UPDATE transactions
        SET property_id = ?,
@@ -122,9 +123,7 @@ export class TransactionRepository
     );
 
     if (result.changes !== 1) {
-      throw new Error(
-        `Transaction not found: ${transaction.id}`,
-      );
+      throw new Error(`Transaction not found: ${transaction.id}`);
     }
   }
 
@@ -136,9 +135,7 @@ export class TransactionRepository
     );
 
     if (result.changes !== 1) {
-      throw new Error(
-        `Transaction not found: ${id}`,
-      );
+      throw new Error(`Transaction not found: ${id}`);
     }
   }
 }

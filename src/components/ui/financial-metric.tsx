@@ -1,13 +1,8 @@
-
-import {
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { View, type StyleProp, type ViewStyle } from "react-native";
 
 import { AnimatedMoney } from "@/components/motion/animated-money";
 
-import type { Money } from "@/domain/value-objects/money";
+import { formatMoney, type Money } from "@/domain/value-objects/money";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
@@ -41,38 +36,39 @@ export function FinancialMetric({
   const { spacing } = useHomeFlowTheme();
 
   return (
-    <View
-      style={[
-        { gap: spacing.xxs },
-        style,
-      ]}
-    >
+    <View style={[{ gap: spacing.xxs }, style]}>
       <AppText
-        variant={
-          size === "hero"
-            ? "overline"
-            : "caption"
-        }
+        variant={size === "hero" ? "overline" : "caption"}
         tone="textSecondary"
       >
         {label}
       </AppText>
 
-      <AnimatedMoney
-        amount={amount}
-        variant={typographyBySize[size]}
-        tone={tone}
-        animated={animated}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-        numberOfLines={1}
-      />
+      {animated ? (
+        <AnimatedMoney
+          amount={amount}
+          variant={typographyBySize[size]}
+          tone={tone}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          numberOfLines={1}
+        />
+      ) : (
+        <AppText
+          variant={typographyBySize[size]}
+          tone={tone}
+          accessibilityLabel={formatMoney(amount)}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          numberOfLines={1}
+          style={{ fontVariant: ["tabular-nums"] }}
+        >
+          {formatMoney(amount)}
+        </AppText>
+      )}
 
       {description ? (
-        <AppText
-          variant="caption"
-          tone="textSecondary"
-        >
+        <AppText variant="caption" tone="textSecondary">
           {description}
         </AppText>
       ) : null}

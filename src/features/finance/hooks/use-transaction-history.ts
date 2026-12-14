@@ -1,35 +1,32 @@
 import { useMemo, useState } from "react";
 
-import type {
-    DashboardTransaction,
-} from "@/application/services/financial-dashboard.service";
+import type { DashboardTransaction } from "@/application/services/financial-dashboard.service";
 
 import type { Category } from "@/domain/models/category";
 
 import { getLocalDate } from "@/domain/utils/local-calendar";
 
 import {
-    DEFAULT_TRANSACTION_HISTORY_FILTERS,
-    filterTransactions,
-    groupTransactionsByDate,
-    hasActiveTransactionHistoryFilters,
-    type TransactionHistoryFilters,
-    type TransactionHistoryKind,
+  DEFAULT_TRANSACTION_HISTORY_FILTERS,
+  filterTransactions,
+  groupTransactionsByDate,
+  hasActiveTransactionHistoryFilters,
+  reconcileTransactionHistoryFilters,
+  type TransactionHistoryFilters,
+  type TransactionHistoryKind,
 } from "../utils/transaction-history";
 
-import {
-    getTransactionKind,
-} from "../utils/transaction-kind";
+import { getTransactionKind } from "../utils/transaction-kind";
 
 export function useTransactionHistory(
   entries: readonly DashboardTransaction[],
+  isReady = true,
 ) {
-  const [filters, setFilters] =
-    useState<TransactionHistoryFilters>(
-      () => ({
-        ...DEFAULT_TRANSACTION_HISTORY_FILTERS,
-      }),
-    );
+  const [storedFilters, setFilters] = useState<TransactionHistoryFilters>(
+    () => ({
+      ...DEFAULT_TRANSACTION_HISTORY_FILTERS,
+    }),
+  );
 
   const referenceDate = getLocalDate();
 
@@ -38,8 +35,8 @@ export function useTransactionHistory(
 
     for (const { category } of entries) {
       if (
-        filters.kind !== "all" &&
-        getTransactionKind(category.kind) !== filters.kind
+        storedFilters.kind !== "all" &&
+        getTransactionKind(category.kind) !== storedFilters.kind
       ) {
         continue;
       }
@@ -47,10 +44,24 @@ export function useTransactionHistory(
       categories.set(category.id, category);
     }
 
-    return Array.from(categories.values()).sort(
-      (a, b) => a.name.localeCompare(b.name),
+    return Array.from(categories.values()).sort((a, b) =>
+      a.name.localeCompare(b.name),
     );
-  }, [entries, filters.kind]);
+  }, [entries, storedFilters.kind]);
+
+  const filters = useMemo(
+    () =>
+      reconcileTransactionHistoryFilters(
+        storedFilters,
+        availableCategories,
+        isReady,
+      ),
+    [storedFilters, availableCategories, isReady],
+  );
+
+  if (filters !== storedFilters) {
+    setFilters(filters);
+  }
 
   const filteredEntries = useMemo(
     () => filterTransactions(entries, filters),
@@ -58,11 +69,7 @@ export function useTransactionHistory(
   );
 
   const groups = useMemo(
-    () =>
-      groupTransactionsByDate(
-        filteredEntries,
-        referenceDate,
-      ),
+    () => groupTransactionsByDate(filteredEntries, referenceDate),
     [filteredEntries, referenceDate],
   );
 
@@ -106,8 +113,7 @@ export function useTransactionHistory(
     availableCategories,
     totalCount: entries.length,
     filteredCount: filteredEntries.length,
-    hasActiveFilters:
-      hasActiveTransactionHistoryFilters(filters),
+    hasActiveFilters: hasActiveTransactionHistoryFilters(filters),
     setSearch,
     setKind,
     setCategory,

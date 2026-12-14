@@ -1,27 +1,18 @@
+import type { Category, CategoryKind } from "@/domain/models/category";
 
-
-
-import type {
-    Category,
-    CategoryKind,
-} from "@/domain/models/category";
-
+import type { FinancialDateRange } from "@/domain/models/financial-period";
 import type { Transaction } from "@/domain/models/transaction";
 
 import { isValidCalendarDate } from "@/domain/utils/calendar-date";
+import { validateFinancialDateRange } from "@/domain/utils/financial-period";
 import { getMonthRange } from "@/domain/utils/month-range";
 
-import {
-    fromDollars,
-    toCents,
-    type Money,
-} from "@/domain/value-objects/money";
+import { fromDollars, toCents, type Money } from "@/domain/value-objects/money";
 
 import type { CategoryRepositoryPort } from "../ports/category-repository";
 import type { PropertyRepositoryPort } from "../ports/property-repository";
 import type { Clock, IdGenerator } from "../ports/runtime";
 import type { TransactionRepositoryPort } from "../ports/transaction-repository";
-
 
 export type CreateTransactionInput = {
   categoryId: string;
@@ -31,8 +22,7 @@ export type CreateTransactionInput = {
   notes?: string | null;
 };
 
-export type UpdateTransactionInput =
-  CreateTransactionInput;
+export type UpdateTransactionInput = CreateTransactionInput;
 
 type ValidatedTransactionInput = {
   categoryId: string;
@@ -50,7 +40,6 @@ export class TransactionService {
     private readonly idGenerator: IdGenerator,
     private readonly clock: Clock,
   ) {}
-
 
   async createTransaction(
     propertyId: string,
@@ -84,28 +73,19 @@ export class TransactionService {
     await this.requireProperty(propertyId);
 
     const transaction =
-      await this.transactionRepository.findById(
-        transactionId,
-      );
+      await this.transactionRepository.findById(transactionId);
 
-    if (
-      !transaction ||
-      transaction.propertyId !== propertyId
-    ) {
+    if (!transaction || transaction.propertyId !== propertyId) {
       return null;
     }
 
     return transaction;
   }
 
-  async getTransactions(
-    propertyId: string,
-  ): Promise<Transaction[]> {
+  async getTransactions(propertyId: string): Promise<Transaction[]> {
     await this.requireProperty(propertyId);
 
-    return this.transactionRepository.findByPropertyId(
-      propertyId,
-    );
+    return this.transactionRepository.findByPropertyId(propertyId);
   }
 
   async getTransactionsByMonth(
@@ -116,10 +96,18 @@ export class TransactionService {
 
     getMonthRange(month);
 
-    return this.transactionRepository.findByMonth(
-      propertyId,
-      month,
-    );
+    return this.transactionRepository.findByMonth(propertyId, month);
+  }
+
+  async getTransactionsByDateRange(
+    propertyId: string,
+    range: FinancialDateRange,
+  ): Promise<Transaction[]> {
+    await this.requireProperty(propertyId);
+
+    validateFinancialDateRange(range);
+
+    return this.transactionRepository.findByDateRange(propertyId, range);
   }
 
   async updateTransaction(
@@ -127,10 +115,7 @@ export class TransactionService {
     transactionId: string,
     input: UpdateTransactionInput,
   ): Promise<Transaction> {
-    const existing = await this.requireTransaction(
-      propertyId,
-      transactionId,
-    );
+    const existing = await this.requireTransaction(propertyId, transactionId);
 
     const validated = this.validateInput(input);
 
@@ -156,14 +141,10 @@ export class TransactionService {
       transactionId,
     );
 
-    await this.transactionRepository.delete(
-      transaction.id,
-    );
+    await this.transactionRepository.delete(transaction.id);
   }
 
-  async getCategories(
-    kind?: CategoryKind,
-  ): Promise<Category[]> {
+  async getCategories(kind?: CategoryKind): Promise<Category[]> {
     if (kind !== undefined) {
       return this.categoryRepository.findByKind(kind);
     }
@@ -171,34 +152,19 @@ export class TransactionService {
     return this.categoryRepository.findAll();
   }
 
-
-  private async requireProperty(
-    propertyId: string,
-  ): Promise<void> {
-    const property =
-      await this.propertyRepository.findById(
-        propertyId,
-      );
+  private async requireProperty(propertyId: string): Promise<void> {
+    const property = await this.propertyRepository.findById(propertyId);
 
     if (!property) {
-      throw new Error(
-        `Property not found: ${propertyId}`,
-      );
+      throw new Error(`Property not found: ${propertyId}`);
     }
   }
 
-  private async requireCategory(
-    categoryId: string,
-  ): Promise<void> {
-    const category =
-      await this.categoryRepository.findById(
-        categoryId,
-      );
+  private async requireCategory(categoryId: string): Promise<void> {
+    const category = await this.categoryRepository.findById(categoryId);
 
     if (!category) {
-      throw new Error(
-        `Category not found: ${categoryId}`,
-      );
+      throw new Error(`Category not found: ${categoryId}`);
     }
   }
 
@@ -206,15 +172,10 @@ export class TransactionService {
     propertyId: string,
     transactionId: string,
   ): Promise<Transaction> {
-    const transaction = await this.getTransaction(
-      propertyId,
-      transactionId,
-    );
+    const transaction = await this.getTransaction(propertyId, transactionId);
 
     if (!transaction) {
-      throw new Error(
-        `Transaction not found: ${transactionId}`,
-      );
+      throw new Error(`Transaction not found: ${transactionId}`);
     }
 
     return transaction;
@@ -240,15 +201,11 @@ export class TransactionService {
     const amount = fromDollars(amountInput);
 
     if (toCents(amount) <= 0) {
-      throw new Error(
-        "Transaction amount must be greater than zero.",
-      );
+      throw new Error("Transaction amount must be greater than zero.");
     }
 
     if (!isValidCalendarDate(date)) {
-      throw new Error(
-        "Transaction date must be a valid YYYY-MM-DD date.",
-      );
+      throw new Error("Transaction date must be a valid YYYY-MM-DD date.");
     }
 
     if (!description) {
@@ -256,15 +213,11 @@ export class TransactionService {
     }
 
     if (description.length > 200) {
-      throw new Error(
-        "Description must not exceed 200 characters.",
-      );
+      throw new Error("Description must not exceed 200 characters.");
     }
 
     if (notes !== null && notes.length > 1000) {
-      throw new Error(
-        "Notes must not exceed 1000 characters.",
-      );
+      throw new Error("Notes must not exceed 1000 characters.");
     }
 
     return {
@@ -275,6 +228,4 @@ export class TransactionService {
       notes,
     };
   }
-
-
 }

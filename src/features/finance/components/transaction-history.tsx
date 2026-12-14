@@ -10,27 +10,50 @@ import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { useTransactionHistory } from "../hooks/use-transaction-history";
 
 import { TransactionDateGroup } from "./transaction-date-group";
-
 import { TransactionHistoryFilters } from "./transaction-history-filters";
+import { TransactionHistorySkeleton } from "./transaction-history-skeleton";
+
+type TransactionHistoryState =
+  | {
+      status: "loading";
+    }
+  | {
+      status: "error";
+      message: string;
+    }
+  | {
+      status: "ready";
+      entries: readonly DashboardTransaction[];
+    };
 
 type TransactionHistoryProps = {
-  entries: readonly DashboardTransaction[];
+  state: TransactionHistoryState;
   onOpenTransaction: (transactionId: string) => void;
   onAddTransaction: () => void;
+  onRetry: () => void;
 };
 
+const EMPTY_ENTRIES: readonly DashboardTransaction[] = [];
+
 export function TransactionHistory({
-  entries,
+  state,
   onOpenTransaction,
   onAddTransaction,
+  onRetry,
 }: TransactionHistoryProps) {
   const { spacing } = useHomeFlowTheme();
 
-  const history = useTransactionHistory(entries);
+  const isReady = state.status === "ready";
 
-  const recordLabel =
-    `${history.totalCount} ` +
-    (history.totalCount === 1 ? "record" : "records");
+  const entries = state.status === "ready" ? state.entries : EMPTY_ENTRIES;
+
+  const history = useTransactionHistory(entries, isReady);
+
+  const recordLabel = isReady
+    ? `${history.totalCount} ${history.totalCount === 1 ? "record" : "records"}`
+    : state.status === "error"
+      ? "Unavailable"
+      : "Loading…";
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -46,12 +69,39 @@ export function TransactionHistory({
           Transactions
         </AppText>
 
-        <AppText variant="caption" tone="textTertiary">
+        <AppText
+          variant="caption"
+          tone="textTertiary"
+          accessibilityLiveRegion="polite"
+        >
           {recordLabel}
         </AppText>
       </View>
 
-      {history.totalCount === 0 ? (
+      <TransactionHistoryFilters
+        filters={history.filters}
+        categories={history.availableCategories}
+        totalCount={history.totalCount}
+        filteredCount={history.filteredCount}
+        hasActiveFilters={history.hasActiveFilters}
+        isReady={isReady}
+        onSearchChange={history.setSearch}
+        onKindChange={history.setKind}
+        onCategoryChange={history.setCategory}
+        onClearFilters={history.clearFilters}
+      />
+
+      {state.status === "loading" ? (
+        <TransactionHistorySkeleton />
+      ) : state.status === "error" ? (
+        <EmptyState
+          icon="exclamationmark.circle"
+          title="Unable to load transactions"
+          description={state.message}
+          actionLabel="Try again"
+          onAction={onRetry}
+        />
+      ) : history.totalCount === 0 ? (
         <EmptyState
           icon="wallet.pass"
           title="No transactions"
@@ -59,45 +109,29 @@ export function TransactionHistory({
           actionLabel="Add transaction"
           onAction={onAddTransaction}
         />
+      ) : history.filteredCount === 0 ? (
+        <EmptyState
+          icon="magnifyingglass"
+          title="No matching transactions"
+          description="Try another search or adjust your filters."
+          actionLabel="Clear filters"
+          onAction={history.clearFilters}
+        />
       ) : (
-        <>
-          <TransactionHistoryFilters
-            filters={history.filters}
-            categories={history.availableCategories}
-            totalCount={history.totalCount}
-            filteredCount={history.filteredCount}
-            hasActiveFilters={history.hasActiveFilters}
-            onSearchChange={history.setSearch}
-            onKindChange={history.setKind}
-            onCategoryChange={history.setCategory}
-            onClearFilters={history.clearFilters}
-          />
-
-          {history.filteredCount === 0 ? (
-            <EmptyState
-              icon="magnifyingglass"
-              title="No matching transactions"
-              description="Try another search or adjust your filters."
-              actionLabel="Clear filters"
-              onAction={history.clearFilters}
+        <View
+          style={{
+            gap: spacing.lg,
+            paddingTop: spacing.xs,
+          }}
+        >
+          {history.groups.map((group) => (
+            <TransactionDateGroup
+              key={group.date}
+              group={group}
+              onOpenTransaction={onOpenTransaction}
             />
-          ) : (
-            <View
-              style={{
-                gap: spacing.lg,
-                paddingTop: spacing.xs,
-              }}
-            >
-              {history.groups.map((group) => (
-                <TransactionDateGroup
-                  key={group.date}
-                  group={group}
-                  onOpenTransaction={onOpenTransaction}
-                />
-              ))}
-            </View>
-          )}
-        </>
+          ))}
+        </View>
       )}
     </View>
   );

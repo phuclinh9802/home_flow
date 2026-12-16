@@ -29,9 +29,21 @@ export const en = {
 
   settings: {
     title: "Settings",
+    subtitle: "Make HomeFlow yours.",
+    preferences: "Preferences",
+    about: "About",
     language: "Language",
     selectLanguage: "Select language",
     systemLanguage: "Device language",
+    systemLanguageDescription: "Follow device settings",
+    languageDescription: "Choose how HomeFlow speaks to you.",
+    languageDataNotice:
+      "Changing your language does not affect your financial records.",
+    languageChangeError:
+      "Unable to change language. Please try again.",
+    changingLanguage: "Changing language…",
+    englishDescription: "English (US)",
+    vietnameseDescription: "Vietnamese",
   },
 
   finance: {

@@ -31,9 +31,22 @@ export const vi = {
 
   settings: {
     title: "Cài đặt",
+    subtitle: "Tùy chỉnh trải nghiệm HomeFlow.",
+    preferences: "Tùy chọn",
+    about: "Thông tin",
     language: "Ngôn ngữ",
     selectLanguage: "Chọn ngôn ngữ",
     systemLanguage: "Ngôn ngữ thiết bị",
+    systemLanguageDescription: "Theo cài đặt thiết bị",
+    languageDescription:
+      "Chọn ngôn ngữ hiển thị của HomeFlow.",
+    languageDataNotice:
+      "Thay đổi ngôn ngữ không ảnh hưởng đến dữ liệu tài chính của bạn.",
+    languageChangeError:
+      "Không thể thay đổi ngôn ngữ. Vui lòng thử lại.",
+    changingLanguage: "Đang thay đổi ngôn ngữ…",
+    englishDescription: "Tiếng Anh (Hoa Kỳ)",
+    vietnameseDescription: "Tiếng Việt",
   },
 
   finance: {

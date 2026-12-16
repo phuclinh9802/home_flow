@@ -1,8 +1,12 @@
 
 import { useRouter } from "expo-router";
-import { View } from "react-native";
+import {
+  Pressable,
+  View,
+} from "react-native";
 
 import { AnimatedEntrance } from "@/components/motion/animated-entrance";
+import { useTranslation } from "react-i18next";
 
 import { AppButton } from "@/components/ui/app-button";
 import { AppIcon } from "@/components/ui/app-icon";
@@ -37,8 +41,10 @@ function formatToday(): string {
 export default function HomeScreen() {
   const router = useRouter();
 
-  const { spacing } =
+  const { colors, spacing, radius } =
     useHomeFlowTheme();
+
+  const { t } = useTranslation();
 
   const {
     state,
@@ -56,6 +62,10 @@ export default function HomeScreen() {
     month,
     refresh,
   } = useFinancialDashboard(propertyId);
+
+  function handleOpenSettings(): void {
+    router.push("/settings/preferences");
+  }
 
   function handleCreateTransaction(): void {
     router.push("/transaction/create");
@@ -105,20 +115,57 @@ export default function HomeScreen() {
 
         {/* Dashboard identity */}
         <AnimatedEntrance index={0}>
-          <View style={{ gap: spacing.xs }}>
-            <AppText
-              variant="overline"
-              tone="textSecondary"
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: spacing.md,
+            }}
+          >
+            <View
+              style={{
+                flex: 1,
+                gap: spacing.xs,
+              }}
             >
-              {formatToday()}
-            </AppText>
+              <AppText
+                variant="overline"
+                tone="textSecondary"
+              >
+                {formatToday()}
+              </AppText>
 
-            <AppText
-              variant="h1"
-              accessibilityRole="header"
+              <AppText
+                variant="h1"
+                accessibilityRole="header"
+              >
+                Welcome home.
+              </AppText>
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("settings.title")}
+              onPress={handleOpenSettings}
+              style={({ pressed }) => ({
+                width: 44,
+                height: 44,
+                borderRadius: radius.full,
+                backgroundColor: colors.surfaceSecondary,
+                borderWidth: 1,
+                borderColor: colors.border,
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: pressed ? 0.65 : 1,
+              })}
             >
-              Welcome home.
-            </AppText>
+              <AppIcon
+                name="gearshape"
+                size={22}
+                tone="accent"
+              />
+            </Pressable>
           </View>
         </AnimatedEntrance>
 

@@ -106,6 +106,24 @@ export default function RootLayout() {
                     />
 
                     <Stack.Screen
+                      name="settings/preferences"
+                      options={{
+                        presentation: "card",
+                        animation: "default",
+                        gestureEnabled: true,
+                      }}
+                    />
+
+                    <Stack.Screen
+                      name="settings/language"
+                      options={{
+                        presentation: "card",
+                        animation: "default",
+                        gestureEnabled: true,
+                      }}
+                    />
+
+                    <Stack.Screen
                       name="property/edit"
                       options={{
                         presentation: "card",

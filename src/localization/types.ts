@@ -20,3 +20,20 @@ export function isSupportedLanguage(
 ): value is SupportedLanguage {
   return value === "en" || value === "vi";
 }
+
+export const LANGUAGE_PREFERENCES = [
+  "system",
+  ...SUPPORTED_LANGUAGES,
+] as const;
+
+export type LanguagePreference =
+  (typeof LANGUAGE_PREFERENCES)[number];
+
+export const DEFAULT_LANGUAGE_PREFERENCE:
+  LanguagePreference = "system";
+
+export function isLanguagePreference(
+  value: unknown,
+): value is LanguagePreference {
+  return value === "system" || isSupportedLanguage(value);
+}

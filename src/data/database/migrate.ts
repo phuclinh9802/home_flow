@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from "expo-sqlite";
 
 import { initialSchema } from "./migrations/001-initial-schema";
 import { seedCategories } from "./migrations/002-seed-categories";
+import { appSettingsSchema } from "./migrations/003-app-settings";
 type Migration = {
     readonly version: number;
     readonly name: string;
@@ -19,6 +20,11 @@ const migrations: readonly Migration[] = [
         version: 2,
         name: "seed-default-categories",
         sql: seedCategories,
+    },
+    {
+        version: 3,
+        name: "create-app-settings",
+        sql: appSettingsSchema,
     },
 ];
 export const DATABASE_VERSION =

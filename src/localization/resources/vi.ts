@@ -1,0 +1,69 @@
+import type { en } from "./en";
+
+export const vi = {
+  common: {
+    save: "Lưu",
+    cancel: "Hủy",
+    close: "Đóng",
+    done: "Xong",
+    edit: "Chỉnh sửa",
+    delete: "Xóa",
+    retry: "Thử lại",
+    loading: "Đang tải…",
+    search: "Tìm kiếm",
+    clear: "Xóa",
+    today: "Hôm nay",
+    yesterday: "Hôm qua",
+    unavailable: "Không khả dụng",
+    back: "Quay lại",
+    confirm: "Xác nhận",
+    optional: "Không bắt buộc",
+    required: "Bắt buộc",
+  },
+
+  navigation: {
+    home: "Nhà",
+    money: "Tài chính",
+    forecast: "Dự báo",
+    projects: "Dự án",
+    services: "Dịch vụ",
+  },
+
+  settings: {
+    title: "Cài đặt",
+    language: "Ngôn ngữ",
+    selectLanguage: "Chọn ngôn ngữ",
+    systemLanguage: "Ngôn ngữ thiết bị",
+  },
+
+  finance: {
+    title: "Tài chính",
+    eyebrow: "Tài chính của bạn",
+    subtitle: "Hiểu rõ dòng tiền của bạn.",
+    cashInflow: "Tiền vào",
+    cashOutflow: "Tiền ra",
+    netCashOutflow: "Dòng tiền chi ròng",
+    coverage: "Tỷ lệ bù đắp dòng tiền chi",
+    transactions: "Giao dịch",
+    addTransaction: "Thêm giao dịch",
+    searchTransactions: "Tìm kiếm giao dịch",
+    updatingRecords: "Đang cập nhật giao dịch…",
+    clearFilters: "Xóa bộ lọc",
+  },
+
+  periods: {
+    month: "1T",
+    threeMonths: "3T",
+    sixMonths: "6T",
+    yearToDate: "TĐN",
+    allTime: "Tất cả",
+  },
+
+  transactionKinds: {
+    expense: "Chi phí",
+    income: "Thu nhập",
+    reimbursement: "Hoàn trả chi phí",
+    principal: "Tiền gốc",
+    escrow: "Quỹ ký quỹ",
+  },
+} satisfies typeof en;

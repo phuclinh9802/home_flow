@@ -22,6 +22,7 @@ import {
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 import { AppServicesProvider } from "@/providers/app-services-provider";
+import { LocalizationProvider } from "@/providers/localization-provider";
 import { PropertyProvider } from "@/providers/property-provider";
 import { StartupContext } from "@/providers/startup-context";
 import { ToastProvider } from "@/providers/toast-provider";
@@ -50,8 +51,17 @@ export default function RootLayout() {
     },
   };
 
-  const [isRevealed, setIsRevealed] =
-    useState(false);
+  const [isRevealed, setIsRevealed] = useState(false);
+
+  const [
+    isLocalizationInitialized,
+    setIsLocalizationInitialized,
+  ] = useState(false);
+
+  const handleLocalizationInitialized =
+    useCallback(() => {
+      setIsLocalizationInitialized(true);
+    }, []);
 
   const handleReveal = useCallback(() => {
     setIsRevealed(true);
@@ -68,6 +78,7 @@ export default function RootLayout() {
       >
         <HomeFlowSplash
           onReveal={handleReveal}
+          isReady={isLocalizationInitialized}
         />
 
         <SQLiteProvider
@@ -75,57 +86,61 @@ export default function RootLayout() {
           onInit={initializeDatabase}
         >
           <AppServicesProvider>
-            <PropertyProvider>
-              <ToastProvider>
+            <LocalizationProvider
+              onInitialized={handleLocalizationInitialized}
+            >
+              <PropertyProvider>
+                <ToastProvider>
 
-                <Stack
-                  screenOptions={{
-                    headerShown: false,
-                    contentStyle: {
-                      backgroundColor:
-                        colors.background,
-                    },
-                  }}
-                >
-                  <Stack.Screen
-                    name="(tabs)"
-                  />
+                  <Stack
+                    screenOptions={{
+                      headerShown: false,
+                      contentStyle: {
+                        backgroundColor:
+                          colors.background,
+                      },
+                    }}
+                  >
+                    <Stack.Screen
+                      name="(tabs)"
+                    />
 
-                  <Stack.Screen
-                    name="property/edit"
-                    options={{
-                      presentation: "card",
-                      animation: "default",
-                      gestureEnabled: false,
-                    }}
-                  />
-                  <Stack.Screen
-                    name="transaction/create"
-                    options={{
-                      presentation: "card",
-                      animation: "slide_from_bottom",
-                      gestureEnabled: false,
-                    }}
-                  />
-                  <Stack.Screen
-                    name="transaction/[id]"
-                    options={{
-                      presentation: "card",
-                      animation: "default",
-                      gestureEnabled: true,
-                    }}
-                  />
-                  <Stack.Screen
-                    name="transaction/edit/[id]"
-                    options={{
-                      presentation: "card",
-                      animation: "slide_from_bottom",
-                      gestureEnabled: false,
-                    }}
-                  />
-                </Stack>
-              </ToastProvider>
-            </PropertyProvider>
+                    <Stack.Screen
+                      name="property/edit"
+                      options={{
+                        presentation: "card",
+                        animation: "default",
+                        gestureEnabled: false,
+                      }}
+                    />
+                    <Stack.Screen
+                      name="transaction/create"
+                      options={{
+                        presentation: "card",
+                        animation: "slide_from_bottom",
+                        gestureEnabled: false,
+                      }}
+                    />
+                    <Stack.Screen
+                      name="transaction/[id]"
+                      options={{
+                        presentation: "card",
+                        animation: "default",
+                        gestureEnabled: true,
+                      }}
+                    />
+                    <Stack.Screen
+                      name="transaction/edit/[id]"
+                      options={{
+                        presentation: "card",
+                        animation: "slide_from_bottom",
+                        gestureEnabled: false,
+                      }}
+                    />
+                  </Stack>
+                </ToastProvider>
+              </PropertyProvider>
+            </LocalizationProvider>
           </AppServicesProvider>
         </SQLiteProvider>
       </StartupContext.Provider>

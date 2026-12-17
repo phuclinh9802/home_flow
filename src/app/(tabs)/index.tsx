@@ -140,7 +140,7 @@ export default function HomeScreen() {
                 variant="h1"
                 accessibilityRole="header"
               >
-                Welcome home.
+                {t("home.welcome")}
               </AppText>
             </View>
 
@@ -187,7 +187,7 @@ export default function HomeScreen() {
             />
 
             <AppButton
-              label="+ Add transaction"
+              label={`+ ${t("finance.addTransaction")}`}
               shape="pill"
               onPress={handleCreateTransaction}
             />
@@ -199,7 +199,7 @@ export default function HomeScreen() {
         {/* Quick navigation */}
         <AnimatedEntrance index={3}>
           <View style={{ gap: spacing.md }}>
-            <SectionHeader title="Quick actions" />
+            <SectionHeader title={t("home.quickActions")} />
 
             <View
               style={{
@@ -208,19 +208,19 @@ export default function HomeScreen() {
               }}
             >
               <QuickAction
-                label="Money"
+                label={t("navigation.money")}
                 icon="wallet.bifold.fill"
                 onPress={handleOpenMoney}
               />
 
               <QuickAction
-                label="Forecast"
+                label={t("navigation.forecast")}
                 icon="chart.line.uptrend.xyaxis"
                 onPress={handleOpenForecast}
               />
 
               <QuickAction
-                label="Property"
+                label={t("home.property")}
                 icon="house.fill"
                 onPress={handleEdit}
               />
@@ -275,7 +275,7 @@ export default function HomeScreen() {
               variant="micro"
               tone="textTertiary"
             >
-              Own better. Live better.
+              {t("home.tagline")}
             </AppText>
           </View>
         </AnimatedEntrance>

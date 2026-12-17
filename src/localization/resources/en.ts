@@ -46,6 +46,13 @@ export const en = {
     services: "Services",
   },
 
+  home: {
+    welcome: "Welcome home.",
+    quickActions: "Quick actions",
+    property: "Property",
+    tagline: "Own better. Live better.",
+  },
+
   settings: {
     title: "Settings",
     subtitle: "Make HomeFlow yours.",

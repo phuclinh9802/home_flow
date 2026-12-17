@@ -48,6 +48,13 @@ export const vi = {
     services: "Dịch vụ",
   },
 
+  home: {
+    welcome: "Chào mừng bạn về nhà.",
+    quickActions: "Thao tác nhanh",
+    property: "Nhà của bạn",
+    tagline: "Quản lý nhà tốt hơn. Sống tốt hơn.",
+  },
+
   settings: {
     title: "Cài đặt",
     subtitle: "Tùy chỉnh trải nghiệm HomeFlow.",

@@ -17,6 +17,25 @@ export const en = {
     confirm: "Confirm",
     optional: "Optional",
     required: "Required",
+    somethingWentWrong: "Something went wrong",
+    dismissNotification: "Dismiss notification",
+  },
+
+  calendar: {
+    selectDate: "Select date",
+    placeholder: "Select a date",
+    openPicker: "Opens the date picker",
+    quickSelect: "Quick select",
+    confirmDate: "Confirm date",
+    clearDate: "Clear date",
+    previousDay: "Previous day",
+    nextDay: "Next day",
+    previous30Days: "-30 days",
+    next30Days: "+30 days",
+    oneWeekAgo: "1 week ago",
+    oneMonthAgo: "1 month ago",
+    threeMonthsAgo: "3 months ago",
+    oneYearAgo: "1 year ago",
   },
 
   navigation: {

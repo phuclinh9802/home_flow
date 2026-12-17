@@ -18,17 +18,27 @@ import {
 
 import {
     getDatePresets,
+    type DatePresetId,
 } from "@/domain/utils/date-presets";
 
 import { getLocalDate } from "@/domain/utils/local-calendar";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
-
+import { useTranslation } from "react-i18next";
 import { AppButton } from "./app-button";
 import { AppIcon } from "./app-icon";
 import { AppText } from "./app-text";
 import { CalendarPicker } from "./calendar-picker";
 import { Separator } from "./separator";
+
+const DATE_PRESET_TRANSLATION_KEYS = {
+    today: "common.today",
+    yesterday: "common.yesterday",
+    week: "calendar.oneWeekAgo",
+    month: "calendar.oneMonthAgo",
+    quarter: "calendar.threeMonthsAgo",
+    year: "calendar.oneYearAgo",
+} as const satisfies Record<DatePresetId, string>;
 
 type DatePickerFieldProps = {
     label: string;
@@ -71,6 +81,7 @@ export function DatePickerField({
 }: DatePickerFieldProps) {
     const { colors, spacing, radius, isDark } =
         useHomeFlowTheme();
+    const { t } = useTranslation();
 
     const [isOpen, setIsOpen] = useState(false);
 
@@ -84,7 +95,7 @@ export function DatePickerField({
 
     const displayValue = hasValidDate
         ? formatCalendarDate(value)
-        : value || "Select a date";
+        : value || t("calendar.placeholder");
 
     const presets = getDatePresets();
 
@@ -172,10 +183,12 @@ export function DatePickerField({
                 onPress={openCalendar}
                 accessibilityRole="button"
                 accessibilityLabel={
-                    `${label}${required ? ", required" : ""}`
+                    required
+                        ? `${label}, ${t("common.required")}`
+                        : label
                 }
                 accessibilityValue={{ text: displayValue }}
-                accessibilityHint="Opens the date picker"
+                accessibilityHint={t("calendar.openPicker")}
                 accessibilityState={{ disabled }}
                 style={({ pressed }) => ({
                     flexDirection: "row",
@@ -280,7 +293,7 @@ export function DatePickerField({
                             }}
                         >
                             <AppButton
-                                label="Cancel"
+                                label={t("common.cancel")}
                                 variant="ghost"
                                 size="small"
                                 onPress={closeCalendar}
@@ -290,11 +303,11 @@ export function DatePickerField({
                                 variant="overline"
                                 tone="textSecondary"
                             >
-                                Select date
+                                {t("calendar.selectDate")}
                             </AppText>
 
                             <AppButton
-                                label="Done"
+                                label={t("common.done")}
                                 variant="ghost"
                                 size="small"
                                 disabled={
@@ -342,7 +355,7 @@ export function DatePickerField({
                                     variant="overline"
                                     tone="textSecondary"
                                 >
-                                    Quick select
+                                    {t("calendar.quickSelect")}
                                 </AppText>
 
                                 <View
@@ -353,6 +366,10 @@ export function DatePickerField({
                                     }}
                                 >
                                     {presets.map((preset) => {
+                                        const presetLabel = t(
+                                            DATE_PRESET_TRANSLATION_KEYS[preset.id],
+                                        );
+
                                         const isSelected =
                                             draftDate === preset.date;
 
@@ -364,7 +381,7 @@ export function DatePickerField({
                                                 key={preset.id}
                                                 disabled={isDisabled}
                                                 accessibilityRole="button"
-                                                accessibilityLabel={preset.label}
+                                                accessibilityLabel={presetLabel}
                                                 accessibilityState={{
                                                     selected: isSelected,
                                                     disabled: isDisabled,
@@ -407,7 +424,7 @@ export function DatePickerField({
                                                         fontWeight: isSelected ? "600" : "400",
                                                     }}
                                                 >
-                                                    {preset.label}
+                                                    {presetLabel}
                                                 </AppText>
                                             </Pressable>
                                         );
@@ -419,7 +436,7 @@ export function DatePickerField({
                         <Separator />
 
                         <AppButton
-                            label="Confirm date"
+                            label={t("calendar.confirmDate")}
                             shape="pill"
                             disabled={
                                 disabled || !isSelectable(draftDate)
@@ -429,7 +446,7 @@ export function DatePickerField({
 
                         {allowClear && !required && value ? (
                             <AppButton
-                                label="Clear date"
+                                label={t("calendar.clearDate")}
                                 variant="ghost"
                                 disabled={disabled}
                                 onPress={clearDate}

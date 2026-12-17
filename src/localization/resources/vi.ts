@@ -19,6 +19,25 @@ export const vi = {
     confirm: "Xác nhận",
     optional: "Không bắt buộc",
     required: "Bắt buộc",
+    somethingWentWrong: "Đã xảy ra lỗi",
+    dismissNotification: "Đóng thông báo",
+  },
+
+  calendar: {
+    selectDate: "Chọn ngày",
+    placeholder: "Chọn ngày",
+    openPicker: "Mở bộ chọn ngày",
+    quickSelect: "Chọn nhanh",
+    confirmDate: "Xác nhận ngày",
+    clearDate: "Xóa ngày",
+    previousDay: "Ngày trước",
+    nextDay: "Ngày sau",
+    previous30Days: "-30 ngày",
+    next30Days: "+30 ngày",
+    oneWeekAgo: "1 tuần trước",
+    oneMonthAgo: "1 tháng trước",
+    threeMonthsAgo: "3 tháng trước",
+    oneYearAgo: "1 năm trước",
   },
 
   navigation: {

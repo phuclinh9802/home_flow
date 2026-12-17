@@ -2,14 +2,14 @@
 import { Pressable, View } from "react-native";
 
 import Animated, {
-    FadeInDown,
-    FadeOutUp,
-    ReduceMotion,
+  FadeInDown,
+  FadeOutUp,
+  ReduceMotion,
 } from "react-native-reanimated";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import type { ToastInput } from "@/providers/toast-context";
-
+import { useTranslation } from "react-i18next";
 import { AppIcon } from "./app-icon";
 import { AppText } from "./app-text";
 
@@ -25,6 +25,7 @@ export function AppToast({
 }: AppToastProps) {
   const { colors, spacing, radius } =
     useHomeFlowTheme();
+  const { t } = useTranslation();
 
   const isCompact =
     tone === "success" && !message;
@@ -123,7 +124,7 @@ export function AppToast({
       {!isCompact ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Dismiss notification"
+          accessibilityLabel={t("common.dismissNotification")}
           onPress={onDismiss}
           style={{
             width: 44,

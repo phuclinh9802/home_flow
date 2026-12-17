@@ -1,19 +1,19 @@
 import { DatePicker, Host } from "@expo/ui/swift-ui";
 
 import {
-    datePickerStyle,
-    labelsHidden,
+  datePickerStyle,
+  labelsHidden,
 } from "@expo/ui/swift-ui/modifiers";
 
 import { useMemo } from "react";
 
 import {
-    parseLocalCalendarDate,
+  parseLocalCalendarDate,
 } from "@/domain/utils/date-conversion";
 
 import { getLocalDate } from "@/domain/utils/local-calendar";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
-
+import { useTranslation } from "react-i18next";
 import type { CalendarPickerProps } from "./calendar-picker.types";
 
 export function CalendarPicker({
@@ -22,6 +22,7 @@ export function CalendarPicker({
   minimumDate,
   maximumDate,
 }: CalendarPickerProps) {
+  const { t } = useTranslation();
   const { colors, isDark } = useHomeFlowTheme();
 
   const selection = useMemo(
@@ -58,7 +59,7 @@ export function CalendarPicker({
       style={{ width: "100%" }}
     >
       <DatePicker
-        title="Select date"
+        title={t("calendar.selectDate")}
         selection={selection}
         range={range}
         displayedComponents={["date"]}

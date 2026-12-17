@@ -1,15 +1,15 @@
 import { View } from "react-native";
 
 import {
-    addCalendarDays,
-    formatCalendarDate,
+  addCalendarDays,
+  formatCalendarDate,
 } from "@/domain/utils/date-conversion";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
+import { useTranslation } from "react-i18next";
 import { AppButton } from "./app-button";
 import { AppText } from "./app-text";
-
 import type { CalendarPickerProps } from "./calendar-picker.types";
 
 export function CalendarPicker({
@@ -19,7 +19,7 @@ export function CalendarPicker({
   maximumDate,
 }: CalendarPickerProps) {
   const { spacing } = useHomeFlowTheme();
-
+const { t } = useTranslation();
   function moveDate(days: number): void {
     let nextDate: string;
 
@@ -57,14 +57,14 @@ export function CalendarPicker({
         }}
       >
         <AppButton
-          label="-30 days"
+          label={t("calendar.previous30Days")}
           variant="secondary"
           size="small"
           onPress={() => moveDate(-30)}
         />
 
         <AppButton
-          label="+30 days"
+          label={t("calendar.next30Days")}
           variant="secondary"
           size="small"
           onPress={() => moveDate(30)}
@@ -79,14 +79,14 @@ export function CalendarPicker({
         }}
       >
         <AppButton
-          label="Previous day"
+          label={t("calendar.previousDay")}
           variant="ghost"
           size="small"
           onPress={() => moveDate(-1)}
         />
 
         <AppButton
-          label="Next day"
+          label={t("calendar.nextDay")}
           variant="ghost"
           size="small"
           onPress={() => moveDate(1)}

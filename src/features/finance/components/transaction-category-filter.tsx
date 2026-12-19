@@ -15,6 +15,7 @@ import type { Category } from "@/domain/models/category";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
+import { getCategoryDisplayName } from "../utils/category-display-name";
 import { getCategoryIcon } from "../utils/category-icon";
 
 type TransactionCategoryFilterProps = {
@@ -54,8 +55,9 @@ export function TransactionCategoryFilter({
   function renderCategory(category: Category | null) {
     const categoryId = category?.id ?? null;
     const isSelected = categoryId === value;
-    const categoryLabel =
-      category?.name ?? t("transactionHistory.allCategories");
+    const categoryLabel = category
+      ? getCategoryDisplayName(category, t)
+      : t("transactionHistory.allCategories");
 
     return (
       <Pressable
@@ -118,11 +120,11 @@ export function TransactionCategoryFilter({
         onPress={handleOpen}
         accessibilityRole="button"
         accessibilityLabel={t("transactionHistory.filterByCategory", {
-          category:
-            selectedCategory?.name ??
-            (isActive
+          category: selectedCategory
+            ? getCategoryDisplayName(selectedCategory, t)
+            : isActive
               ? t("transactionHistory.unavailableCategory")
-              : t("transactionHistory.allCategories")),
+              : t("transactionHistory.allCategories"),
         })}
         accessibilityHint={t("transactionHistory.openCategoryFilters")}
         style={{

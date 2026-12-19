@@ -192,6 +192,111 @@ export const vi = {
     nextMonth: "Tháng sau",
   },
 
+  transactionDetail: {
+    title: "Chi tiết giao dịch",
+    information: "Thông tin giao dịch",
+    type: "Loại giao dịch",
+    category: "Danh mục",
+    property: "Nhà",
+    amount: "Số tiền",
+    date: "Ngày giao dịch",
+    description: "Mô tả",
+    notes: "Ghi chú",
+    noNotes: "Chưa có ghi chú",
+    recordInformation: "Thông tin bản ghi",
+    createdAt: "Ngày tạo",
+    updatedAt: "Cập nhật lần cuối",
+  },
+
+  transactionDelete: {
+    title: "Xóa giao dịch",
+    deleting: "Đang xóa giao dịch…",
+    description: "Xóa vĩnh viễn giao dịch tài chính này.",
+    confirmationTitle: "Xóa giao dịch?",
+    confirmationMessage:
+      "{{description}} · {{amount}}\n\nGiao dịch này sẽ bị xóa vĩnh viễn và số liệu tài chính của bạn sẽ được cập nhật. Không thể hoàn tác thao tác này.",
+    deleted: "Đã xóa giao dịch",
+    unavailable: "Giao dịch này không khả dụng.",
+    failed: "Không thể xóa giao dịch này. Vui lòng thử lại.",
+  },
+
+  transactionForm: {
+    errors: {
+      categoryRequired: "Vui lòng chọn danh mục.",
+      amountRequired: "Vui lòng nhập số tiền.",
+      amountInvalid: "Nhập số tiền hợp lệ với tối đa hai chữ số thập phân.",
+      amountNotPositive: "Số tiền phải lớn hơn 0.",
+      descriptionRequired: "Vui lòng nhập mô tả.",
+      descriptionTooLong: "Mô tả không được vượt quá 200 ký tự.",
+      dateInvalid: "Nhập ngày hợp lệ theo định dạng YYYY-MM-DD.",
+      notesTooLong: "Ghi chú không được vượt quá 1000 ký tự.",
+
+      reviewFields: "Vui lòng kiểm tra các trường được đánh dấu.",
+      categoryKindMismatch: "Chọn danh mục phù hợp với loại giao dịch này.",
+      propertyMismatch: "Giao dịch này không thuộc về nhà của bạn.",
+
+      propertyNotFound: "Không tìm thấy thông tin nhà của bạn.",
+      categoryNotFound: "Danh mục đã chọn không còn khả dụng.",
+      transactionNotFound: "Không tìm thấy giao dịch này.",
+
+      categoriesLoadFailed: "Không thể tải danh mục giao dịch.",
+      saveFailed: "Không thể lưu giao dịch. Vui lòng thử lại.",
+      updateFailed: "Không thể cập nhật giao dịch. Vui lòng thử lại.",
+    },
+    newTransaction: "Giao dịch mới",
+    editTransaction: "Chỉnh sửa giao dịch",
+    createTitle: "Ghi nhận giao dịch.",
+    editTitle: "Chỉnh sửa giao dịch.",
+    createSubtitle: "Theo dõi các khoản tiền vào và tiền ra của ngôi nhà.",
+    editSubtitle: "Cập nhật thông tin giao dịch tài chính đã ghi nhận.",
+
+    amount: "Số tiền",
+    description: "Mô tả",
+    descriptionPlaceholder: "Khoản tiền này dùng cho việc gì?",
+    date: "Ngày giao dịch",
+    notes: "Ghi chú (không bắt buộc)",
+    notesPlaceholder: "Thêm thông tin chi tiết...",
+
+    loadingCategories: "Đang tải danh mục…",
+
+    kindDescriptions: {
+      expense: "Ghi nhận chi phí sở hữu và bảo trì ngôi nhà.",
+      income:
+        "Ghi nhận tiền cho thuê nhà hoặc các khoản hoàn trả tiền tiện ích.",
+      other:
+        "Ghi nhận riêng các khoản trả tiền gốc và tiền ký quỹ, không gộp vào chi phí.",
+    },
+
+    discardChangesTitle: "Hủy thay đổi?",
+    discardTransactionTitle: "Hủy giao dịch?",
+    discardChangesMessage:
+      "Các thay đổi sẽ không được lưu. Giao dịch ban đầu sẽ được giữ nguyên.",
+    discardTransactionMessage: "Giao dịch chưa lưu của bạn sẽ bị mất.",
+    keepEditing: "Tiếp tục chỉnh sửa",
+    discard: "Hủy bỏ",
+
+    noUnsavedChanges: "Không có thay đổi chưa lưu",
+    saveTransaction: "Lưu giao dịch",
+    saveChanges: "Lưu thay đổi",
+    savingTransaction: "Đang lưu giao dịch…",
+    savingChanges: "Đang lưu thay đổi…",
+    localStorageNotice: "Được lưu trực tiếp trên thiết bị của bạn",
+
+    recorded: "Đã ghi nhận giao dịch",
+    updated: "Đã cập nhật giao dịch",
+    successMessage: "{{amount}} · {{description}}",
+
+    propertySetupRequired:
+      "Thiết lập thông tin nhà trước khi ghi nhận giao dịch tài chính.",
+    propertyLoadFailed: "Không thể tải thông tin nhà của bạn.",
+    notFound: "Không tìm thấy giao dịch",
+    notFoundDescription:
+      "Giao dịch này có thể không còn tồn tại hoặc không thuộc về nhà của bạn.",
+    loadFailed: "Không thể tải giao dịch",
+    loadFailedDescription: "Không thể tải giao dịch này. Vui lòng thử lại.",
+    loadingTransaction: "Đang tải giao dịch…",
+  },
+
   transactionKinds: {
     expense: "Chi phí",
     income: "Thu nhập",
@@ -199,6 +304,39 @@ export const vi = {
     principal: "Tiền gốc",
     escrow: "Quỹ ký quỹ",
     other: "Khác",
+  },
+
+  categories: {
+    "mortgage-interest": "Tiền lãi vay mua nhà",
+    electricity: "Tiền điện",
+    water: "Tiền nước",
+    "natural-gas": "Tiền gas",
+    internet: "Tiền Internet",
+    "home-security": "An ninh nhà ở",
+    "home-maintenance": "Bảo trì nhà",
+    "lawn-care": "Chăm sóc sân vườn",
+    "pest-control": "Kiểm soát côn trùng",
+    "home-improvements": "Cải tạo nhà",
+    "property-taxes": "Thuế bất động sản",
+    "home-insurance": "Bảo hiểm nhà",
+    "hoa-fees": "Phí HOA",
+    miscellaneous: "Chi phí khác",
+    "rental-income": "Thu nhập cho thuê",
+    "utility-reimbursement": "Hoàn trả tiền tiện ích",
+    "mortgage-principal": "Tiền gốc vay mua nhà",
+    "mortgage-escrow": "Quỹ ký quỹ thế chấp",
+  },
+
+  categoryPicker: {
+    label: "Danh mục",
+    placeholder: "Chọn danh mục",
+    selectedCategory: "Danh mục, {{category}}",
+    openPicker: "Mở bộ chọn danh mục",
+    title: "Chọn danh mục",
+    description: "Chọn cách phân loại giao dịch này.",
+    searchCategories: "Tìm kiếm danh mục",
+    searchPlaceholder: "Tìm kiếm...",
+    noMatchingCategories: "Không tìm thấy danh mục phù hợp.",
   },
 
   transactionHistory: {

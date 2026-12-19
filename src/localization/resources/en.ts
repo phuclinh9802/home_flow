@@ -190,6 +190,109 @@ export const en = {
     nextMonth: "Next month",
   },
 
+  transactionDetail: {
+    title: "Transaction details",
+    information: "Transaction information",
+    type: "Transaction type",
+    category: "Category",
+    property: "Property",
+    amount: "Amount",
+    date: "Transaction date",
+    description: "Description",
+    notes: "Notes",
+    noNotes: "No notes added",
+    recordInformation: "Record information",
+    createdAt: "Created",
+    updatedAt: "Last updated",
+  },
+
+  transactionDelete: {
+    title: "Delete transaction",
+    deleting: "Deleting transaction…",
+    description: "Permanently remove this financial record.",
+    confirmationTitle: "Delete transaction?",
+    confirmationMessage:
+      "{{description}} · {{amount}}\n\nThis transaction will be permanently removed and your financial totals will be updated. This action cannot be undone.",
+    deleted: "Transaction deleted",
+    unavailable: "This transaction is unavailable.",
+    failed: "Unable to delete this transaction. Please try again.",
+  },
+
+  transactionForm: {
+    errors: {
+      categoryRequired: "Select a category.",
+      amountRequired: "Enter an amount.",
+      amountInvalid: "Enter a valid amount with up to two decimal places.",
+      amountNotPositive: "Amount must be greater than zero.",
+      descriptionRequired: "Enter a description.",
+      descriptionTooLong: "Description must not exceed 200 characters.",
+      dateInvalid: "Enter a valid YYYY-MM-DD date.",
+      notesTooLong: "Notes must not exceed 1000 characters.",
+
+      reviewFields: "Review the highlighted fields.",
+      categoryKindMismatch: "Select a category for this transaction type.",
+      propertyMismatch: "This transaction does not belong to your property.",
+
+      propertyNotFound: "Your property could not be found.",
+      categoryNotFound: "The selected category is no longer available.",
+      transactionNotFound: "This transaction could not be found.",
+
+      categoriesLoadFailed: "Unable to load transaction categories.",
+      saveFailed: "Unable to save your transaction. Please try again.",
+      updateFailed: "Unable to update your transaction. Please try again.",
+    },
+    newTransaction: "New transaction",
+    editTransaction: "Edit transaction",
+    createTitle: "Record a transaction.",
+    editTitle: "Edit transaction.",
+    createSubtitle: "Keep track of the money moving in and out of your home.",
+    editSubtitle: "Update the details of your existing financial record.",
+
+    amount: "Amount",
+    description: "Description",
+    descriptionPlaceholder: "What was this payment for?",
+    date: "Transaction date",
+    notes: "Notes (optional)",
+    notesPlaceholder: "Add additional details...",
+
+    loadingCategories: "Loading categories…",
+
+    kindDescriptions: {
+      expense: "Record the cost of owning and maintaining your home.",
+      income: "Record rental income or utility reimbursements.",
+      other: "Record principal and escrow payments separately from expenses.",
+    },
+
+    discardChangesTitle: "Discard changes?",
+    discardTransactionTitle: "Discard transaction?",
+    discardChangesMessage:
+      "Your changes will not be saved. The original transaction will remain unchanged.",
+    discardTransactionMessage: "Your unsaved transaction will be lost.",
+    keepEditing: "Keep editing",
+    discard: "Discard",
+
+    noUnsavedChanges: "No unsaved changes",
+    saveTransaction: "Save transaction",
+    saveChanges: "Save changes",
+    savingTransaction: "Saving transaction…",
+    savingChanges: "Saving changes…",
+    localStorageNotice: "Stored locally on your device",
+
+    recorded: "Transaction recorded",
+    updated: "Transaction updated",
+    successMessage: "{{amount}} · {{description}}",
+
+    propertySetupRequired:
+      "Set up your property before recording financial transactions.",
+    propertyLoadFailed: "Your property could not be loaded.",
+    notFound: "Transaction not found",
+    notFoundDescription:
+      "This transaction may no longer exist or may not belong to your property.",
+    loadFailed: "Unable to load transaction",
+    loadFailedDescription: "Unable to load this transaction. Please try again.",
+    loadingTransaction: "Loading transaction…",
+  },
+
   transactionKinds: {
     expense: "Expense",
     income: "Income",
@@ -197,6 +300,39 @@ export const en = {
     principal: "Principal",
     escrow: "Escrow",
     other: "Other",
+  },
+
+  categories: {
+    "mortgage-interest": "Mortgage Interest",
+    electricity: "Electricity",
+    water: "Water",
+    "natural-gas": "Natural Gas",
+    internet: "Internet",
+    "home-security": "Home Security",
+    "home-maintenance": "Home Maintenance",
+    "lawn-care": "Lawn Care",
+    "pest-control": "Pest Control",
+    "home-improvements": "Home Improvements",
+    "property-taxes": "Property Taxes",
+    "home-insurance": "Home Insurance",
+    "hoa-fees": "HOA Fees",
+    miscellaneous: "Miscellaneous",
+    "rental-income": "Rental Income",
+    "utility-reimbursement": "Utility Reimbursement",
+    "mortgage-principal": "Mortgage Principal",
+    "mortgage-escrow": "Mortgage Escrow",
+  },
+
+  categoryPicker: {
+    label: "Category",
+    placeholder: "Select a category",
+    selectedCategory: "Category, {{category}}",
+    openPicker: "Opens category selection",
+    title: "Choose a category",
+    description: "Select how this transaction should be classified.",
+    searchCategories: "Search categories",
+    searchPlaceholder: "Search...",
+    noMatchingCategories: "No matching categories.",
   },
 
   transactionHistory: {

@@ -11,6 +11,7 @@ import { formatMoney } from "@/domain/value-objects/money";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
+import { getCategoryDisplayName } from "../utils/category-display-name";
 import { getCategoryIcon } from "../utils/category-icon";
 
 type TransactionRowProps = {
@@ -40,6 +41,7 @@ export function TransactionRow({
   const { colors, spacing, radius } = useHomeFlowTheme();
 
   const { transaction, category } = entry;
+  const categoryName = getCategoryDisplayName(category, t);
 
   const inflow = isCashInflow(category.kind);
 
@@ -56,7 +58,7 @@ export function TransactionRow({
         "transactionHistory.transactionAccessibilityLabel",
         {
           description: transaction.description,
-          category: category.name,
+          category: categoryName,
           amount,
           date: dateLabel,
         },
@@ -108,10 +110,10 @@ export function TransactionRow({
         <AppText variant="caption" tone="textTertiary" numberOfLines={1}>
           {showDate
             ? t("transactionHistory.categoryWithDate", {
-                category: category.name,
+                category: categoryName,
                 date: dateLabel,
               })
-            : category.name}
+            : categoryName}
         </AppText>
       </View>
 

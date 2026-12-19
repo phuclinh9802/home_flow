@@ -9,6 +9,7 @@ import { getMonthRange } from "@/domain/utils/month-range";
 
 import { fromDollars, toCents, type Money } from "@/domain/value-objects/money";
 
+import { TransactionError } from "../errors/transaction-error";
 import type { CategoryRepositoryPort } from "../ports/category-repository";
 import type { PropertyRepositoryPort } from "../ports/property-repository";
 import type { Clock, IdGenerator } from "../ports/runtime";
@@ -156,7 +157,10 @@ export class TransactionService {
     const property = await this.propertyRepository.findById(propertyId);
 
     if (!property) {
-      throw new Error(`Property not found: ${propertyId}`);
+      throw new TransactionError(
+        "PROPERTY_NOT_FOUND",
+        `Property not found: ${propertyId}`,
+      );
     }
   }
 
@@ -164,7 +168,10 @@ export class TransactionService {
     const category = await this.categoryRepository.findById(categoryId);
 
     if (!category) {
-      throw new Error(`Category not found: ${categoryId}`);
+      throw new TransactionError(
+        "CATEGORY_NOT_FOUND",
+        `Category not found: ${categoryId}`,
+      );
     }
   }
 
@@ -175,7 +182,10 @@ export class TransactionService {
     const transaction = await this.getTransaction(propertyId, transactionId);
 
     if (!transaction) {
-      throw new Error(`Transaction not found: ${transactionId}`);
+      throw new TransactionError(
+        "TRANSACTION_NOT_FOUND",
+        `Transaction not found: ${transactionId}`,
+      );
     }
 
     return transaction;
@@ -191,33 +201,57 @@ export class TransactionService {
     const notes = input.notes?.trim() || null;
 
     if (!categoryId) {
-      throw new Error("Category is required.");
+      throw new TransactionError("CATEGORY_REQUIRED", "Category is required.");
     }
 
     if (!amountInput) {
-      throw new Error("Amount is required.");
+      throw new TransactionError("AMOUNT_REQUIRED", "Amount is required.");
     }
 
-    const amount = fromDollars(amountInput);
+    let amount: Money;
+
+    try {
+      amount = fromDollars(amountInput);
+    } catch (error) {
+      throw new TransactionError(
+        "INVALID_AMOUNT",
+        error instanceof Error ? error.message : "Invalid monetary amount.",
+      );
+    }
 
     if (toCents(amount) <= 0) {
-      throw new Error("Transaction amount must be greater than zero.");
+      throw new TransactionError(
+        "NON_POSITIVE_AMOUNT",
+        "Transaction amount must be greater than zero.",
+      );
     }
 
     if (!isValidCalendarDate(date)) {
-      throw new Error("Transaction date must be a valid YYYY-MM-DD date.");
+      throw new TransactionError(
+        "INVALID_DATE",
+        "Transaction date must be a valid YYYY-MM-DD date.",
+      );
     }
 
     if (!description) {
-      throw new Error("Description is required.");
+      throw new TransactionError(
+        "DESCRIPTION_REQUIRED",
+        "Description is required.",
+      );
     }
 
     if (description.length > 200) {
-      throw new Error("Description must not exceed 200 characters.");
+      throw new TransactionError(
+        "DESCRIPTION_TOO_LONG",
+        "Description must not exceed 200 characters.",
+      );
     }
 
     if (notes !== null && notes.length > 1000) {
-      throw new Error("Notes must not exceed 1000 characters.");
+      throw new TransactionError(
+        "NOTES_TOO_LONG",
+        "Notes must not exceed 1000 characters.",
+      );
     }
 
     return {

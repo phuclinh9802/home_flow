@@ -25,6 +25,8 @@ import type {
   TransactionHistoryKind,
 } from "../utils/transaction-history";
 
+import { getCategoryDisplayName } from "../utils/category-display-name";
+
 import { TransactionCategoryFilter } from "./transaction-category-filter";
 
 import { TransactionSearchBar } from "./transaction-search-bar";
@@ -163,11 +165,11 @@ export function TransactionHistoryFilters({
     (category) => category.id === filters.categoryId,
   );
 
-  const selectedCategoryLabel =
-    selectedCategory?.name ??
-    (isReady
+  const selectedCategoryLabel = selectedCategory
+    ? getCategoryDisplayName(selectedCategory, t)
+    : isReady
       ? t("transactionHistory.unavailableCategory")
-      : t("transactionHistory.selectedCategory"));
+      : t("transactionHistory.selectedCategory");
 
   const resultLabel = isReady
     ? t("transactionHistory.results", {

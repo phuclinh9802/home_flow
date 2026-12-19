@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { AppIcon } from "@/components/ui/app-icon";
@@ -10,241 +11,192 @@ import { formatCalendarDate } from "@/domain/utils/date-conversion";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
-import type {
-    TransactionDetail,
-} from "../hooks/use-transaction-detail";
+import type { TransactionDetail } from "../hooks/use-transaction-detail";
 
-import {
-    getTransactionKind,
-    TRANSACTION_KIND_LABELS,
-} from "../utils/transaction-kind";
+import { getCategoryDisplayName } from "../utils/category-display-name";
+import { getTransactionKind } from "../utils/transaction-kind";
 
 type InformationRowProps = {
-    icon: ComponentProps<typeof AppIcon>["name"];
-    label: string;
-    value: string;
+  icon: ComponentProps<typeof AppIcon>["name"];
+  label: string;
+  value: string;
 };
 
 type TransactionDetailInformationProps = {
-    detail: TransactionDetail;
-    propertyName: string;
+  detail: TransactionDetail;
+  propertyName: string;
 };
 
-function InformationRow({
-    icon,
-    label,
-    value,
-}: InformationRowProps) {
-    const { spacing } = useHomeFlowTheme();
+function InformationRow({ icon, label, value }: InformationRowProps) {
+  const { spacing } = useHomeFlowTheme();
 
-    return (
-        <View
-            style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing.md,
-                minHeight: 44,
-            }}
-        >
-            <AppIcon
-                name={icon}
-                size={18}
-                tone="textSecondary"
-            />
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing.md,
+        minHeight: 44,
+      }}
+    >
+      <AppIcon name={icon} size={18} tone="textSecondary" />
 
-            <AppText
-                variant="bodySmall"
-                tone="textSecondary"
-            >
-                {label}
-            </AppText>
+      <AppText variant="bodySmall" tone="textSecondary">
+        {label}
+      </AppText>
 
-            <AppText
-                variant="bodySmall"
-                style={{
-                    flex: 1,
-                    textAlign: "right",
-                    fontWeight: "600",
-                }}
-            >
-                {value}
-            </AppText>
-        </View>
-    );
+      <AppText
+        variant="bodySmall"
+        style={{
+          flex: 1,
+          textAlign: "right",
+          fontWeight: "600",
+        }}
+      >
+        {value}
+      </AppText>
+    </View>
+  );
 }
 
-function formatAuditTimestamp(
-    value: string,
-): string {
-    const date = new Date(value);
+function formatAuditTimestamp(value: string): string {
+  const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) {
-        return "Unavailable";
-    }
+  if (Number.isNaN(date.getTime())) {
+    return "Unavailable";
+  }
 
-    return new Intl.DateTimeFormat("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-    }).format(date);
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
 }
 
 export function TransactionDetailInformation({
-    detail,
-    propertyName,
+  detail,
+  propertyName,
 }: TransactionDetailInformationProps) {
-    const { spacing } = useHomeFlowTheme();
+  const { t } = useTranslation();
+  const { spacing } = useHomeFlowTheme();
 
-    const { transaction, category } = detail;
+  const { transaction, category } = detail;
 
-    const kind = getTransactionKind(category.kind);
+  const kind = getTransactionKind(category.kind);
 
-    const notes = transaction.notes?.trim();
+  const notes = transaction.notes?.trim();
 
-    return (
-        <View style={{ gap: spacing.lg }}>
-            <Card
-                variant="outlined"
-                style={{ gap: spacing.sm }}
-            >
-                <AppText
-                    variant="overline"
-                    tone="textSecondary"
-                >
-                    Transaction information
-                </AppText>
+  return (
+    <View style={{ gap: spacing.lg }}>
+      <Card variant="outlined" style={{ gap: spacing.sm }}>
+        <AppText variant="overline" tone="textSecondary">
+          {t("transactionDetail.information")}
+        </AppText>
 
-                <InformationRow
-                    icon="arrow.up.right"
-                    label="Type"
-                    value={TRANSACTION_KIND_LABELS[kind]}
-                />
+        <InformationRow
+          icon="arrow.up.right"
+          label={t("transactionDetail.type")}
+          value={t(`transactionKinds.${kind}`)}
+        />
 
-                <Separator />
+        <Separator />
 
-                <InformationRow
-                    icon="tag"
-                    label="Category"
-                    value={category.name}
-                />
+        <InformationRow
+          icon="tag"
+          label={t("transactionDetail.category")}
+          value={getCategoryDisplayName(category, t)}
+        />
 
-                <Separator />
+        <Separator />
 
-                <InformationRow
-                    icon="house"
-                    label="Property"
-                    value={propertyName}
-                />
+        <InformationRow
+          icon="house"
+          label={t("transactionDetail.property")}
+          value={propertyName}
+        />
 
-                <Separator />
+        <Separator />
 
-                <InformationRow
-                    icon="calendar"
-                    label="Date"
-                    value={formatCalendarDate(
-                        transaction.date,
-                    )}
-                />
-            </Card>
+        <InformationRow
+          icon="calendar"
+          label={t("transactionDetail.date")}
+          value={formatCalendarDate(transaction.date)}
+        />
+      </Card>
 
-            <Card
-                variant="outlined"
-                style={{ gap: spacing.md }}
-            >
-                <View
-                    style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: spacing.sm,
-                    }}
-                >
-                    <AppIcon
-                        name="doc.text"
-                        size={18}
-                        tone="textSecondary"
-                    />
+      <Card variant="outlined" style={{ gap: spacing.md }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: spacing.sm,
+          }}
+        >
+          <AppIcon name="doc.text" size={18} tone="textSecondary" />
 
-                    <AppText
-                        variant="overline"
-                        tone="textSecondary"
-                    >
-                        Notes
-                    </AppText>
-                </View>
-
-                <AppText
-                    variant="bodySmall"
-                    tone={notes ? "text" : "textTertiary"}
-                    style={{
-                        fontStyle: notes
-                            ? "normal"
-                            : "italic",
-                    }}
-                >
-                    {notes || "No notes added."}
-                </AppText>
-            </Card>
-
-            <View
-                style={{
-                    gap: spacing.sm,
-                    paddingHorizontal: spacing.xs,
-                }}
-            >
-                <AuditRow
-                    label="Recorded"
-                    value={formatAuditTimestamp(
-                        transaction.createdAt,
-                    )}
-                />
-
-                <AuditRow
-                    label="Last updated"
-                    value={formatAuditTimestamp(
-                        transaction.updatedAt,
-                    )}
-                />
-            </View>
+          <AppText variant="overline" tone="textSecondary">
+            {t("transactionDetail.notes")}
+          </AppText>
         </View>
-    );
+
+        <AppText
+          variant="bodySmall"
+          tone={notes ? "text" : "textTertiary"}
+          style={{
+            fontStyle: notes ? "normal" : "italic",
+          }}
+        >
+          {notes || t("transactionDetail.noNotes")}
+        </AppText>
+      </Card>
+
+      <View
+        style={{
+          gap: spacing.sm,
+          paddingHorizontal: spacing.xs,
+        }}
+      >
+        <AuditRow
+          label={t("transactionDetail.createdAt")}
+          value={formatAuditTimestamp(transaction.createdAt)}
+        />
+
+        <AuditRow
+          label={t("transactionDetail.updatedAt")}
+          value={formatAuditTimestamp(transaction.updatedAt)}
+        />
+      </View>
+    </View>
+  );
 }
 
-function AuditRow({
-    label,
-    value,
-}: {
-    label: string;
-    value: string;
-}) {
-    const { spacing } = useHomeFlowTheme();
+function AuditRow({ label, value }: { label: string; value: string }) {
+  const { spacing } = useHomeFlowTheme();
 
-    return (
-        <View
-            style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing.md,
-            }}
-        >
-            <AppText
-                variant="caption"
-                tone="textTertiary"
-            >
-                {label}
-            </AppText>
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing.md,
+      }}
+    >
+      <AppText variant="caption" tone="textTertiary">
+        {label}
+      </AppText>
 
-            <AppText
-                variant="caption"
-                tone="textSecondary"
-                style={{
-                    flex: 1,
-                    textAlign: "right",
-                }}
-            >
-                {value}
-            </AppText>
-        </View>
-    );
+      <AppText
+        variant="caption"
+        tone="textSecondary"
+        style={{
+          flex: 1,
+          textAlign: "right",
+        }}
+      >
+        {value}
+      </AppText>
+    </View>
+  );
 }

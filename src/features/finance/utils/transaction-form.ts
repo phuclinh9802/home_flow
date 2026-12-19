@@ -1,28 +1,16 @@
+import type { CreateTransactionInput } from "@/application/services/transaction.service";
 
-import type {
-  CreateTransactionInput,
-} from "@/application/services/transaction.service";
+import { isValidCalendarDate } from "@/domain/utils/calendar-date";
 
-import {
-  isValidCalendarDate,
-} from "@/domain/utils/calendar-date";
+import { getLocalDate } from "@/domain/utils/local-calendar";
 
-import {
-  getLocalDate,
-} from "@/domain/utils/local-calendar";
+import { fromDollars, toCents } from "@/domain/value-objects/money";
 
-import {
-  fromDollars,
-  toCents,
-} from "@/domain/value-objects/money";
-
-import {
-  getTransactionKind,
-  type TransactionKind,
-} from "./transaction-kind";
+import { getTransactionKind, type TransactionKind } from "./transaction-kind";
 
 import type { Category } from "@/domain/models/category";
 import type { Transaction } from "@/domain/models/transaction";
+import type { TransactionErrorTranslationKey } from "./transaction-error-message";
 
 export type TransactionFormValues = {
   kind: TransactionKind;
@@ -36,7 +24,7 @@ export type TransactionFormValues = {
 export type TransactionFormErrors = Partial<
   Record<
     Exclude<keyof TransactionFormValues, "kind">,
-    string
+    TransactionErrorTranslationKey
   >
 >;
 
@@ -54,31 +42,28 @@ export function createInitialTransactionForm(
 }
 
 export function createEditTransactionForm(
-    transaction: Transaction,
-    category: Category,
+  transaction: Transaction,
+  category: Category,
 ): TransactionFormValues {
-    if (transaction.categoryId !== category.id) {
-        throw new Error(
-            "Transaction category does not match.",
-        );
-    }
+  if (transaction.categoryId !== category.id) {
+    throw new Error("Transaction category does not match.");
+  }
 
-    const cents = toCents(transaction.amount);
+  const cents = toCents(transaction.amount);
 
-    const whole = Math.floor(cents / 100);
-    const fraction = cents % 100;
+  const whole = Math.floor(cents / 100);
+  const fraction = cents % 100;
 
-    const amount =
-        `${whole}.${String(fraction).padStart(2, "0")}`;
+  const amount = `${whole}.${String(fraction).padStart(2, "0")}`;
 
-    return {
-        kind: getTransactionKind(category.kind),
-        categoryId: transaction.categoryId,
-        amount,
-        description: transaction.description,
-        date: transaction.date,
-        notes: transaction.notes ?? "",
-    };
+  return {
+    kind: getTransactionKind(category.kind),
+    categoryId: transaction.categoryId,
+    amount,
+    description: transaction.description,
+    date: transaction.date,
+    notes: transaction.notes ?? "",
+  };
 }
 
 export function validateTransactionForm(
@@ -87,41 +72,37 @@ export function validateTransactionForm(
   const errors: TransactionFormErrors = {};
 
   if (!values.categoryId.trim()) {
-    errors.categoryId = "Select a category.";
+    errors.categoryId = "transactionForm.errors.categoryRequired";
   }
 
   const amount = values.amount.trim();
 
   if (!amount) {
-    errors.amount = "Enter an amount.";
+    errors.amount = "transactionForm.errors.amountRequired";
   } else {
     try {
       if (toCents(fromDollars(amount)) <= 0) {
-        errors.amount =
-          "Amount must be greater than zero.";
+        errors.amount = "transactionForm.errors.amountNotPositive";
       }
     } catch {
-      errors.amount =
-        "Enter a valid amount with up to two decimal places.";
+      errors.amount = "transactionForm.errors.amountInvalid";
     }
   }
 
   const description = values.description.trim();
 
   if (!description) {
-    errors.description = "Enter a description.";
+    errors.description = "transactionForm.errors.descriptionRequired";
   } else if (description.length > 200) {
-    errors.description =
-      "Description must not exceed 200 characters.";
+    errors.description = "transactionForm.errors.descriptionTooLong";
   }
 
   if (!isValidCalendarDate(values.date.trim())) {
-    errors.date = "Enter a valid YYYY-MM-DD date.";
+    errors.date = "transactionForm.errors.dateInvalid";
   }
 
   if (values.notes.trim().length > 1000) {
-    errors.notes =
-      "Notes must not exceed 1000 characters.";
+    errors.notes = "transactionForm.errors.notesTooLong";
   }
 
   return errors;

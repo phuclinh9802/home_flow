@@ -59,11 +59,11 @@ function InformationRow({ icon, label, value }: InformationRowProps) {
   );
 }
 
-function formatAuditTimestamp(value: string): string {
+function formatAuditTimestamp(value: string, unavailable: string): string {
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
-    return "Unavailable";
+    return unavailable;
   }
 
   return new Intl.DateTimeFormat("en-US", {
@@ -160,12 +160,18 @@ export function TransactionDetailInformation({
       >
         <AuditRow
           label={t("transactionDetail.createdAt")}
-          value={formatAuditTimestamp(transaction.createdAt)}
+          value={formatAuditTimestamp(
+            transaction.createdAt,
+            t("common.unavailable"),
+          )}
         />
 
         <AuditRow
           label={t("transactionDetail.updatedAt")}
-          value={formatAuditTimestamp(transaction.updatedAt)}
+          value={formatAuditTimestamp(
+            transaction.updatedAt,
+            t("common.unavailable"),
+          )}
         />
       </View>
     </View>

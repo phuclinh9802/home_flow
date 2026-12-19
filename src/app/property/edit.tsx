@@ -1,4 +1,3 @@
-
 import { useRouter } from "expo-router";
 
 import { AppButton } from "@/components/ui/app-button";
@@ -10,19 +9,16 @@ import { PropertyLoading } from "@/features/property/components/property-loading
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { useProperty } from "@/hooks/use-property";
+import { useTranslation } from "react-i18next";
 
 import { View } from "react-native";
 
 export default function EditPropertyScreen() {
   const router = useRouter();
-
+  const { t } = useTranslation();
   const { spacing } = useHomeFlowTheme();
 
-  const {
-    state,
-    clearSaveError,
-    isSaving,
-  } = useProperty();
+  const { state, clearSaveError, isSaving } = useProperty();
 
   function handleClose(): void {
     if (isSaving) {
@@ -46,19 +42,14 @@ export default function EditPropertyScreen() {
     return (
       <Screen layout="stack">
         <View style={{ gap: spacing.lg }}>
-          <AppText variant="h1">
-            Property unavailable
-          </AppText>
+          <AppText variant="h1">{t("property.unavailable")}</AppText>
 
-          <AppText
-            variant="body"
-            tone="textSecondary"
-          >
-            Return home to access your property.
+          <AppText variant="body" tone="textSecondary">
+            {t("property.unavailableDescription")}
           </AppText>
 
           <AppButton
-            label="Return home"
+            label={t("property.returnHome")}
             shape="pill"
             onPress={handleClose}
           />

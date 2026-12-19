@@ -63,6 +63,64 @@ export const vi = {
       "Các khoản chi phí, tiền thuê nhà và khoản thanh toán khác trong tháng sẽ xuất hiện tại đây.",
   },
 
+  property: {
+    settings: "Cài đặt nhà",
+    details: "Thông tin nhà",
+    ownership: "Thông tin sở hữu",
+
+    editTitle: "Ngôi nhà của bạn.",
+    editSubtitle: "Mang dấu ấn riêng của bạn.",
+    setupTitle: "Nơi gọi là nhà.",
+    setupSubtitle: "Bắt đầu tìm hiểu chi phí thực tế khi sở hữu nhà.",
+
+    name: "Tên nhà",
+    namePlaceholder: "Nhà của tôi",
+    address: "Địa chỉ nhà",
+    addressPlaceholder: "Nhập địa chỉ nhà của bạn",
+    purchasePrice: "Giá mua nhà ban đầu",
+    purchaseDate: "Ngày mua nhà",
+
+    errors: {
+      nameRequired: "Vui lòng nhập tên nhà.",
+      nameTooLong: "Tên nhà không được vượt quá 100 ký tự.",
+      addressRequired: "Vui lòng nhập địa chỉ nhà.",
+      addressTooLong: "Địa chỉ nhà không được vượt quá 500 ký tự.",
+      invalidPurchasePrice:
+        "Vui lòng nhập giá mua hợp lệ với tối đa hai chữ số thập phân.",
+      negativePurchasePrice: "Giá mua nhà không được là số âm.",
+      invalidPurchaseDate: "Vui lòng chọn ngày mua nhà hợp lệ.",
+      propertyNotFound: "Không tìm thấy thông tin nhà của bạn.",
+      multipleProperties:
+        "Phát hiện nhiều nhà. Phiên bản này chỉ hỗ trợ quản lý một nhà.",
+      loadFailed: "Không thể tải thông tin nhà. Vui lòng thử lại.",
+      saveFailed: "Không thể lưu thông tin nhà. Vui lòng thử lại.",
+      updateFailed: "Không thể cập nhật thông tin nhà. Vui lòng thử lại.",
+    },
+
+    unsavedChanges: "Thay đổi chưa được lưu",
+    saveChanges: "Lưu thay đổi",
+    savingChanges: "Đang lưu thay đổi…",
+    createProperty: "Thêm nhà của tôi",
+    creatingProperty: "Đang thêm nhà…",
+
+    editDataNotice:
+      "Cập nhật thông tin nhà không ảnh hưởng đến các giao dịch tài chính liên quan.",
+    setupDataNotice: "Thông tin nhà của bạn được lưu trực tiếp trên thiết bị.",
+
+    updated: "Đã cập nhật thông tin nhà",
+    discardTitle: "Hủy thay đổi?",
+    discardMessage: "Những thay đổi chưa lưu sẽ bị mất.",
+    keepEditing: "Tiếp tục chỉnh sửa",
+    discardChanges: "Hủy thay đổi",
+
+    loadError: "Không thể tải HomeFlow",
+    loading: "Đang tải thông tin nhà…",
+    notProvided: "Chưa cung cấp",
+    unavailable: "Không thể truy cập thông tin nhà",
+    unavailableDescription: "Quay về trang chủ để truy cập thông tin nhà.",
+    returnHome: "Về trang chủ",
+  },
+
   settings: {
     title: "Cài đặt",
     subtitle: "Tùy chỉnh trải nghiệm HomeFlow.",

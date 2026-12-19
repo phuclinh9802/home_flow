@@ -1,13 +1,12 @@
-import {
-    ActivityIndicator,
-    View,
-} from "react-native";
+import { useTranslation } from "react-i18next";
+import { ActivityIndicator, View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
 import { Screen } from "@/components/ui/screen";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 export function PropertyLoading() {
+  const { t } = useTranslation();
   const { colors, spacing } = useHomeFlowTheme();
 
   return (
@@ -23,18 +22,13 @@ export function PropertyLoading() {
         <ActivityIndicator
           size="large"
           color={colors.primaryLight}
-          accessibilityLabel="Loading your property"
+          accessibilityLabel={t("property.loading")}
         />
 
-        <AppText variant="h2">
-          HomeFlow
-        </AppText>
+        <AppText variant="h2">HomeFlow</AppText>
 
-        <AppText
-          variant="body"
-          tone="textSecondary"
-        >
-          Loading your property...
+        <AppText variant="body" tone="textSecondary">
+          {t("property.loading")}
         </AppText>
       </View>
     </Screen>

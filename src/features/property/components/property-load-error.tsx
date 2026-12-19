@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { AppButton } from "@/components/ui/app-button";
@@ -8,6 +9,7 @@ import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { useProperty } from "@/hooks/use-property";
 
 export function PropertyLoadError() {
+  const { t } = useTranslation();
   const { spacing } = useHomeFlowTheme();
   const { state, reload } = useProperty();
 
@@ -24,14 +26,12 @@ export function PropertyLoadError() {
           gap: spacing.lg,
         }}
       >
-        <AppText variant="h1">
-          Unable to load HomeFlow
-        </AppText>
+        <AppText variant="h1">{t("property.loadError")}</AppText>
 
-        <FormError message={state.message} />
+        <FormError message={t(state.message)} />
 
         <AppButton
-          label="Try again"
+          label={t("common.retry")}
           onPress={() => {
             void reload();
           }}

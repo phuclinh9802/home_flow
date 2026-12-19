@@ -61,6 +61,65 @@ export const en = {
       "Your recorded expenses, rental income and other payments for this month will appear here.",
   },
 
+  property: {
+    settings: "Property settings",
+    details: "Property details",
+    ownership: "Ownership",
+
+    editTitle: "Your home.",
+    editSubtitle: "Make it yours.",
+    setupTitle: "A place to call home.",
+    setupSubtitle: "Start understanding the true cost of homeownership.",
+
+    name: "Property name",
+    namePlaceholder: "My Home",
+    address: "Property address",
+    addressPlaceholder: "Enter your address",
+    purchasePrice: "Original purchase price",
+    purchaseDate: "Purchase date",
+
+    errors: {
+      nameRequired: "Property name is required.",
+      nameTooLong: "Property name must not exceed 100 characters.",
+      addressRequired: "Property address is required.",
+      addressTooLong: "Property address must not exceed 500 characters.",
+      invalidPurchasePrice:
+        "Enter a valid purchase price with up to two decimal places.",
+      negativePurchasePrice: "Purchase price cannot be negative.",
+      invalidPurchaseDate: "Please select a valid purchase date.",
+      propertyNotFound: "Your property could not be found.",
+      multipleProperties:
+        "Multiple properties found. This version supports one property.",
+      loadFailed: "Unable to load your property. Please try again.",
+      saveFailed: "Unable to save your property. Please try again.",
+      updateFailed: "Unable to update your property. Please try again.",
+    },
+
+    unsavedChanges: "Unsaved changes",
+    saveChanges: "Save changes",
+    savingChanges: "Saving changes…",
+    createProperty: "Create my property",
+    creatingProperty: "Creating property…",
+
+    editDataNotice:
+      "Updating your property preserves its associated financial records.",
+    setupDataNotice:
+      "Your property information is stored locally on your device.",
+
+    updated: "Property updated",
+    discardTitle: "Discard changes?",
+    discardMessage: "Your unsaved property changes will be lost.",
+    keepEditing: "Keep editing",
+    discardChanges: "Discard changes",
+
+    loadError: "Unable to load HomeFlow",
+    loading: "Loading your property…",
+    notProvided: "Not provided",
+    unavailable: "Property unavailable",
+    unavailableDescription: "Return home to access your property.",
+    returnHome: "Return home",
+  },
+
   settings: {
     title: "Settings",
     subtitle: "Make HomeFlow yours.",

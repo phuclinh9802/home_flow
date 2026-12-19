@@ -1,11 +1,7 @@
-
 import type { Property } from "@/domain/models/property";
 import { isValidCalendarDate } from "@/domain/utils/calendar-date";
-import {
-    fromDollars,
-    toCents,
-    type Money,
-} from "@/domain/value-objects/money";
+import { fromDollars, toCents, type Money } from "@/domain/value-objects/money";
+import { PropertyError } from "../errors/property-error";
 
 import type { PropertyRepositoryPort } from "../ports/property-repository";
 import type { Clock, IdGenerator } from "../ports/runtime";
@@ -33,9 +29,7 @@ export class PropertyService {
     private readonly clock: Clock,
   ) {}
 
-  async createProperty(
-    input: CreatePropertyInput,
-  ): Promise<Property> {
+  async createProperty(input: CreatePropertyInput): Promise<Property> {
     const validated = this.validateInput(input);
 
     const now = this.clock.now();
@@ -56,9 +50,7 @@ export class PropertyService {
     return this.repository.findAll();
   }
 
-  async getProperty(
-    id: string,
-  ): Promise<Property | null> {
+  async getProperty(id: string): Promise<Property | null> {
     return this.repository.findById(id);
   }
 
@@ -66,11 +58,13 @@ export class PropertyService {
     id: string,
     input: UpdatePropertyInput,
   ): Promise<Property> {
-    const existing =
-      await this.repository.findById(id);
+    const existing = await this.repository.findById(id);
 
     if (!existing) {
-      throw new Error(`Property not found: ${id}`);
+      throw new PropertyError(
+        "PROPERTY_NOT_FOUND",
+        `Property not found: ${id}`,
+      );
     }
 
     const validated = this.validateInput(input);
@@ -86,28 +80,31 @@ export class PropertyService {
     return updated;
   }
 
-  private validateInput(
-    input: CreatePropertyInput,
-  ): ValidatedPropertyInput {
+  private validateInput(input: CreatePropertyInput): ValidatedPropertyInput {
     const name = input.name.trim();
     const address = input.address.trim();
 
     if (!name) {
-      throw new Error("Property name is required.");
+      throw new PropertyError("NAME_REQUIRED", "Property name is required.");
     }
 
     if (name.length > 100) {
-      throw new Error(
+      throw new PropertyError(
+        "NAME_TOO_LONG",
         "Property name must not exceed 100 characters.",
       );
     }
 
     if (!address) {
-      throw new Error("Property address is required.");
+      throw new PropertyError(
+        "ADDRESS_REQUIRED",
+        "Property address is required.",
+      );
     }
 
     if (address.length > 500) {
-      throw new Error(
+      throw new PropertyError(
+        "ADDRESS_TOO_LONG",
         "Property address must not exceed 500 characters.",
       );
     }
@@ -117,23 +114,28 @@ export class PropertyService {
     const priceInput = input.purchasePrice?.trim();
 
     if (priceInput) {
-      purchasePrice = fromDollars(priceInput);
+      try {
+        purchasePrice = fromDollars(priceInput);
+      } catch (error) {
+        throw new PropertyError(
+          "INVALID_PURCHASE_PRICE",
+          error instanceof Error ? error.message : "Invalid monetary amount.",
+        );
+      }
 
       if (toCents(purchasePrice) < 0) {
-        throw new Error(
+        throw new PropertyError(
+          "NEGATIVE_PURCHASE_PRICE",
           "Purchase price cannot be negative.",
         );
       }
     }
 
-    const purchaseDate =
-      input.purchaseDate?.trim() || null;
+    const purchaseDate = input.purchaseDate?.trim() || null;
 
-    if (
-      purchaseDate !== null &&
-      !isValidCalendarDate(purchaseDate)
-    ) {
-      throw new Error(
+    if (purchaseDate !== null && !isValidCalendarDate(purchaseDate)) {
+      throw new PropertyError(
+        "INVALID_PURCHASE_DATE",
         "Purchase date must be a valid YYYY-MM-DD date.",
       );
     }

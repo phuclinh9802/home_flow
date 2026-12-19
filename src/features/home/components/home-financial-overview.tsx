@@ -15,8 +15,8 @@ import { CashFlowCoverage } from "@/features/finance/components/cash-flow-covera
 import type { FinancialDashboardState } from "@/features/finance/hooks/use-financial-dashboard";
 
 import type { FinancialPeriodDashboardState } from "@/features/finance/hooks/use-financial-period-dashboard";
-
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+import { useTranslation } from "react-i18next";
 
 type HomeFinancialOverviewProps = {
   state: FinancialDashboardState | FinancialPeriodDashboardState;
@@ -66,6 +66,7 @@ function MetricPlaceholder({
 }
 
 function CoveragePlaceholder() {
+  const { t } = useTranslation();
   const { colors, spacing, radius } = useHomeFlowTheme();
 
   return (
@@ -86,7 +87,7 @@ function CoveragePlaceholder() {
         }}
       >
         <AppText variant="bodySmall" tone="textSecondary" style={{ flex: 1 }}>
-          Cash outflow coverage
+          {t("finance.coverage")}
         </AppText>
 
         <AppText variant="bodySmall" tone="textTertiary">
@@ -103,7 +104,7 @@ function CoveragePlaceholder() {
       />
 
       <AppText variant="caption" tone="textSecondary">
-        Portion of recorded cash outflow covered by recorded inflows.
+        {t("finance.coverageDescription")}
       </AppText>
     </View>
   );
@@ -116,14 +117,15 @@ export function HomeFinancialOverview({
   periodLabel,
   footer,
 }: HomeFinancialOverviewProps) {
+  const { t } = useTranslation();
   const { spacing } = useHomeFlowTheme();
 
   const reportingLabel = periodLabel ?? formatMonth(month);
 
-  const metricLabel = `${reportingLabel} · Net cash outflow`;
-
-  const reportingScope =
-    periodLabel !== undefined ? "this period" : "this month";
+  const metricLabel = t("finance.reportingMetric", {
+    period: reportingLabel,
+    metric: t("finance.netCashOutflow"),
+  });
 
   const summary = state.status === "ready" ? state.data.summary : null;
 
@@ -142,13 +144,11 @@ export function HomeFinancialOverview({
   const description =
     summary === null
       ? state.status === "error"
-        ? "Financial records unavailable."
-        : "Loading financial records..."
-      : count === 0
-        ? `No transactions recorded ${reportingScope}.`
-        : `${count} recorded ${
-            count === 1 ? "transaction" : "transactions"
-          } ${reportingScope}.`;
+        ? t("finance.recordsUnavailable")
+        : t("finance.loadingRecords")
+      : periodLabel !== undefined
+        ? t("finance.recordedThisPeriod", { count })
+        : t("finance.recordedThisMonth", { count });
 
   return (
     <View style={{ gap: spacing.lg }}>
@@ -180,7 +180,7 @@ export function HomeFinancialOverview({
       >
         {summary !== null ? (
           <FinancialMetric
-            label="Cash inflow"
+            label={t("finance.cashInflow")}
             amount={animatedTotals.cashInflow}
             animated={false}
             tone="success"
@@ -188,21 +188,21 @@ export function HomeFinancialOverview({
             style={{ flex: 1 }}
           />
         ) : (
-          <MetricPlaceholder label="Cash inflow" />
+          <MetricPlaceholder label={t("finance.cashInflow")} />
         )}
 
         <Separator orientation="vertical" />
 
         {summary !== null ? (
           <FinancialMetric
-            label="Cash outflow"
+            label={t("finance.cashOutflow")}
             amount={animatedTotals.cashOutflow}
             animated={false}
             size="compact"
             style={{ flex: 1 }}
           />
         ) : (
-          <MetricPlaceholder label="Cash outflow" />
+          <MetricPlaceholder label={t("finance.cashOutflow")} />
         )}
       </View>
 
@@ -222,7 +222,7 @@ export function HomeFinancialOverview({
       {state.status === "error" ? (
         <View style={{ gap: spacing.sm }}>
           <AppText variant="bodySmall" tone="error">
-            {state.message}
+            {t("finance.recordsUnavailable")}
           </AppText>
 
           <AppButton

@@ -51,6 +51,14 @@ export const en = {
     quickActions: "Quick actions",
     property: "Property",
     tagline: "Own better. Live better.",
+    yourProperty: "Your property",
+    manageProperty: "Manage {{name}}",
+    openPropertyEditing: "Opens property editing",
+    recentActivity: "Recent activity",
+    recentActivityUnavailable: "Recent activity is unavailable.",
+    noTransactions: "No transactions yet",
+    noTransactionsDescription:
+      "Your recorded expenses, rental income and other payments for this month will appear here.",
   },
 
   settings: {
@@ -65,8 +73,7 @@ export const en = {
     languageDescription: "Choose how HomeFlow speaks to you.",
     languageDataNotice:
       "Changing your language does not affect your financial records.",
-    languageChangeError:
-      "Unable to change language. Please try again.",
+    languageChangeError: "Unable to change language. Please try again.",
     changingLanguage: "Changing language…",
     englishDescription: "English (US)",
     vietnameseDescription: "Vietnamese",
@@ -85,6 +92,20 @@ export const en = {
     searchTransactions: "Search transactions",
     updatingRecords: "Updating records…",
     clearFilters: "Clear filters",
+    coverageDescription:
+      "Portion of recorded cash outflow covered by recorded inflows.",
+    recordsUnavailable: "Financial records unavailable.",
+    loadingRecords: "Loading financial records…",
+    reportingMetric: "{{period}} · {{metric}}",
+    recordedThisMonth_zero: "No transactions recorded this month.",
+    recordedThisMonth_one: "{{count}} recorded transaction this month.",
+    recordedThisMonth_other: "{{count}} recorded transactions this month.",
+    recordedThisPeriod_zero: "No transactions recorded this period.",
+    recordedThisPeriod_one: "{{count}} recorded transaction this period.",
+    recordedThisPeriod_other: "{{count}} recorded transactions this period.",
+    coveragePercent: "{{value}} percent",
+    noRecordedCashOutflow: "No recorded cash outflow",
+    noRecordedCashOutflowForPeriod: "No recorded cash outflow for this period.",
   },
 
   periods: {

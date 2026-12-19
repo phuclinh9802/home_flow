@@ -53,6 +53,14 @@ export const vi = {
     quickActions: "Thao tác nhanh",
     property: "Nhà của bạn",
     tagline: "Quản lý nhà tốt hơn. Sống tốt hơn.",
+    yourProperty: "Nhà của bạn",
+    manageProperty: "Quản lý {{name}}",
+    openPropertyEditing: "Mở trang chỉnh sửa thông tin nhà",
+    recentActivity: "Hoạt động gần đây",
+    recentActivityUnavailable: "Không thể tải hoạt động gần đây.",
+    noTransactions: "Chưa có giao dịch",
+    noTransactionsDescription:
+      "Các khoản chi phí, tiền thuê nhà và khoản thanh toán khác trong tháng sẽ xuất hiện tại đây.",
   },
 
   settings: {
@@ -64,12 +72,10 @@ export const vi = {
     selectLanguage: "Chọn ngôn ngữ",
     systemLanguage: "Ngôn ngữ thiết bị",
     systemLanguageDescription: "Theo cài đặt thiết bị",
-    languageDescription:
-      "Chọn ngôn ngữ hiển thị của HomeFlow.",
+    languageDescription: "Chọn ngôn ngữ hiển thị của HomeFlow.",
     languageDataNotice:
       "Thay đổi ngôn ngữ không ảnh hưởng đến dữ liệu tài chính của bạn.",
-    languageChangeError:
-      "Không thể thay đổi ngôn ngữ. Vui lòng thử lại.",
+    languageChangeError: "Không thể thay đổi ngôn ngữ. Vui lòng thử lại.",
     changingLanguage: "Đang thay đổi ngôn ngữ…",
     englishDescription: "Tiếng Anh (Hoa Kỳ)",
     vietnameseDescription: "Tiếng Việt",
@@ -88,6 +94,21 @@ export const vi = {
     searchTransactions: "Tìm kiếm giao dịch",
     updatingRecords: "Đang cập nhật giao dịch…",
     clearFilters: "Xóa bộ lọc",
+    coverageDescription:
+      "Tỷ lệ tiền ra được bù đắp bởi các khoản tiền vào đã ghi nhận.",
+    recordsUnavailable: "Không thể tải dữ liệu tài chính.",
+    loadingRecords: "Đang tải dữ liệu tài chính…",
+    reportingMetric: "{{period}} · {{metric}}",
+    recordedThisMonth_zero: "Chưa ghi nhận giao dịch nào trong tháng này.",
+    recordedThisMonth_one: "Đã ghi nhận {{count}} giao dịch trong tháng này.",
+    recordedThisMonth_other: "Đã ghi nhận {{count}} giao dịch trong tháng này.",
+    recordedThisPeriod_zero: "Chưa ghi nhận giao dịch nào trong kỳ này.",
+    recordedThisPeriod_one: "Đã ghi nhận {{count}} giao dịch trong kỳ này.",
+    recordedThisPeriod_other: "Đã ghi nhận {{count}} giao dịch trong kỳ này.",
+    coveragePercent: "{{value}} phần trăm",
+    noRecordedCashOutflow: "Chưa ghi nhận khoản tiền ra nào",
+    noRecordedCashOutflowForPeriod:
+      "Chưa ghi nhận khoản tiền ra nào trong kỳ này.",
   },
 
   periods: {

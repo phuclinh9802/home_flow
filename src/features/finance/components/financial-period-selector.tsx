@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Pressable, View } from "react-native";
 
+import { useTranslation } from "react-i18next";
 import Animated, {
     Easing,
     ReduceMotion,
@@ -16,37 +17,37 @@ import type { FinancialPeriodKind } from "@/domain/models/financial-period";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
-const PERIOD_OPTIONS: readonly {
-  kind: FinancialPeriodKind;
-  label: string;
-  accessibilityLabel: string;
-}[] = [
+const PERIOD_OPTIONS = [
   {
     kind: "month",
-    label: "1M",
-    accessibilityLabel: "One month",
+    labelKey: "periods.month",
+    accessibilityLabelKey: "periods.oneMonthFull",
   },
   {
     kind: "three-months",
-    label: "3M",
-    accessibilityLabel: "Three months",
+    labelKey: "periods.threeMonths",
+    accessibilityLabelKey: "periods.threeMonthsFull",
   },
   {
     kind: "six-months",
-    label: "6M",
-    accessibilityLabel: "Six months",
+    labelKey: "periods.sixMonths",
+    accessibilityLabelKey: "periods.sixMonthsFull",
   },
   {
     kind: "year-to-date",
-    label: "YTD",
-    accessibilityLabel: "Year to date",
+    labelKey: "periods.yearToDate",
+    accessibilityLabelKey: "periods.yearToDateFull",
   },
   {
     kind: "all-time",
-    label: "ALL",
-    accessibilityLabel: "All time",
+    labelKey: "periods.allTime",
+    accessibilityLabelKey: "periods.allTimeFull",
   },
-];
+] as const satisfies readonly {
+  kind: FinancialPeriodKind;
+  labelKey: string;
+  accessibilityLabelKey: string;
+}[];
 
 type PeriodTabProps = {
   label: string;
@@ -141,12 +142,13 @@ export function FinancialPeriodSelector({
   value,
   onChange,
 }: FinancialPeriodSelectorProps) {
+  const { t } = useTranslation();
   const { colors } = useHomeFlowTheme();
 
   return (
     <View
       accessibilityRole="radiogroup"
-      accessibilityLabel="Financial reporting period"
+      accessibilityLabel={t("periods.reportingPeriod")}
       style={{
         flexDirection: "row",
         alignItems: "stretch",
@@ -157,8 +159,8 @@ export function FinancialPeriodSelector({
       {PERIOD_OPTIONS.map((option) => (
         <PeriodTab
           key={option.kind}
-          label={option.label}
-          accessibilityLabel={option.accessibilityLabel}
+          label={t(option.labelKey)}
+          accessibilityLabel={t(option.accessibilityLabelKey)}
           selected={value === option.kind}
           onPress={() => {
             if (value !== option.kind) {

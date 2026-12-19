@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 import { ActivityIndicator, View } from "react-native";
 
@@ -31,6 +32,7 @@ import { useProperty } from "@/hooks/use-property";
 
 export default function MoneyScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const { colors, spacing, isDark } = useHomeFlowTheme();
 
@@ -49,7 +51,10 @@ export default function MoneyScreen() {
   const { state, month, selection, refresh, refreshError, isRefreshing } =
     useFinancialPeriodDashboard(propertyId, selectedPeriod, selectedMonth);
 
-  const periodLabel = formatFinancialPeriodLabel(selection);
+  const periodLabel =
+    selection.kind === "all-time"
+      ? t("periods.allRecordedHistory")
+      : formatFinancialPeriodLabel(selection);
 
   const showMonthNavigation =
     selectedPeriod === "month" ||
@@ -82,15 +87,15 @@ export default function MoneyScreen() {
       <AnimatedEntrance index={0}>
         <View style={{ gap: spacing.xs }}>
           <AppText variant="overline" tone="textSecondary">
-            Your finances
+            {t("finance.eyebrow")}
           </AppText>
 
           <AppText variant="h1" accessibilityRole="header">
-            Money
+            {t("finance.title")}
           </AppText>
 
           <AppText variant="bodySmall" tone="textSecondary">
-            Understand where your money goes.
+            {t("finance.subtitle")}
           </AppText>
         </View>
       </AnimatedEntrance>
@@ -100,9 +105,9 @@ export default function MoneyScreen() {
       ) : propertyId === null ? (
         <EmptyState
           icon="house.fill"
-          title="Property unavailable"
-          description="Set up your property on Home before managing transactions."
-          actionLabel="Go to Home"
+          title={t("property.unavailable")}
+          description={t("finance.propertySetupRequired")}
+          actionLabel={t("finance.goToHome")}
           onAction={() => router.navigate("/")}
         />
       ) : (
@@ -138,8 +143,8 @@ export default function MoneyScreen() {
                     }}
                   >
                     {selectedPeriod === "year-to-date"
-                      ? "Year to date"
-                      : "All time"}
+                      ? t("periods.yearToDateFull")
+                      : t("periods.allTimeFull")}
                   </AppText>
                 </View>
               )}
@@ -172,11 +177,11 @@ export default function MoneyScreen() {
                       tone="textSecondary"
                       style={{ flex: 1 }}
                     >
-                      {refreshError}
+                      {t("finance.refreshFailed")}
                     </AppText>
 
                     <AppButton
-                      label="Retry"
+                      label={t("finance.retryRefresh")}
                       variant="ghost"
                       size="small"
                       onPress={refresh}
@@ -190,14 +195,14 @@ export default function MoneyScreen() {
                     />
 
                     <AppText variant="caption" tone="textSecondary">
-                      Updating records…
+                      {t("finance.updatingRecords")}
                     </AppText>
                   </>
                 ) : null}
               </View>
 
               <AppButton
-                label="+ Add transaction"
+                label={`+ ${t("finance.addTransaction")}`}
                 shape="pill"
                 onPress={handleCreateTransaction}
               />

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Pressable, View } from "react-native";
 
@@ -28,15 +29,27 @@ import { TransactionCategoryFilter } from "./transaction-category-filter";
 
 import { TransactionSearchBar } from "./transaction-search-bar";
 
-const FILTER_OPTIONS: readonly {
+const FILTER_OPTIONS = [
+  {
+    value: "all",
+    labelKey: "transactionHistory.all",
+  },
+  {
+    value: "expense",
+    labelKey: "transactionHistory.expenses",
+  },
+  {
+    value: "income",
+    labelKey: "transactionKinds.income",
+  },
+  {
+    value: "other",
+    labelKey: "transactionKinds.other",
+  },
+] as const satisfies readonly {
   value: TransactionHistoryKind;
-  label: string;
-}[] = [
-  { value: "all", label: "All" },
-  { value: "expense", label: "Expenses" },
-  { value: "income", label: "Income" },
-  { value: "other", label: "Other" },
-];
+  labelKey: string;
+}[];
 
 type FilterTabProps = {
   label: string;
@@ -143,6 +156,7 @@ export function TransactionHistoryFilters({
   onCategoryChange,
   onClearFilters,
 }: TransactionHistoryFiltersProps) {
+  const { t } = useTranslation();
   const { colors, spacing, radius, isDark } = useHomeFlowTheme();
 
   const selectedCategory = categories.find(
@@ -151,13 +165,16 @@ export function TransactionHistoryFilters({
 
   const selectedCategoryLabel =
     selectedCategory?.name ??
-    (isReady ? "Unavailable category" : "Selected category");
+    (isReady
+      ? t("transactionHistory.unavailableCategory")
+      : t("transactionHistory.selectedCategory"));
 
   const resultLabel = isReady
-    ? `${filteredCount} of ${totalCount} ${
-        totalCount === 1 ? "transaction" : "transactions"
-      }`
-    : "Results pending";
+    ? t("transactionHistory.results", {
+        filtered: filteredCount,
+        count: totalCount,
+      })
+    : t("transactionHistory.resultsPending");
 
   return (
     <View style={{ gap: spacing.sm }}>
@@ -190,7 +207,7 @@ export function TransactionHistoryFilters({
 
       <View
         accessibilityRole="radiogroup"
-        accessibilityLabel="Transaction type"
+        accessibilityLabel={t("transactionHistory.transactionType")}
         style={{
           flexDirection: "row",
           alignItems: "stretch",
@@ -201,7 +218,7 @@ export function TransactionHistoryFilters({
         {FILTER_OPTIONS.map((option) => (
           <FilterTab
             key={option.value}
-            label={option.label}
+            label={t(option.labelKey)}
             selected={filters.kind === option.value}
             onPress={() => onKindChange(option.value)}
           />
@@ -217,9 +234,9 @@ export function TransactionHistoryFilters({
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Remove category filter: ${
-              selectedCategoryLabel
-            }`}
+            accessibilityLabel={t("transactionHistory.removeCategoryFilter", {
+              category: selectedCategoryLabel,
+            })}
             onPress={() => onCategoryChange(null)}
             style={({ pressed }) => ({
               flexDirection: "row",
@@ -271,7 +288,7 @@ export function TransactionHistoryFilters({
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Clear all filters"
+            accessibilityLabel={t("transactionHistory.clearAllFilters")}
             onPress={onClearFilters}
             style={({ pressed }) => ({
               minHeight: 44,
@@ -285,7 +302,7 @@ export function TransactionHistoryFilters({
               tone={isDark ? "accent" : "primary"}
               style={{ fontWeight: "600" }}
             >
-              Clear filters
+              {t("finance.clearFilters")}
             </AppText>
           </Pressable>
         </View>

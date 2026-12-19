@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
 import type { DashboardTransaction } from "@/application/services/financial-dashboard.service";
@@ -35,6 +36,7 @@ export function TransactionRow({
   onPress,
   showDate = true,
 }: TransactionRowProps) {
+  const { t } = useTranslation();
   const { colors, spacing, radius } = useHomeFlowTheme();
 
   const { transaction, category } = entry;
@@ -44,17 +46,22 @@ export function TransactionRow({
   const icon = getCategoryIcon(category);
 
   const amount = `${inflow ? "+" : "−"}` + formatMoney(transaction.amount);
+  const dateLabel = formatTransactionDate(transaction.date);
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={
-        `${transaction.description}, ` +
-        `${category.name}, ${amount}, ` +
-        formatTransactionDate(transaction.date)
-      }
-      accessibilityHint="Opens transaction details"
+      accessibilityLabel={t(
+        "transactionHistory.transactionAccessibilityLabel",
+        {
+          description: transaction.description,
+          category: category.name,
+          amount,
+          date: dateLabel,
+        },
+      )}
+      accessibilityHint={t("transactionHistory.transactionAccessibilityHint")}
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
@@ -99,8 +106,12 @@ export function TransactionRow({
         </AppText>
 
         <AppText variant="caption" tone="textTertiary" numberOfLines={1}>
-          {category.name}
-          {showDate ? ` · ${formatTransactionDate(transaction.date)}` : ""}
+          {showDate
+            ? t("transactionHistory.categoryWithDate", {
+                category: category.name,
+                date: dateLabel,
+              })
+            : category.name}
         </AppText>
       </View>
 

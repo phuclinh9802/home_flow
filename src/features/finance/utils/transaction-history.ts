@@ -20,6 +20,7 @@ export type TransactionHistoryFilters = {
 export type TransactionDateGroup = {
   date: string;
   label: string;
+  relativeDate?: "today" | "yesterday";
   entries: readonly DashboardTransaction[];
 };
 
@@ -66,15 +67,32 @@ export function filterTransactions(
   });
 }
 
+export function getTransactionRelativeDate(
+  date: string,
+  referenceDate: string = getLocalDate(),
+): TransactionDateGroup["relativeDate"] {
+  if (date === referenceDate) {
+    return "today";
+  }
+
+  if (date === addCalendarDays(referenceDate, -1)) {
+    return "yesterday";
+  }
+
+  return undefined;
+}
+
 export function getTransactionDateLabel(
   date: string,
   referenceDate: string = getLocalDate(),
 ): string {
-  if (date === referenceDate) {
+  const relativeDate = getTransactionRelativeDate(date, referenceDate);
+
+  if (relativeDate === "today") {
     return "Today";
   }
 
-  if (date === addCalendarDays(referenceDate, -1)) {
+  if (relativeDate === "yesterday") {
     return "Yesterday";
   }
 
@@ -110,6 +128,7 @@ export function groupTransactionsByDate(
   return Array.from(groups, ([date, groupEntries]) => ({
     date,
     label: getTransactionDateLabel(date, referenceDate),
+    relativeDate: getTransactionRelativeDate(date, referenceDate),
     entries: groupEntries,
   }));
 }

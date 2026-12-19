@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { FlatList, Keyboard, Modal, Pressable, View } from "react-native";
 
@@ -27,6 +28,7 @@ export function TransactionCategoryFilter({
   value,
   onChange,
 }: TransactionCategoryFilterProps) {
+  const { t } = useTranslation();
   const { colors, spacing, radius, isDark } = useHomeFlowTheme();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -52,11 +54,13 @@ export function TransactionCategoryFilter({
   function renderCategory(category: Category | null) {
     const categoryId = category?.id ?? null;
     const isSelected = categoryId === value;
+    const categoryLabel =
+      category?.name ?? t("transactionHistory.allCategories");
 
     return (
       <Pressable
         accessibilityRole="radio"
-        accessibilityLabel={category?.name ?? "All categories"}
+        accessibilityLabel={categoryLabel}
         accessibilityState={{
           checked: isSelected,
         }}
@@ -98,7 +102,7 @@ export function TransactionCategoryFilter({
             fontWeight: isSelected ? "600" : "400",
           }}
         >
-          {category?.name ?? "All categories"}
+          {categoryLabel}
         </AppText>
 
         {isSelected ? (
@@ -113,11 +117,14 @@ export function TransactionCategoryFilter({
       <MotionPressable
         onPress={handleOpen}
         accessibilityRole="button"
-        accessibilityLabel={`Filter by category, ${
-          selectedCategory?.name ??
-          (isActive ? "Unavailable category" : "All categories")
-        }`}
-        accessibilityHint="Opens category filters"
+        accessibilityLabel={t("transactionHistory.filterByCategory", {
+          category:
+            selectedCategory?.name ??
+            (isActive
+              ? t("transactionHistory.unavailableCategory")
+              : t("transactionHistory.allCategories")),
+        })}
+        accessibilityHint={t("transactionHistory.openCategoryFilters")}
         style={{
           width: 44,
           height: 44,
@@ -177,11 +184,11 @@ export function TransactionCategoryFilter({
               }}
             >
               <AppText variant="h2" style={{ flex: 1 }}>
-                Categories
+                {t("transactionHistory.categories")}
               </AppText>
 
               <AppButton
-                label="Done"
+                label={t("common.done")}
                 variant="ghost"
                 size="small"
                 onPress={handleClose}
@@ -212,7 +219,7 @@ export function TransactionCategoryFilter({
                     paddingVertical: spacing.xl,
                   }}
                 >
-                  No categories with recorded transactions.
+                  {t("transactionHistory.noRecordedCategories")}
                 </AppText>
               }
               renderItem={({ item }) => renderCategory(item)}

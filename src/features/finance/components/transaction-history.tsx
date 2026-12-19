@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import type { DashboardTransaction } from "@/application/services/financial-dashboard.service";
@@ -41,6 +42,7 @@ export function TransactionHistory({
   onAddTransaction,
   onRetry,
 }: TransactionHistoryProps) {
+  const { t } = useTranslation();
   const { spacing } = useHomeFlowTheme();
 
   const isReady = state.status === "ready";
@@ -50,10 +52,12 @@ export function TransactionHistory({
   const history = useTransactionHistory(entries, isReady);
 
   const recordLabel = isReady
-    ? `${history.totalCount} ${history.totalCount === 1 ? "record" : "records"}`
+    ? t("transactionHistory.records", {
+        count: history.totalCount,
+      })
     : state.status === "error"
-      ? "Unavailable"
-      : "Loading…";
+      ? t("common.unavailable")
+      : t("common.loading");
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -66,7 +70,7 @@ export function TransactionHistory({
         }}
       >
         <AppText variant="h3" accessibilityRole="header" style={{ flex: 1 }}>
-          Transactions
+          {t("finance.transactions")}
         </AppText>
 
         <AppText
@@ -96,25 +100,27 @@ export function TransactionHistory({
       ) : state.status === "error" ? (
         <EmptyState
           icon="exclamationmark.circle"
-          title="Unable to load transactions"
-          description={state.message}
-          actionLabel="Try again"
+          title={t("transactionHistory.loadFailedTitle")}
+          description={t("transactionHistory.loadFailedDescription")}
+          actionLabel={t("common.retry")}
           onAction={onRetry}
         />
       ) : history.totalCount === 0 ? (
         <EmptyState
           icon="wallet.pass"
-          title="No transactions"
-          description="No financial activity recorded for this period."
-          actionLabel="Add transaction"
+          title={t("transactionHistory.noTransactions")}
+          description={t("transactionHistory.noTransactionsDescription")}
+          actionLabel={t("finance.addTransaction")}
           onAction={onAddTransaction}
         />
       ) : history.filteredCount === 0 ? (
         <EmptyState
           icon="magnifyingglass"
-          title="No matching transactions"
-          description="Try another search or adjust your filters."
-          actionLabel="Clear filters"
+          title={t("transactionHistory.noMatchingTransactions")}
+          description={t(
+            "transactionHistory.noMatchingTransactionsDescription",
+          )}
+          actionLabel={t("finance.clearFilters")}
           onAction={history.clearFilters}
         />
       ) : (

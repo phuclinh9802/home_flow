@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
@@ -19,7 +20,15 @@ export function TransactionDateGroup({
   group,
   onOpenTransaction,
 }: TransactionDateGroupProps) {
+  const { t } = useTranslation();
   const { spacing } = useHomeFlowTheme();
+
+  const groupLabel =
+    group.relativeDate === "today"
+      ? t("common.today")
+      : group.relativeDate === "yesterday"
+        ? t("common.yesterday")
+        : group.label;
 
   return (
     <View style={{ gap: spacing.xs }}>
@@ -33,7 +42,7 @@ export function TransactionDateGroup({
           paddingBottom: spacing.xs,
         }}
       >
-        {group.label.toUpperCase()}
+        {groupLabel.toUpperCase()}
       </AppText>
 
       <View>

@@ -150,6 +150,11 @@ export const en = {
     addTransaction: "Add transaction",
     searchTransactions: "Search transactions",
     updatingRecords: "Updating records…",
+    propertySetupRequired:
+      "Set up your property on Home before managing transactions.",
+    goToHome: "Go to Home",
+    refreshFailed: "Unable to refresh. Showing last loaded records.",
+    retryRefresh: "Retry",
     clearFilters: "Clear filters",
     coverageDescription:
       "Portion of recorded cash outflow covered by recorded inflows.",
@@ -173,6 +178,16 @@ export const en = {
     sixMonths: "6M",
     yearToDate: "YTD",
     allTime: "ALL",
+    yearToDateFull: "Year to date",
+    allTimeFull: "All time",
+    allRecordedHistory: "All recorded history",
+    oneMonthFull: "One month",
+    threeMonthsFull: "Three months",
+    sixMonthsFull: "Six months",
+    reportingPeriod: "Financial reporting period",
+    returnToCurrentMonth: "Return to current month",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
   },
 
   transactionKinds: {
@@ -181,5 +196,41 @@ export const en = {
     reimbursement: "Reimbursement",
     principal: "Principal",
     escrow: "Escrow",
+    other: "Other",
+  },
+
+  transactionHistory: {
+    all: "All",
+    expenses: "Expenses",
+    transactionType: "Transaction type",
+    unavailableCategory: "Unavailable category",
+    selectedCategory: "Selected category",
+    resultsPending: "Results pending",
+    results_one: "{{filtered}} of {{count}} transaction",
+    results_other: "{{filtered}} of {{count}} transactions",
+    removeCategoryFilter: "Remove category filter: {{category}}",
+    clearAllFilters: "Clear all filters",
+    allCategories: "All categories",
+    categories: "Categories",
+    filterByCategory: "Filter by category, {{category}}",
+    openCategoryFilters: "Opens category filters",
+    noRecordedCategories: "No categories with recorded transactions.",
+    clearSearch: "Clear search",
+    transactionAccessibilityLabel:
+      "{{description}}, {{category}}, {{amount}}, {{date}}",
+    transactionAccessibilityHint: "Opens transaction details",
+    categoryWithDate: "{{category}} · {{date}}",
+    loadingTransactions: "Loading transactions",
+    records_one: "{{count}} record",
+    records_other: "{{count}} records",
+    loadFailedTitle: "Unable to load transactions",
+    loadFailedDescription:
+      "Unable to load your financial records. Please try again.",
+    noTransactions: "No transactions",
+    noTransactionsDescription:
+      "No financial activity recorded for this period.",
+    noMatchingTransactions: "No matching transactions",
+    noMatchingTransactionsDescription:
+      "Try another search or adjust your filters.",
   },
 };

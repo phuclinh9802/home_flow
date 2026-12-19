@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Pressable, TextInput, View } from "react-native";
 
@@ -24,6 +25,7 @@ export function TransactionSearchBar({
   value,
   onChange,
 }: TransactionSearchBarProps) {
+  const { t } = useTranslation();
   const { colors, spacing, radius, typography } = useHomeFlowTheme();
 
   const [isFocused, setIsFocused] = useState(false);
@@ -83,10 +85,10 @@ export function TransactionSearchBar({
         onChangeText={onChange}
         onFocus={() => handleFocus(true)}
         onBlur={() => handleFocus(false)}
-        placeholder="Search transactions"
+        placeholder={t("finance.searchTransactions")}
         placeholderTextColor={colors.textTertiary}
         selectionColor={colors.primaryLight}
-        accessibilityLabel="Search transactions"
+        accessibilityLabel={t("finance.searchTransactions")}
         autoCorrect={false}
         autoCapitalize="none"
         returnKeyType="search"
@@ -105,7 +107,7 @@ export function TransactionSearchBar({
       {value.length > 0 ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Clear search"
+          accessibilityLabel={t("transactionHistory.clearSearch")}
           onPress={() => onChange("")}
           style={({ pressed }) => ({
             width: 44,

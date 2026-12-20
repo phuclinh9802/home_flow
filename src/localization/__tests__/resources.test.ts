@@ -4,9 +4,9 @@ import { resources } from "../resources";
 import { en } from "../resources/en";
 import { vi } from "../resources/vi";
 import {
-    DEFAULT_LANGUAGE,
-    LANGUAGE_NAMES,
-    SUPPORTED_LANGUAGES,
+  DEFAULT_LANGUAGE,
+  LANGUAGE_NAMES,
+  SUPPORTED_LANGUAGES,
 } from "../types";
 
 function flattenDictionary(
@@ -23,10 +23,7 @@ function flattenDictionary(
     } else if (value !== null && typeof value === "object") {
       Object.assign(
         result,
-        flattenDictionary(
-          value as Record<string, unknown>,
-          path,
-        ),
+        flattenDictionary(value as Record<string, unknown>, path),
       );
     } else {
       throw new Error(`Invalid translation value: ${path}`);
@@ -38,6 +35,31 @@ function flattenDictionary(
 
 const english = flattenDictionary(en);
 const vietnamese = flattenDictionary(vi);
+
+function getInterpolationVariables(value: string): string[] {
+  const matches = value.matchAll(/\{\{\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\}\}/g);
+
+  return [...new Set(Array.from(matches, (match) => match[1]))].sort();
+}
+
+const pluralGroups = [
+  {
+    key: "finance.recordedThisMonth",
+    variants: ["zero", "one", "other"],
+  },
+  {
+    key: "finance.recordedThisPeriod",
+    variants: ["zero", "one", "other"],
+  },
+  {
+    key: "transactionHistory.results",
+    variants: ["one", "other"],
+  },
+  {
+    key: "transactionHistory.records",
+    variants: ["one", "other"],
+  },
+] as const;
 
 describe("Localization resources", () => {
   test("registers every supported language", () => {
@@ -59,9 +81,7 @@ describe("Localization resources", () => {
   });
 
   test("has matching translation keys", () => {
-    expect(Object.keys(vietnamese).sort()).toEqual(
-      Object.keys(english).sort(),
-    );
+    expect(Object.keys(vietnamese).sort()).toEqual(Object.keys(english).sort());
   });
 
   test("contains translation keys", () => {
@@ -96,12 +116,72 @@ describe("Localization resources", () => {
   });
 
   test("provides localized transaction actions", () => {
-    expect(en.finance.addTransaction).toBe(
-      "Add transaction",
-    );
+    expect(en.finance.addTransaction).toBe("Add transaction");
 
-    expect(vi.finance.addTransaction).toBe(
-      "Thêm giao dịch",
-    );
+    expect(vi.finance.addTransaction).toBe("Thêm giao dịch");
+  });
+});
+
+describe("Translation resource integrity", () => {
+  test.each(Object.keys(english).sort())(
+    "preserves interpolation variables for %s",
+    (key) => {
+      expect(vietnamese[key]).toBeDefined();
+
+      expect(getInterpolationVariables(vietnamese[key])).toEqual(
+        getInterpolationVariables(english[key]),
+      );
+    },
+  );
+
+  test.each(pluralGroups)(
+    "provides required plural variants for $key",
+    ({ key, variants }) => {
+      for (const variant of variants) {
+        const pluralKey = `${key}_${variant}`;
+
+        expect(english[pluralKey]).toBeDefined();
+        expect(vietnamese[pluralKey]).toBeDefined();
+
+        expect(english[pluralKey].trim().length).toBeGreaterThan(0);
+
+        expect(vietnamese[pluralKey].trim().length).toBeGreaterThan(0);
+      }
+    },
+  );
+
+  test.each(pluralGroups)(
+    "preserves count interpolation for $key",
+    ({ key }) => {
+      for (const dictionary of [english, vietnamese]) {
+        const singular = dictionary[`${key}_one`];
+        const plural = dictionary[`${key}_other`];
+
+        expect(getInterpolationVariables(singular)).toContain("formattedCount");
+
+        expect(getInterpolationVariables(plural)).toContain("formattedCount");
+
+        expect(getInterpolationVariables(singular)).toEqual(
+          getInterpolationVariables(plural),
+        );
+      }
+    },
+  );
+
+  test("has no malformed interpolation delimiters", () => {
+    for (const dictionary of [english, vietnamese]) {
+      const invalidKeys = Object.entries(dictionary)
+        .filter(([, value]) => {
+          const remaining = value.replace(
+            /\{\{\s*[A-Za-z_][A-Za-z0-9_.]*\s*\}\}/g,
+            "",
+          );
+
+          return remaining.includes("{{") || remaining.includes("}}");
+        })
+        .map(([key]) => key);
+
+      expect(invalidKeys).toEqual([]);
+    }
   });
 });

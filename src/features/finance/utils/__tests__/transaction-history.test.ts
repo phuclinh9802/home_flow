@@ -7,13 +7,13 @@ import type { CategoryKind } from "@/domain/models/category";
 import { fromDollars } from "@/domain/value-objects/money";
 
 import {
-    DEFAULT_TRANSACTION_HISTORY_FILTERS,
-    filterTransactions,
-    getTransactionDateLabel,
-    getTransactionRelativeDate,
-    groupTransactionsByDate,
-    hasActiveTransactionHistoryFilters,
-    type TransactionHistoryFilters,
+  DEFAULT_TRANSACTION_HISTORY_FILTERS,
+  filterTransactions,
+  getTransactionDateLabel,
+  getTransactionRelativeDate,
+  groupTransactionsByDate,
+  hasActiveTransactionHistoryFilters,
+  type TransactionHistoryFilters,
 } from "../transaction-history";
 
 const REFERENCE_DATE = "2026-12-11";
@@ -436,5 +436,206 @@ describe("getTransactionRelativeDate", () => {
       "6",
       "5",
     ]);
+  });
+});
+
+describe("Bilingual transaction history search", () => {
+  const bilingualEntries = [
+    createEntry(
+      "vi-1",
+      "Thanh toán hóa đơn tháng 12",
+      "electricity",
+      "Electricity",
+      "expense",
+      REFERENCE_DATE,
+      "Đã thanh toán qua ngân hàng",
+    ),
+    createEntry(
+      "vi-2",
+      "Kiểm thử HomeFlow",
+      "water",
+      "Water",
+      "expense",
+      REFERENCE_DATE,
+      "Ghi chú tiếng Việt",
+    ),
+    createEntry(
+      "vi-3",
+      "Monthly room payment",
+      "rental-income",
+      "Rental Income",
+      "income",
+      REFERENCE_DATE,
+    ),
+    createEntry(
+      "vi-4",
+      "Annual insurance payment",
+      "home-insurance",
+      "Home Insurance",
+      "expense",
+      REFERENCE_DATE,
+    ),
+  ];
+
+  it.each([
+    ["tien dien", ["vi-1"]],
+    ["TIỀN ĐIỆN", ["vi-1"]],
+    ["điện", ["vi-1"]],
+    ["dien", ["vi-1"]],
+    ["electricity", ["vi-1"]],
+    ["ELECTRICITY", ["vi-1"]],
+    ["tien nuoc", ["vi-2"]],
+    ["water", ["vi-2"]],
+    ["kiem thu", ["vi-2"]],
+    ["KIỂM THỬ", ["vi-2"]],
+    ["ghi chu", ["vi-2"]],
+    ["tieng viet", ["vi-2"]],
+    ["thanh toan", ["vi-1"]],
+    ["ngan hang", ["vi-1"]],
+    ["thu nhap", ["vi-3"]],
+    ["rental income", ["vi-3"]],
+    ["bao hiem", ["vi-4"]],
+    ["home insurance", ["vi-4"]],
+    ["  tien   dien  ", ["vi-1"]],
+    ["khong ton tai", []],
+    ["electricity tien", []],
+  ])("matches bilingual query %j", (search, expected) => {
+    expect(
+      ids(filterTransactions(bilingualEntries, filters({ search }))),
+    ).toEqual(expected);
+  });
+
+  it("returns all entries for an empty normalized query", () => {
+    expect(
+      filterTransactions(bilingualEntries, filters({ search: "   " })),
+    ).toEqual(bilingualEntries);
+  });
+
+  it("combines bilingual search with transaction type", () => {
+    expect(
+      ids(
+        filterTransactions(
+          bilingualEntries,
+          filters({
+            search: "thu nhap",
+            kind: "income",
+          }),
+        ),
+      ),
+    ).toEqual(["vi-3"]);
+  });
+
+  it("rejects incompatible transaction types", () => {
+    expect(
+      filterTransactions(
+        bilingualEntries,
+        filters({
+          search: "tien dien",
+          kind: "income",
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("combines bilingual search with category ID", () => {
+    expect(
+      ids(
+        filterTransactions(
+          bilingualEntries,
+          filters({
+            search: "tien",
+            categoryId: "electricity",
+          }),
+        ),
+      ),
+    ).toEqual(["vi-1"]);
+  });
+
+  it("combines all three filters", () => {
+    expect(
+      ids(
+        filterTransactions(
+          bilingualEntries,
+          filters({
+            search: "dien",
+            kind: "expense",
+            categoryId: "electricity",
+          }),
+        ),
+      ),
+    ).toEqual(["vi-1"]);
+  });
+
+  it("rejects incompatible category IDs", () => {
+    expect(
+      filterTransactions(
+        bilingualEntries,
+        filters({
+          search: "tien dien",
+          categoryId: "water",
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("preserves custom category names without adding aliases", () => {
+    const original = bilingualEntries[0];
+
+    const customEntry = {
+      ...original,
+      category: {
+        ...original.category,
+        name: "Chi phí đặc biệt",
+        isSystem: false,
+      },
+    };
+
+    expect(
+      filterTransactions(
+        [customEntry],
+        filters({ search: "chi phi dac biet" }),
+      ),
+    ).toEqual([customEntry]);
+
+    expect(
+      filterTransactions([customEntry], filters({ search: "electricity" })),
+    ).toEqual([]);
+  });
+
+  it("preserves original transaction text and identity", () => {
+    const entry = bilingualEntries[0];
+
+    const frozenEntry = Object.freeze({
+      transaction: Object.freeze({
+        ...entry.transaction,
+      }),
+      category: Object.freeze({
+        ...entry.category,
+      }),
+    });
+
+    const results = filterTransactions(
+      Object.freeze([frozenEntry]),
+      filters({ search: "tien dien" }),
+    );
+
+    expect(results[0]).toBe(frozenEntry);
+
+    expect(results[0].transaction.description).toBe(
+      "Thanh toán hóa đơn tháng 12",
+    );
+
+    expect(results[0].transaction.notes).toBe("Đã thanh toán qua ngân hàng");
+
+    expect(results[0].category.name).toBe("Electricity");
+  });
+
+  it("preserves original result ordering", () => {
+    const results = filterTransactions(
+      bilingualEntries,
+      filters({ kind: "expense" }),
+    );
+
+    expect(ids(results)).toEqual(["vi-1", "vi-2", "vi-4"]);
   });
 });

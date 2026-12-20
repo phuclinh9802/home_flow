@@ -17,6 +17,7 @@ import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 import { getCategoryDisplayName } from "../utils/category-display-name";
 import { getCategoryIcon } from "../utils/category-icon";
+import { matchesCategorySearch } from "../utils/category-search";
 
 type CategoryPickerProps = {
   categories: readonly Category[];
@@ -45,17 +46,9 @@ export function CategoryPicker({
     ? getCategoryDisplayName(selectedCategory, t)
     : null;
 
-  const normalizedSearch = search.trim().toLowerCase();
-
-  const filteredCategories = categories.filter((category) => {
-    const displayName = getCategoryDisplayName(category, t);
-
-    return (
-      displayName.toLowerCase().includes(normalizedSearch) ||
-      category.name.toLowerCase().includes(normalizedSearch)
-    );
-  });
-
+  const filteredCategories = categories.filter((category) =>
+    matchesCategorySearch(category, search),
+  );
   function handleOpen(): void {
     if (disabled) {
       return;

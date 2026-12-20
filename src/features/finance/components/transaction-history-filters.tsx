@@ -13,8 +13,8 @@ import Animated, {
 
 import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
-
 import { HomeFlowMotion } from "@/constants/homeflow-motion";
+import { useFormatters } from "@/localization/formatting";
 
 import type { Category } from "@/domain/models/category";
 
@@ -159,6 +159,7 @@ export function TransactionHistoryFilters({
   onClearFilters,
 }: TransactionHistoryFiltersProps) {
   const { t } = useTranslation();
+  const { formatNumber } = useFormatters();
   const { colors, spacing, radius, isDark } = useHomeFlowTheme();
 
   const selectedCategory = categories.find(
@@ -173,8 +174,9 @@ export function TransactionHistoryFilters({
 
   const resultLabel = isReady
     ? t("transactionHistory.results", {
-        filtered: filteredCount,
+        filtered: formatNumber(filteredCount),
         count: totalCount,
+        formattedCount: formatNumber(totalCount),
       })
     : t("transactionHistory.resultsPending");
 

@@ -4,10 +4,8 @@ import { Pressable, View } from "react-native";
 import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
 
-import {
-    addCalendarMonths,
-    parseLocalCalendarDate,
-} from "@/domain/utils/date-conversion";
+import { addCalendarMonths } from "@/domain/utils/date-conversion";
+import { formatCompactMonth } from "@/localization/formatting";
 
 import { getLocalMonth } from "@/domain/utils/local-calendar";
 
@@ -23,16 +21,12 @@ export function FinancialMonthSelector({
   onChange,
 }: FinancialMonthSelectorProps) {
   const { t } = useTranslation();
+  const monthLabel = formatCompactMonth(month);
   const { colors, spacing, radius, isDark } = useHomeFlowTheme();
 
   const currentMonth = getLocalMonth();
 
   const isCurrentMonth = month === currentMonth;
-
-  const monthLabel = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    year: "numeric",
-  }).format(parseLocalCalendarDate(`${month}-01`));
 
   function moveMonth(offset: number): void {
     const nextDate = addCalendarMonths(`${month}-01`, offset);

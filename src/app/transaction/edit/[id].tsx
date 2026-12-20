@@ -8,9 +8,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Screen } from "@/components/ui/screen";
 
 import type { Transaction } from "@/domain/models/transaction";
-import { formatMoney } from "@/domain/value-objects/money";
-
 import { TransactionForm } from "@/features/finance/components/transaction-form";
+import { useFormatters } from "@/localization/formatting";
 
 import { useTransactionDetail } from "@/features/finance/hooks/use-transaction-detail";
 
@@ -28,7 +27,7 @@ export default function EditTransactionScreen() {
   }>();
 
   const { colors, spacing } = useHomeFlowTheme();
-
+  const { formatMoney } = useFormatters();
   const { state: propertyState } = useProperty();
 
   const toast = useToast();

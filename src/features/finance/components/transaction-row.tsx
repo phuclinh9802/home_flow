@@ -7,7 +7,7 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
 
 import type { CategoryKind } from "@/domain/models/category";
-import { formatMoney } from "@/domain/value-objects/money";
+import { useFormatters } from "@/localization/formatting";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
@@ -24,20 +24,13 @@ function isCashInflow(kind: CategoryKind): boolean {
   return kind === "income" || kind === "reimbursement";
 }
 
-function formatTransactionDate(date: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
-}
-
 export function TransactionRow({
   entry,
   onPress,
   showDate = true,
 }: TransactionRowProps) {
   const { t } = useTranslation();
+  const { formatMoney, formatDate } = useFormatters();
   const { colors, spacing, radius } = useHomeFlowTheme();
 
   const { transaction, category } = entry;
@@ -48,7 +41,10 @@ export function TransactionRow({
   const icon = getCategoryIcon(category);
 
   const amount = `${inflow ? "+" : "−"}` + formatMoney(transaction.amount);
-  const dateLabel = formatTransactionDate(transaction.date);
+  const dateLabel = formatDate(transaction.date, {
+    month: "short",
+    day: "numeric",
+  });
 
   return (
     <Pressable

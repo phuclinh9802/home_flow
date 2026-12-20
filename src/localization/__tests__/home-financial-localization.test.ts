@@ -1,5 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
 
+import { formatLocalizedNumber } from "@/localization/formatting/format-number";
 import { createLocalizationInstance } from "../config";
 
 describe("Home financial localization", () => {
@@ -11,7 +12,12 @@ describe("Home financial localization", () => {
     ])("translates English monthly count %i", async (count, expected) => {
       const instance = await createLocalizationInstance("en");
 
-      expect(instance.t("finance.recordedThisMonth", { count })).toBe(expected);
+      expect(
+        instance.t("finance.recordedThisMonth", {
+          count,
+          formattedCount: formatLocalizedNumber(count, "en-US"),
+        }),
+      ).toBe(expected);
     });
 
     test.each([
@@ -21,7 +27,12 @@ describe("Home financial localization", () => {
     ])("translates Vietnamese monthly count %i", async (count, expected) => {
       const instance = await createLocalizationInstance("vi");
 
-      expect(instance.t("finance.recordedThisMonth", { count })).toBe(expected);
+      expect(
+        instance.t("finance.recordedThisMonth", {
+          count,
+          formattedCount: formatLocalizedNumber(count, "vi-VN"),
+        }),
+      ).toBe(expected);
     });
   });
 
@@ -33,9 +44,12 @@ describe("Home financial localization", () => {
     ])("translates English period count %i", async (count, expected) => {
       const instance = await createLocalizationInstance("en");
 
-      expect(instance.t("finance.recordedThisPeriod", { count })).toBe(
-        expected,
-      );
+      expect(
+        instance.t("finance.recordedThisPeriod", {
+          count,
+          formattedCount: formatLocalizedNumber(count, "en-US"),
+        }),
+      ).toBe(expected);
     });
 
     test.each([
@@ -45,9 +59,12 @@ describe("Home financial localization", () => {
     ])("translates Vietnamese period count %i", async (count, expected) => {
       const instance = await createLocalizationInstance("vi");
 
-      expect(instance.t("finance.recordedThisPeriod", { count })).toBe(
-        expected,
-      );
+      expect(
+        instance.t("finance.recordedThisPeriod", {
+          count,
+          formattedCount: formatLocalizedNumber(count, "vi-VN"),
+        }),
+      ).toBe(expected);
     });
   });
 
@@ -141,5 +158,45 @@ describe("Home financial localization", () => {
         "Chưa ghi nhận khoản tiền ra nào trong kỳ này.",
       );
     });
+  });
+
+  describe("Localized large financial record counts", () => {
+    test.each([
+      ["en", "en-US", "1,250 recorded transactions this month."],
+      ["vi", "vi-VN", "Đã ghi nhận 1.250 giao dịch trong tháng này."],
+    ] as const)(
+      "formats large monthly counts in %s",
+      async (language, locale, expected) => {
+        const instance = await createLocalizationInstance(language);
+
+        const count = 1250;
+
+        expect(
+          instance.t("finance.recordedThisMonth", {
+            count,
+            formattedCount: formatLocalizedNumber(count, locale),
+          }),
+        ).toBe(expected);
+      },
+    );
+
+    test.each([
+      ["en", "en-US", "10,000 recorded transactions this period."],
+      ["vi", "vi-VN", "Đã ghi nhận 10.000 giao dịch trong kỳ này."],
+    ] as const)(
+      "formats large reporting period counts in %s",
+      async (language, locale, expected) => {
+        const instance = await createLocalizationInstance(language);
+
+        const count = 10000;
+
+        expect(
+          instance.t("finance.recordedThisPeriod", {
+            count,
+            formattedCount: formatLocalizedNumber(count, locale),
+          }),
+        ).toBe(expected);
+      },
+    );
   });
 });

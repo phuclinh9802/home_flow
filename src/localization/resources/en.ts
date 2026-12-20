@@ -162,11 +162,15 @@ export const en = {
     loadingRecords: "Loading financial records…",
     reportingMetric: "{{period}} · {{metric}}",
     recordedThisMonth_zero: "No transactions recorded this month.",
-    recordedThisMonth_one: "{{count}} recorded transaction this month.",
-    recordedThisMonth_other: "{{count}} recorded transactions this month.",
+    recordedThisMonth_one:
+      "{{formattedCount}} recorded transaction this month.",
+    recordedThisMonth_other:
+      "{{formattedCount}} recorded transactions this month.",
     recordedThisPeriod_zero: "No transactions recorded this period.",
-    recordedThisPeriod_one: "{{count}} recorded transaction this period.",
-    recordedThisPeriod_other: "{{count}} recorded transactions this period.",
+    recordedThisPeriod_one:
+      "{{formattedCount}} recorded transaction this period.",
+    recordedThisPeriod_other:
+      "{{formattedCount}} recorded transactions this period.",
     coveragePercent: "{{value}} percent",
     noRecordedCashOutflow: "No recorded cash outflow",
     noRecordedCashOutflowForPeriod: "No recorded cash outflow for this period.",
@@ -342,8 +346,8 @@ export const en = {
     unavailableCategory: "Unavailable category",
     selectedCategory: "Selected category",
     resultsPending: "Results pending",
-    results_one: "{{filtered}} of {{count}} transaction",
-    results_other: "{{filtered}} of {{count}} transactions",
+    results_one: "{{filtered}} of {{formattedCount}} transaction",
+    results_other: "{{filtered}} of {{formattedCount}} transactions",
     removeCategoryFilter: "Remove category filter: {{category}}",
     clearAllFilters: "Clear all filters",
     allCategories: "All categories",
@@ -357,8 +361,8 @@ export const en = {
     transactionAccessibilityHint: "Opens transaction details",
     categoryWithDate: "{{category}} · {{date}}",
     loadingTransactions: "Loading transactions",
-    records_one: "{{count}} record",
-    records_other: "{{count}} records",
+    records_one: "{{formattedCount}} record",
+    records_other: "{{formattedCount}} records",
     loadFailedTitle: "Unable to load transactions",
     loadFailedDescription:
       "Unable to load your financial records. Please try again.",

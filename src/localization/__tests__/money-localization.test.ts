@@ -1,5 +1,6 @@
-import { describe, expect, test } from "@jest/globals";
+import { describe, expect, it, test } from "@jest/globals";
 
+import { formatLocalizedNumber } from "@/localization/formatting/format-number";
 import { createLocalizationInstance } from "../config";
 
 describe("Money localization", () => {
@@ -48,8 +49,9 @@ describe("Money localization", () => {
 
         expect(
           instance.t("transactionHistory.results", {
-            filtered,
+            filtered: formatLocalizedNumber(filtered, "en-US"),
             count,
+            formattedCount: formatLocalizedNumber(count, "en-US"),
           }),
         ).toBe(expected);
       },
@@ -67,8 +69,9 @@ describe("Money localization", () => {
 
         expect(
           instance.t("transactionHistory.results", {
-            filtered,
+            filtered: formatLocalizedNumber(filtered, "vi-VN"),
             count,
+            formattedCount: formatLocalizedNumber(count, "vi-VN"),
           }),
         ).toBe(expected);
       },
@@ -86,6 +89,7 @@ describe("Money localization", () => {
       expect(
         instance.t("transactionHistory.records", {
           count,
+          formattedCount: formatLocalizedNumber(count, "en-US"),
         }),
       ).toBe(expected);
     });
@@ -100,6 +104,7 @@ describe("Money localization", () => {
       expect(
         instance.t("transactionHistory.records", {
           count,
+          formattedCount: formatLocalizedNumber(count, "vi-VN"),
         }),
       ).toBe(expected);
     });
@@ -194,6 +199,7 @@ describe("Money localization", () => {
     const counts = {
       filtered: 2,
       count: 8,
+      formattedCount: "8",
     };
 
     expect(instance.t("transactionHistory.results", counts)).toBe(
@@ -215,6 +221,68 @@ describe("Money localization", () => {
     expect(counts).toEqual({
       filtered: 2,
       count: 8,
+      formattedCount: "8",
+    });
+  });
+
+  describe("Localized large transaction counts", () => {
+    test.each([
+      ["en", "en-US", "1,250 of 10,000 transactions"],
+      ["vi", "vi-VN", "1.250 trên 10.000 giao dịch"],
+    ] as const)(
+      "formats filtered and total counts in %s",
+      async (language, locale, expected) => {
+        const instance = await createLocalizationInstance(language);
+
+        expect(
+          instance.t("transactionHistory.results", {
+            filtered: formatLocalizedNumber(1250, locale),
+            count: 10000,
+            formattedCount: formatLocalizedNumber(10000, locale),
+          }),
+        ).toBe(expected);
+      },
+    );
+
+    test.each([
+      ["en", "en-US", "10,000 records"],
+      ["vi", "vi-VN", "10.000 giao dịch"],
+    ] as const)(
+      "formats large record counts in %s",
+      async (language, locale, expected) => {
+        const instance = await createLocalizationInstance(language);
+
+        expect(
+          instance.t("transactionHistory.records", {
+            count: 10000,
+            formattedCount: formatLocalizedNumber(10000, locale),
+          }),
+        ).toBe(expected);
+      },
+    );
+
+    it("reformats large counts when switching languages", async () => {
+      const instance = await createLocalizationInstance("en");
+
+      const filtered = 1250;
+      const count = 10000;
+
+      const getLabel = (locale: string) =>
+        instance.t("transactionHistory.results", {
+          filtered: formatLocalizedNumber(filtered, locale),
+          count,
+          formattedCount: formatLocalizedNumber(count, locale),
+        });
+
+      expect(getLabel("en-US")).toBe("1,250 of 10,000 transactions");
+
+      await instance.changeLanguage("vi");
+
+      expect(getLabel("vi-VN")).toBe("1.250 trên 10.000 giao dịch");
+
+      await instance.changeLanguage("en");
+
+      expect(getLabel("en-US")).toBe("1,250 of 10,000 transactions");
     });
   });
 });

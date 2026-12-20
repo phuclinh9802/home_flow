@@ -4,8 +4,8 @@ import { View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
 import { Separator } from "@/components/ui/separator";
-
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+import { useFormatters } from "@/localization/formatting";
 
 import type { TransactionDateGroup as DateGroup } from "../utils/transaction-history";
 
@@ -21,6 +21,7 @@ export function TransactionDateGroup({
   onOpenTransaction,
 }: TransactionDateGroupProps) {
   const { t } = useTranslation();
+  const { formatDate, locale } = useFormatters();
   const { spacing } = useHomeFlowTheme();
 
   const groupLabel =
@@ -28,7 +29,7 @@ export function TransactionDateGroup({
       ? t("common.today")
       : group.relativeDate === "yesterday"
         ? t("common.yesterday")
-        : group.label;
+        : formatDate(group.date);
 
   return (
     <View style={{ gap: spacing.xs }}>
@@ -42,7 +43,7 @@ export function TransactionDateGroup({
           paddingBottom: spacing.xs,
         }}
       >
-        {groupLabel.toUpperCase()}
+        {groupLabel.toLocaleUpperCase(locale)}
       </AppText>
 
       <View>

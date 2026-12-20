@@ -1,26 +1,18 @@
-
 import { useEffect, useRef, useState } from "react";
 
+import { AppText, type AppTextProps } from "@/components/ui/app-text";
+import { useFormatters } from "@/localization/formatting";
 import { useReducedMotion } from "react-native-reanimated";
-
-import {
-    AppText,
-    type AppTextProps,
-} from "@/components/ui/app-text";
 
 import { HomeFlowMotion } from "@/constants/homeflow-motion";
 
 import {
-    formatMoney,
-    fromCents,
-    toCents,
-    type Money,
+  fromCents,
+  toCents,
+  type Money
 } from "@/domain/value-objects/money";
 
-type AnimatedMoneyProps = Omit<
-  AppTextProps,
-  "children"
-> & {
+type AnimatedMoneyProps = Omit<AppTextProps, "children"> & {
   amount: Money;
   duration?: number;
   animated?: boolean;
@@ -34,23 +26,17 @@ export function AnimatedMoney({
   ...textProps
 }: AnimatedMoneyProps) {
   const reduceMotion = useReducedMotion();
-
+  const { formatMoney } = useFormatters();
   const target = toCents(amount);
 
-  const [displayedCents, setDisplayedCents] =
-    useState(target);
+  const [displayedCents, setDisplayedCents] = useState(target);
 
   const currentCents = useRef(target);
 
   useEffect(() => {
     const startValue = currentCents.current;
 
-    if (
-      !animated ||
-      reduceMotion ||
-      duration <= 0 ||
-      startValue === target
-    ) {
+    if (!animated || reduceMotion || duration <= 0 || startValue === target) {
       currentCents.current = target;
       setDisplayedCents(target);
       return;
@@ -64,21 +50,14 @@ export function AnimatedMoney({
         startTime = timestamp;
       }
 
-      const progress = Math.min(
-        (timestamp - startTime) / duration,
-        1,
-      );
+      const progress = Math.min((timestamp - startTime) / duration, 1);
 
-      const easedProgress =
-        1 - Math.pow(1 - progress, 3);
+      const easedProgress = 1 - Math.pow(1 - progress, 3);
 
       const interpolated =
         progress === 1
           ? target
-          : Math.round(
-              startValue +
-                (target - startValue) * easedProgress,
-            );
+          : Math.round(startValue + (target - startValue) * easedProgress);
 
       currentCents.current = interpolated;
       setDisplayedCents(interpolated);
@@ -99,17 +78,10 @@ export function AnimatedMoney({
     <AppText
       {...textProps}
       accessibilityLabel={formatMoney(amount)}
-      style={[
-        { fontVariant: ["tabular-nums"] },
-        style,
-      ]}
+      style={[{ fontVariant: ["tabular-nums"] }, style]}
     >
       {formatMoney(
-        fromCents(
-          animated && !reduceMotion
-            ? displayedCents
-            : target,
-        ),
+        fromCents(animated && !reduceMotion ? displayedCents : target),
       )}
     </AppText>
   );

@@ -1,12 +1,11 @@
-
 import { useRouter } from "expo-router";
-import {
-  Pressable,
-  View,
-} from "react-native";
+import { Pressable, View } from "react-native";
 
 import { AnimatedEntrance } from "@/components/motion/animated-entrance";
 import { useTranslation } from "react-i18next";
+
+import { getLocalDate } from "@/domain/utils/local-calendar";
+import { useFormatters } from "@/localization/formatting";
 
 import { AppButton } from "@/components/ui/app-button";
 import { AppIcon } from "@/components/ui/app-icon";
@@ -28,34 +27,17 @@ import { PropertySetupForm } from "@/features/property/components/property-setup
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { useProperty } from "@/hooks/use-property";
 
-function formatToday(): string {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  }).format(new Date());
-}
-
-
-
 export default function HomeScreen() {
   const router = useRouter();
 
-  const { colors, spacing, radius } =
-    useHomeFlowTheme();
+  const { colors, spacing, radius } = useHomeFlowTheme();
 
   const { t } = useTranslation();
+  const { formatDate } = useFormatters();
 
-  const {
-    state,
-    clearSaveError,
-  } = useProperty();
+  const { state, clearSaveError } = useProperty();
 
-
-  const propertyId =
-    state.status === "ready"
-      ? state.property.id
-      : null;
+  const propertyId = state.status === "ready" ? state.property.id : null;
 
   const {
     state: financialState,
@@ -84,9 +66,7 @@ export default function HomeScreen() {
     router.navigate("/forecast");
   }
 
-  function handleOpenTransaction(
-    transactionId: string,
-  ): void {
+  function handleOpenTransaction(transactionId: string): void {
     router.push({
       pathname: "/transaction/[id]",
       params: {
@@ -112,7 +92,6 @@ export default function HomeScreen() {
   return (
     <Screen>
       <View style={{ gap: spacing.section }}>
-
         {/* Dashboard identity */}
         <AnimatedEntrance index={0}>
           <View
@@ -129,17 +108,15 @@ export default function HomeScreen() {
                 gap: spacing.xs,
               }}
             >
-              <AppText
-                variant="overline"
-                tone="textSecondary"
-              >
-                {formatToday()}
+              <AppText variant="overline" tone="textSecondary">
+                {formatDate(getLocalDate(), {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                })}
               </AppText>
 
-              <AppText
-                variant="h1"
-                accessibilityRole="header"
-              >
+              <AppText variant="h1" accessibilityRole="header">
                 {t("home.welcome")}
               </AppText>
             </View>
@@ -160,21 +137,14 @@ export default function HomeScreen() {
                 opacity: pressed ? 0.65 : 1,
               })}
             >
-              <AppIcon
-                name="gearshape"
-                size={22}
-                tone="accent"
-              />
+              <AppIcon name="gearshape" size={22} tone="accent" />
             </Pressable>
           </View>
         </AnimatedEntrance>
 
         {/* Property identity */}
         <AnimatedEntrance index={1}>
-          <HomePropertyIdentity
-            property={property}
-            onPress={handleEdit}
-          />
+          <HomePropertyIdentity property={property} onPress={handleEdit} />
         </AnimatedEntrance>
 
         {/* Financial overview */}
@@ -243,10 +213,7 @@ export default function HomeScreen() {
 
         {/* Property information */}
         <AnimatedEntrance index={5}>
-          <PropertyOverview
-            property={property}
-            onEdit={handleEdit}
-          />
+          <PropertyOverview property={property} onEdit={handleEdit} />
         </AnimatedEntrance>
 
         {/* Product signature */}
@@ -258,28 +225,17 @@ export default function HomeScreen() {
               paddingVertical: spacing.lg,
             }}
           >
-            <AppIcon
-              name="house"
-              size={18}
-              tone="textTertiary"
-            />
+            <AppIcon name="house" size={18} tone="textTertiary" />
 
-            <AppText
-              variant="overline"
-              tone="textTertiary"
-            >
+            <AppText variant="overline" tone="textTertiary">
               HomeFlow
             </AppText>
 
-            <AppText
-              variant="micro"
-              tone="textTertiary"
-            >
+            <AppText variant="micro" tone="textTertiary">
               {t("home.tagline")}
             </AppText>
           </View>
         </AnimatedEntrance>
-
       </View>
     </Screen>
   );

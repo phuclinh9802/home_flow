@@ -6,10 +6,8 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-
-import { formatCalendarDate } from "@/domain/utils/date-conversion";
-
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+import { useFormatters } from "@/localization/formatting";
 
 import type { TransactionDetail } from "../hooks/use-transaction-detail";
 
@@ -59,27 +57,12 @@ function InformationRow({ icon, label, value }: InformationRowProps) {
   );
 }
 
-function formatAuditTimestamp(value: string, unavailable: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return unavailable;
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
-}
-
 export function TransactionDetailInformation({
   detail,
   propertyName,
 }: TransactionDetailInformationProps) {
   const { t } = useTranslation();
+  const { formatDate, formatTimestamp } = useFormatters();
   const { spacing } = useHomeFlowTheme();
 
   const { transaction, category } = detail;
@@ -122,7 +105,7 @@ export function TransactionDetailInformation({
         <InformationRow
           icon="calendar"
           label={t("transactionDetail.date")}
-          value={formatCalendarDate(transaction.date)}
+          value={formatDate(transaction.date)}
         />
       </Card>
 
@@ -160,7 +143,7 @@ export function TransactionDetailInformation({
       >
         <AuditRow
           label={t("transactionDetail.createdAt")}
-          value={formatAuditTimestamp(
+          value={formatTimestamp(
             transaction.createdAt,
             t("common.unavailable"),
           )}
@@ -168,7 +151,7 @@ export function TransactionDetailInformation({
 
         <AuditRow
           label={t("transactionDetail.updatedAt")}
-          value={formatAuditTimestamp(
+          value={formatTimestamp(
             transaction.updatedAt,
             t("common.unavailable"),
           )}

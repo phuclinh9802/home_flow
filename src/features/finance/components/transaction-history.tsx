@@ -7,6 +7,7 @@ import { AppText } from "@/components/ui/app-text";
 import { EmptyState } from "@/components/ui/empty-state";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+import { useFormatters } from "@/localization/formatting";
 
 import { useTransactionHistory } from "../hooks/use-transaction-history";
 
@@ -43,6 +44,7 @@ export function TransactionHistory({
   onRetry,
 }: TransactionHistoryProps) {
   const { t } = useTranslation();
+  const { formatNumber } = useFormatters();
   const { spacing } = useHomeFlowTheme();
 
   const isReady = state.status === "ready";
@@ -54,6 +56,7 @@ export function TransactionHistory({
   const recordLabel = isReady
     ? t("transactionHistory.records", {
         count: history.totalCount,
+        formattedCount: formatNumber(history.totalCount),
       })
     : state.status === "error"
       ? t("common.unavailable")

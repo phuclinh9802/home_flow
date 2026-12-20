@@ -10,7 +10,7 @@ import { AppText } from "@/components/ui/app-text";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Screen } from "@/components/ui/screen";
 
-import { formatMoney } from "@/domain/value-objects/money";
+import { useFormatters } from "@/localization/formatting";
 
 import { TransactionDetailView } from "@/features/finance/components/transaction-detail-view";
 
@@ -47,6 +47,7 @@ function TransactionDetailContent({
   const router = useRouter();
   const { t } = useTranslation();
   const toast = useToast();
+  const { formatMoney } = useFormatters();
 
   const { colors, spacing } = useHomeFlowTheme();
 

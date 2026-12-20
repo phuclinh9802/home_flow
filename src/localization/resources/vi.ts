@@ -163,11 +163,15 @@ export const vi = {
     loadingRecords: "Đang tải dữ liệu tài chính…",
     reportingMetric: "{{period}} · {{metric}}",
     recordedThisMonth_zero: "Chưa ghi nhận giao dịch nào trong tháng này.",
-    recordedThisMonth_one: "Đã ghi nhận {{count}} giao dịch trong tháng này.",
-    recordedThisMonth_other: "Đã ghi nhận {{count}} giao dịch trong tháng này.",
+    recordedThisMonth_one:
+      "Đã ghi nhận {{formattedCount}} giao dịch trong tháng này.",
+    recordedThisMonth_other:
+      "Đã ghi nhận {{formattedCount}} giao dịch trong tháng này.",
     recordedThisPeriod_zero: "Chưa ghi nhận giao dịch nào trong kỳ này.",
-    recordedThisPeriod_one: "Đã ghi nhận {{count}} giao dịch trong kỳ này.",
-    recordedThisPeriod_other: "Đã ghi nhận {{count}} giao dịch trong kỳ này.",
+    recordedThisPeriod_one:
+      "Đã ghi nhận {{formattedCount}} giao dịch trong kỳ này.",
+    recordedThisPeriod_other:
+      "Đã ghi nhận {{formattedCount}} giao dịch trong kỳ này.",
     coveragePercent: "{{value}} phần trăm",
     noRecordedCashOutflow: "Chưa ghi nhận khoản tiền ra nào",
     noRecordedCashOutflowForPeriod:
@@ -346,8 +350,8 @@ export const vi = {
     unavailableCategory: "Danh mục không khả dụng",
     selectedCategory: "Danh mục đã chọn",
     resultsPending: "Đang chờ kết quả",
-    results_one: "{{filtered}} trên {{count}} giao dịch",
-    results_other: "{{filtered}} trên {{count}} giao dịch",
+    results_one: "{{filtered}} trên {{formattedCount}} giao dịch",
+    results_other: "{{filtered}} trên {{formattedCount}} giao dịch",
     removeCategoryFilter: "Bỏ lọc theo danh mục: {{category}}",
     clearAllFilters: "Xóa tất cả bộ lọc",
     allCategories: "Tất cả danh mục",
@@ -361,8 +365,8 @@ export const vi = {
     transactionAccessibilityHint: "Mở chi tiết giao dịch",
     categoryWithDate: "{{category}} · {{date}}",
     loadingTransactions: "Đang tải giao dịch",
-    records_one: "{{count}} giao dịch",
-    records_other: "{{count}} giao dịch",
+    records_one: "{{formattedCount}} giao dịch",
+    records_other: "{{formattedCount}} giao dịch",
     loadFailedTitle: "Không thể tải giao dịch",
     loadFailedDescription: "Không thể tải dữ liệu tài chính. Vui lòng thử lại.",
     noTransactions: "Chưa có giao dịch",

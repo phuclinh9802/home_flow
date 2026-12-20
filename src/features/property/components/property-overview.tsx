@@ -4,9 +4,9 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Separator } from "@/components/ui/separator";
+import { useFormatters } from "@/localization/formatting";
 
 import type { Property } from "@/domain/models/property";
-import { formatMoney } from "@/domain/value-objects/money";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { useTranslation } from "react-i18next";
 
@@ -15,23 +15,11 @@ type PropertyOverviewProps = {
   onEdit: () => void;
 };
 
-function formatPurchaseDate(date: string | null, notProvided: string): string {
-  if (date === null) {
-    return notProvided;
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
-}
-
 export function PropertyOverview({ property, onEdit }: PropertyOverviewProps) {
   const { colors, spacing, radius } = useHomeFlowTheme();
 
   const { t } = useTranslation();
+  const { formatMoney, formatDate } = useFormatters();
 
   const purchasePrice =
     property.purchasePrice === null
@@ -102,10 +90,13 @@ export function PropertyOverview({ property, onEdit }: PropertyOverviewProps) {
           </AppText>
 
           <AppText variant="amount">
-            {formatPurchaseDate(
-              property.purchaseDate,
-              t("property.notProvided"),
-            )}
+            {property.purchaseDate === null
+              ? t("property.notProvided")
+              : formatDate(property.purchaseDate, {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
           </AppText>
         </View>
       </View>

@@ -3,10 +3,8 @@ import { View } from "react-native";
 import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
 
-import { formatCalendarDate } from "@/domain/utils/date-conversion";
-import { formatMoney } from "@/domain/value-objects/money";
-
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+import { useFormatters } from "@/localization/formatting";
 
 import { useTranslation } from "react-i18next";
 import type { TransactionDetail } from "../hooks/use-transaction-detail";
@@ -22,6 +20,7 @@ type TransactionDetailHeroProps = {
 export function TransactionDetailHero({ detail }: TransactionDetailHeroProps) {
   const { colors, spacing, radius } = useHomeFlowTheme();
   const { t } = useTranslation();
+  const { formatMoney, formatDate } = useFormatters();
   const { transaction, category } = detail;
 
   const kind = getTransactionKind(category.kind);
@@ -102,7 +101,7 @@ export function TransactionDetailHero({ detail }: TransactionDetailHeroProps) {
         </AppText>
 
         <AppText variant="bodySmall" tone="textSecondary">
-          {formatCalendarDate(transaction.date)}
+          {formatDate(transaction.date)}
         </AppText>
       </View>
     </View>

@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 
 import { View } from "react-native";
 
-import { ZERO_MONEY } from "@/domain/value-objects/money";
-
 import { AppButton } from "@/components/ui/app-button";
 import { AppText } from "@/components/ui/app-text";
 import { FinancialMetric } from "@/components/ui/financial-metric";
 import { Separator } from "@/components/ui/separator";
+import { ZERO_MONEY } from "@/domain/value-objects/money";
 import { useAnimatedFinancialTotals } from "@/features/finance/hooks/use-animated-financial-totals";
+import { useFormatters } from "@/localization/formatting";
 
 import { CashFlowCoverage } from "@/features/finance/components/cash-flow-coverage";
 
@@ -25,13 +25,6 @@ type HomeFinancialOverviewProps = {
   periodLabel?: string;
   footer?: ReactNode;
 };
-
-function formatMonth(month: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${month}-01T00:00:00Z`));
-}
 
 type MetricPlaceholderProps = {
   label: string;
@@ -119,8 +112,13 @@ export function HomeFinancialOverview({
 }: HomeFinancialOverviewProps) {
   const { t } = useTranslation();
   const { spacing } = useHomeFlowTheme();
+  const { formatMonth, formatNumber } = useFormatters();
 
-  const reportingLabel = periodLabel ?? formatMonth(month);
+  const reportingLabel =
+    periodLabel ??
+    formatMonth(month, {
+      month: "long",
+    });
 
   const metricLabel = t("finance.reportingMetric", {
     period: reportingLabel,
@@ -147,8 +145,14 @@ export function HomeFinancialOverview({
         ? t("finance.recordsUnavailable")
         : t("finance.loadingRecords")
       : periodLabel !== undefined
-        ? t("finance.recordedThisPeriod", { count })
-        : t("finance.recordedThisMonth", { count });
+        ? t("finance.recordedThisPeriod", {
+            count,
+            formattedCount: formatNumber(count),
+          })
+        : t("finance.recordedThisMonth", {
+            count,
+            formattedCount: formatNumber(count),
+          });
 
   return (
     <View style={{ gap: spacing.lg }}>
@@ -226,7 +230,7 @@ export function HomeFinancialOverview({
           </AppText>
 
           <AppButton
-            label="Try again"
+            label={t("common.retry")}
             variant="secondary"
             size="small"
             shape="pill"

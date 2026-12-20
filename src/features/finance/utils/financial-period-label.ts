@@ -1,25 +1,45 @@
 import type { FinancialPeriodSelection } from "@/domain/models/financial-period";
 
-import { parseLocalCalendarDate } from "@/domain/utils/date-conversion";
-
 import { resolveFinancialPeriod } from "@/domain/utils/financial-period";
 
-function formatMonth(date: string, includeYear: boolean): string {
-  return new Intl.DateTimeFormat("en-US", {
+import {
+    formatLocalizedDate,
+    formatLocalizedMonth,
+} from "@/localization/formatting/format-date";
+
+function formatMonth(
+  date: string,
+  includeYear: boolean,
+  locale: string,
+): string {
+  return formatLocalizedDate(date, locale, {
     month: "short",
     ...(includeYear ? { year: "numeric" } : {}),
-  }).format(parseLocalCalendarDate(date));
+  });
+}
+
+function isVietnameseLocale(locale: string): boolean {
+  return /^vi(?:-|$)/i.test(locale);
+}
+
+function formatNumericMonth(date: string): string {
+  return `${date.slice(5, 7)}/${date.slice(0, 4)}`;
 }
 
 export function formatFinancialPeriodLabel(
   selection: FinancialPeriodSelection,
+  locale: string = "en-US",
+  allTimeLabel: string = "All recorded history",
 ): string {
+  const isVietnamese = isVietnameseLocale(locale);
   switch (selection.kind) {
-    case "month":
-      return new Intl.DateTimeFormat("en-US", {
-        month: "long",
-        year: "numeric",
-      }).format(parseLocalCalendarDate(`${selection.month}-01`));
+    case "month": {
+      const label = formatLocalizedMonth(selection.month, locale);
+
+      return isVietnamese
+        ? label.charAt(0).toLocaleUpperCase(locale) + label.slice(1)
+        : label;
+    }
 
     case "three-months":
     case "six-months": {
@@ -35,25 +55,53 @@ export function formatFinancialPeriodLabel(
 
       const sameYear = startDate.slice(0, 4) === endMonthDate.slice(0, 4);
 
+      if (isVietnamese) {
+        if (sameYear) {
+          const startMonth = Number(startDate.slice(5, 7));
+          const endMonth = Number(endMonthDate.slice(5, 7));
+          const year = endMonthDate.slice(0, 4);
+
+          return `Tháng ${startMonth} – ${endMonth}/${year}`;
+        }
+
+        return (
+          `${formatNumericMonth(startDate)}` +
+          ` – ${formatNumericMonth(endMonthDate)}`
+        );
+      }
+
       return (
-        `${formatMonth(startDate, !sameYear)}` +
-        ` – ${formatMonth(endMonthDate, true)}`
+        `${formatMonth(startDate, !sameYear, locale)}` +
+        ` – ${formatMonth(endMonthDate, true, locale)}`
       );
     }
 
     case "year-to-date": {
-      const referenceDate = parseLocalCalendarDate(selection.referenceDate);
+      const startDate = `${selection.referenceDate.slice(0, 4)}-01-01`;
 
-      const endLabel = new Intl.DateTimeFormat("en-US", {
+      const startLabel = formatLocalizedDate(startDate, locale, {
+        month: "short",
+        day: "numeric",
+      });
+
+      const endLabel = formatLocalizedDate(selection.referenceDate, locale, {
         month: "short",
         day: "numeric",
         year: "numeric",
-      }).format(referenceDate);
+      });
 
-      return `Jan 1 – ${endLabel}`;
+      if (isVietnamese) {
+        const year = selection.referenceDate.slice(0, 4);
+        const month = selection.referenceDate.slice(5, 7);
+        const day = selection.referenceDate.slice(8, 10);
+
+        return `01/01 – ${day}/${month}/${year}`;
+      }
+
+      return `${startLabel} – ${endLabel}`;
     }
 
     case "all-time":
-      return "All recorded history";
+      return allTimeLabel;
   }
 }

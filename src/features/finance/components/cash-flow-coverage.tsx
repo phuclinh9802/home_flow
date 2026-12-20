@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
-
 import { toCents, type Money } from "@/domain/value-objects/money";
+import { useFormatters } from "@/localization/formatting";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
@@ -17,6 +17,7 @@ export function CashFlowCoverage({
   cashOutflow,
 }: CashFlowCoverageProps) {
   const { t } = useTranslation();
+  const { formatPercentage, formatNumber } = useFormatters();
   const { colors, spacing, radius } = useHomeFlowTheme();
 
   const inflow = toCents(cashInflow);
@@ -24,9 +25,13 @@ export function CashFlowCoverage({
 
   const hasOutflow = outflow > 0;
 
-  const coverage = hasOutflow ? (inflow / outflow) * 100 : 0;
+  const coverageRatio = hasOutflow ? inflow / outflow : 0;
+
+  const coverage = coverageRatio * 100;
 
   const progress = Math.min(100, Math.max(0, coverage));
+
+  const coverageLabel = hasOutflow ? formatPercentage(coverageRatio) : "\u2014";
 
   return (
     <View
@@ -50,7 +55,7 @@ export function CashFlowCoverage({
         </AppText>
 
         <AppText variant="amount" tone="success">
-          {hasOutflow ? `${coverage.toFixed(1)}%` : "\u2014"}
+          {coverageLabel}
         </AppText>
       </View>
 
@@ -63,7 +68,10 @@ export function CashFlowCoverage({
           now: progress,
           text: hasOutflow
             ? t("finance.coveragePercent", {
-                value: coverage.toFixed(1),
+                value: formatNumber(coverage, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                }),
               })
             : t("finance.noRecordedCashOutflow"),
         }}

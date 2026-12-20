@@ -7,9 +7,8 @@ import { AppText } from "@/components/ui/app-text";
 import { Screen } from "@/components/ui/screen";
 
 import type { Transaction } from "@/domain/models/transaction";
-import { formatMoney } from "@/domain/value-objects/money";
-
 import { TransactionForm } from "@/features/finance/components/transaction-form";
+import { useFormatters } from "@/localization/formatting";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { useProperty } from "@/hooks/use-property";
@@ -18,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function CreateTransactionScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { formatMoney } = useFormatters();
 
   const { spacing } = useHomeFlowTheme();
   const { state } = useProperty();

@@ -2,9 +2,9 @@ import { View, type StyleProp, type ViewStyle } from "react-native";
 
 import { AnimatedMoney } from "@/components/motion/animated-money";
 
-import { formatMoney, type Money } from "@/domain/value-objects/money";
-
+import type { Money } from "@/domain/value-objects/money";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+import { useFormatters } from "@/localization/formatting";
 
 import { AppText } from "./app-text";
 
@@ -34,6 +34,7 @@ export function FinancialMetric({
   style,
 }: FinancialMetricProps) {
   const { spacing } = useHomeFlowTheme();
+  const { formatMoney } = useFormatters();
 
   return (
     <View style={[{ gap: spacing.xxs }, style]}>

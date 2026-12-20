@@ -1,11 +1,8 @@
 import { View } from "react-native";
 
-import {
-  addCalendarDays,
-  formatCalendarDate,
-} from "@/domain/utils/date-conversion";
-
+import { addCalendarDays } from "@/domain/utils/date-conversion";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+import { useFormatters } from "@/localization/formatting";
 
 import { useTranslation } from "react-i18next";
 import { AppButton } from "./app-button";
@@ -19,7 +16,8 @@ export function CalendarPicker({
   maximumDate,
 }: CalendarPickerProps) {
   const { spacing } = useHomeFlowTheme();
-const { t } = useTranslation();
+  const { t } = useTranslation();
+  const { formatDate } = useFormatters();
   function moveDate(days: number): void {
     let nextDate: string;
 
@@ -42,11 +40,8 @@ const { t } = useTranslation();
 
   return (
     <View style={{ gap: spacing.lg }}>
-      <AppText
-        variant="h2"
-        style={{ textAlign: "center" }}
-      >
-        {formatCalendarDate(value)}
+      <AppText variant="h2" style={{ textAlign: "center" }}>
+        {formatDate(value)}
       </AppText>
 
       <View

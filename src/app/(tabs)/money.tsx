@@ -3,8 +3,6 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { ActivityIndicator, View } from "react-native";
-
 import { AnimatedEntrance } from "@/components/motion/animated-entrance";
 import { AppButton } from "@/components/ui/app-button";
 import { AppIcon } from "@/components/ui/app-icon";
@@ -12,6 +10,8 @@ import { AppText } from "@/components/ui/app-text";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Screen } from "@/components/ui/screen";
 import { Separator } from "@/components/ui/separator";
+import { useFormatters } from "@/localization/formatting";
+import { ActivityIndicator, View } from "react-native";
 
 import type { FinancialPeriodKind } from "@/domain/models/financial-period";
 
@@ -33,6 +33,7 @@ import { useProperty } from "@/hooks/use-property";
 export default function MoneyScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { locale } = useFormatters();
 
   const { colors, spacing, isDark } = useHomeFlowTheme();
 
@@ -51,10 +52,11 @@ export default function MoneyScreen() {
   const { state, month, selection, refresh, refreshError, isRefreshing } =
     useFinancialPeriodDashboard(propertyId, selectedPeriod, selectedMonth);
 
-  const periodLabel =
-    selection.kind === "all-time"
-      ? t("periods.allRecordedHistory")
-      : formatFinancialPeriodLabel(selection);
+  const periodLabel = formatFinancialPeriodLabel(
+    selection,
+    locale,
+    t("periods.allRecordedHistory"),
+  );
 
   const showMonthNavigation =
     selectedPeriod === "month" ||

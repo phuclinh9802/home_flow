@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
@@ -6,11 +7,12 @@ import { Separator } from "@/components/ui/separator";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
 export function TransactionHistorySkeleton() {
+  const { t } = useTranslation();
   const { colors, spacing, radius } = useHomeFlowTheme();
 
   return (
     <View
-      accessibilityLabel="Loading transactions"
+      accessibilityLabel={t("transactionHistory.loadingTransactions")}
       accessibilityState={{ busy: true }}
       style={{ gap: spacing.md }}
     >
@@ -19,7 +21,7 @@ export function TransactionHistorySkeleton() {
         tone="textTertiary"
         accessibilityLiveRegion="polite"
       >
-        Loading records…
+        {t("finance.loadingRecords")}
       </AppText>
 
       <View

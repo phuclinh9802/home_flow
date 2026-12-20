@@ -1,37 +1,36 @@
-
 import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
 } from "react";
 
 import type {
-    CreatePropertyInput,
-    PropertyService,
-    UpdatePropertyInput,
+  CreatePropertyInput,
+  PropertyService,
+  UpdatePropertyInput,
 } from "@/application/services/property.service";
+import {
+  getPropertyErrorTranslationKey,
+  type PropertyErrorTranslationKey,
+} from "@/features/property/utils/property-error-message";
 import { useAppServices } from "@/hooks/use-app-services";
 
-import {
-    PropertyContext,
-    type PropertyState,
-} from "./property-context";
+import { PropertyContext, type PropertyState } from "./property-context";
 
 type PropertyProviderProps = {
   children: ReactNode;
 };
 
 const MULTIPLE_PROPERTIES_MESSAGE =
-  "Multiple properties found. This version supports one property.";
+  "property.errors.multipleProperties" as const;
 
 async function readPropertyState(
   propertyService: PropertyService,
 ): Promise<PropertyState> {
   try {
-    const properties =
-      await propertyService.getProperties();
+    const properties = await propertyService.getProperties();
 
     if (properties.length === 0) {
       return { status: "setup-required" };
@@ -48,18 +47,19 @@ async function readPropertyState(
       status: "error",
       message: MULTIPLE_PROPERTIES_MESSAGE,
     };
-  } catch {
+  } catch (error) {
+    if (__DEV__) {
+      console.warn("Unable to load property:", error);
+    }
+
     return {
       status: "error",
-      message:
-        "Unable to load your property. Please try again.",
+      message: "property.errors.loadFailed",
     };
   }
 }
 
-export function PropertyProvider({
-  children,
-}: PropertyProviderProps) {
+export function PropertyProvider({ children }: PropertyProviderProps) {
   const { propertyService } = useAppServices();
 
   const [state, setState] = useState<PropertyState>({
@@ -69,7 +69,7 @@ export function PropertyProvider({
   const [isSaving, setIsSaving] = useState(false);
 
   const [saveError, setSaveError] =
-    useState<string | null>(null);
+    useState<PropertyErrorTranslationKey | null>(null);
 
   const operationInProgress = useRef(false);
 
@@ -78,53 +78,42 @@ export function PropertyProvider({
 
     operationInProgress.current = true;
 
-    void readPropertyState(propertyService).then(
-      (nextState) => {
-        if (cancelled) {
-          return;
-        }
+    void readPropertyState(propertyService).then((nextState) => {
+      if (cancelled) {
+        return;
+      }
 
-        setState(nextState);
-        operationInProgress.current = false;
-      },
-    );
+      setState(nextState);
+      operationInProgress.current = false;
+    });
 
     return () => {
       cancelled = true;
     };
   }, [propertyService]);
 
-  const reload = useCallback(
-    async (): Promise<void> => {
-      if (operationInProgress.current) {
-        return;
-      }
+  const reload = useCallback(async (): Promise<void> => {
+    if (operationInProgress.current) {
+      return;
+    }
 
-      operationInProgress.current = true;
+    operationInProgress.current = true;
 
-      setState({ status: "loading" });
-      setSaveError(null);
+    setState({ status: "loading" });
+    setSaveError(null);
 
-      try {
-        const nextState =
-          await readPropertyState(propertyService);
+    try {
+      const nextState = await readPropertyState(propertyService);
 
-        setState(nextState);
-      } finally {
-        operationInProgress.current = false;
-      }
-    },
-    [propertyService],
-  );
+      setState(nextState);
+    } finally {
+      operationInProgress.current = false;
+    }
+  }, [propertyService]);
 
   const createProperty = useCallback(
-    async (
-      input: CreatePropertyInput,
-    ): Promise<void> => {
-      if (
-        operationInProgress.current ||
-        state.status !== "setup-required"
-      ) {
+    async (input: CreatePropertyInput): Promise<void> => {
+      if (operationInProgress.current || state.status !== "setup-required") {
         return;
       }
 
@@ -134,8 +123,7 @@ export function PropertyProvider({
       setSaveError(null);
 
       try {
-        const existing =
-          await propertyService.getProperties();
+        const existing = await propertyService.getProperties();
 
         if (existing.length === 1) {
           setState({
@@ -155,19 +143,18 @@ export function PropertyProvider({
           return;
         }
 
-        const property =
-          await propertyService.createProperty(input);
+        const property = await propertyService.createProperty(input);
 
         setState({
           status: "ready",
           property,
         });
       } catch (error) {
-        setSaveError(
-          error instanceof Error
-            ? error.message
-            : "Unable to save your property.",
-        );
+        if (__DEV__) {
+          console.warn("Unable to create property:", error);
+        }
+
+        setSaveError(getPropertyErrorTranslationKey(error, "create"));
       } finally {
         operationInProgress.current = false;
         setIsSaving(false);
@@ -176,15 +163,9 @@ export function PropertyProvider({
     [propertyService, state.status],
   );
 
-
   const updateProperty = useCallback(
-    async (
-      input: UpdatePropertyInput,
-    ): Promise<boolean> => {
-      if (
-        operationInProgress.current ||
-        state.status !== "ready"
-      ) {
+    async (input: UpdatePropertyInput): Promise<boolean> => {
+      if (operationInProgress.current || state.status !== "ready") {
         return false;
       }
 
@@ -194,11 +175,10 @@ export function PropertyProvider({
       setSaveError(null);
 
       try {
-        const updatedProperty =
-          await propertyService.updateProperty(
-            state.property.id,
-            input,
-          );
+        const updatedProperty = await propertyService.updateProperty(
+          state.property.id,
+          input,
+        );
 
         setState({
           status: "ready",
@@ -207,11 +187,11 @@ export function PropertyProvider({
 
         return true;
       } catch (error) {
-        setSaveError(
-          error instanceof Error
-            ? error.message
-            : "Unable to update your property.",
-        );
+        if (__DEV__) {
+          console.warn("Unable to update property:", error);
+        }
+
+        setSaveError(getPropertyErrorTranslationKey(error, "update"));
 
         return false;
       } finally {

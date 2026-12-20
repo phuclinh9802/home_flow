@@ -3,54 +3,54 @@ import type { ComponentProps } from "react";
 import {
   HomeFlowTabBar,
 } from "@/components/navigation/homeflow-tab-bar";
-import { TopTabs } from "expo-router/js-top-tabs";
-import { useWindowDimensions } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
-
 import { AppIcon } from "@/components/ui/app-icon";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
-
+import { TopTabs } from "expo-router/js-top-tabs";
+import { useTranslation } from "react-i18next";
+import { useWindowDimensions } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 type IconName = ComponentProps<typeof AppIcon>["name"];
 
 const TAB_ITEMS = [
   {
     name: "index",
-    title: "Home",
+    titleKey: "navigation.home",
     icon: "house",
     focusedIcon: "house.fill",
   },
   {
     name: "money",
-    title: "Money",
+    titleKey: "navigation.money",
     icon: "wallet.pass",
     focusedIcon: "wallet.pass.fill",
   },
   {
     name: "forecast",
-    title: "Forecast",
+    titleKey: "navigation.forecast",
     icon: "chart.line.uptrend.xyaxis",
     focusedIcon: "chart.line.uptrend.xyaxis",
   },
   {
     name: "projects",
-    title: "Projects",
+    titleKey: "navigation.projects",
     icon: "hammer",
     focusedIcon: "hammer.fill",
   },
   {
     name: "services",
-    title: "Services",
+    titleKey: "navigation.services",
     icon: "wrench.and.screwdriver",
     focusedIcon: "wrench.and.screwdriver.fill",
   },
 ] as const satisfies readonly {
   name: string;
-  title: string;
+  titleKey: `navigation.${keyof typeof import("@/localization/resources/en").en.navigation}`;
   icon: IconName;
   focusedIcon: IconName;
 }[];
 
 export default function AppTabs() {
+  const { t } = useTranslation();
   const { colors, isDark } = useHomeFlowTheme();
   const { width } = useWindowDimensions();
 
@@ -82,9 +82,9 @@ export default function AppTabs() {
           key={tab.name}
           name={tab.name}
           options={{
-            title: tab.title,
+            title: t(tab.titleKey),
 
-            tabBarAccessibilityLabel: tab.title,
+            tabBarAccessibilityLabel: t(tab.titleKey),
 
             tabBarButtonTestID: `tab-${tab.name}`,
 

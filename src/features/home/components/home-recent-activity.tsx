@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
@@ -14,9 +15,7 @@ import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 type HomeRecentActivityProps = {
   state: FinancialDashboardState;
   onOpenMoney: () => void;
-  onOpenTransaction: (
-    transactionId: string,
-  ) => void;
+  onOpenTransaction: (transactionId: string) => void;
 };
 
 export function HomeRecentActivity({
@@ -24,6 +23,7 @@ export function HomeRecentActivity({
   onOpenMoney,
   onOpenTransaction,
 }: HomeRecentActivityProps) {
+  const { t } = useTranslation();
   const { colors, spacing } = useHomeFlowTheme();
 
   if (state.status === "idle") {
@@ -33,8 +33,8 @@ export function HomeRecentActivity({
   return (
     <View style={{ gap: spacing.sm }}>
       <SectionHeader
-        title="Recent activity"
-        actionLabel="Money"
+        title={t("home.recentActivity")}
+        actionLabel={t("navigation.money")}
         onAction={onOpenMoney}
       />
 
@@ -53,31 +53,25 @@ export function HomeRecentActivity({
           tone="textSecondary"
           style={{ paddingVertical: spacing.md }}
         >
-          Recent activity is unavailable.
+          {t("home.recentActivityUnavailable")}
         </AppText>
       ) : state.data.recentTransactions.length === 0 ? (
         <EmptyState
           icon="list.bullet.rectangle"
-          title="No transactions yet"
-          description="Your recorded expenses, rental income and other payments for this month will appear here."
+          title={t("home.noTransactions")}
+          description={t("home.noTransactionsDescription")}
         />
       ) : (
         <View>
-          {state.data.recentTransactions.map(
-            (entry, index) => (
-              <View key={entry.transaction.id}>
-                {index > 0 ? <Separator /> : null}
-                <TransactionRow
-                  entry={entry}
-                  onPress={() =>
-                    onOpenTransaction(
-                      entry.transaction.id,
-                    )
-                  }
-                />
-              </View>
-            ),
-          )}
+          {state.data.recentTransactions.map((entry, index) => (
+            <View key={entry.transaction.id}>
+              {index > 0 ? <Separator /> : null}
+              <TransactionRow
+                entry={entry}
+                onPress={() => onOpenTransaction(entry.transaction.id)}
+              />
+            </View>
+          ))}
         </View>
       )}
     </View>

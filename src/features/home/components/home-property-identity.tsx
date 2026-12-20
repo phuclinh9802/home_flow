@@ -1,4 +1,3 @@
-
 import { View } from "react-native";
 
 import { MotionPressable } from "@/components/motion/motion-pressable";
@@ -7,8 +6,8 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
 
 import type { Property } from "@/domain/models/property";
-
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
+import { useTranslation } from "react-i18next";
 
 type HomePropertyIdentityProps = {
   property: Property;
@@ -19,14 +18,16 @@ export function HomePropertyIdentity({
   property,
   onPress,
 }: HomePropertyIdentityProps) {
-  const { colors, spacing, radius } =
-    useHomeFlowTheme();
+  const { t } = useTranslation();
+  const { colors, spacing, radius } = useHomeFlowTheme();
 
   return (
     <MotionPressable
       accessibilityRole="button"
-      accessibilityLabel={`Manage ${property.name}`}
-      accessibilityHint="Opens property editing"
+      accessibilityLabel={t("home.manageProperty", {
+        name: property.name,
+      })}
+      accessibilityHint={t("home.openPropertyEditing")}
       onPress={onPress}
       style={{
         backgroundColor: colors.primary,
@@ -85,11 +86,7 @@ export function HomePropertyIdentity({
             justifyContent: "center",
           }}
         >
-          <AppIcon
-            name="house.fill"
-            size={24}
-            tone="onPrimary"
-          />
+          <AppIcon name="house.fill" size={24} tone="onPrimary" />
         </View>
 
         <View
@@ -102,35 +99,20 @@ export function HomePropertyIdentity({
             justifyContent: "center",
           }}
         >
-          <AppIcon
-            name="arrow.up.right"
-            size={15}
-            tone="onPrimary"
-          />
+          <AppIcon name="arrow.up.right" size={15} tone="onPrimary" />
         </View>
       </View>
 
       <View style={{ gap: spacing.xs }}>
-        <AppText
-          variant="overline"
-          tone="onPrimaryMuted"
-        >
-          Your property
+        <AppText variant="overline" tone="onPrimaryMuted">
+          {t("home.yourProperty")}
         </AppText>
 
-        <AppText
-          variant="h2"
-          tone="onPrimary"
-          numberOfLines={2}
-        >
+        <AppText variant="h2" tone="onPrimary" numberOfLines={2}>
           {property.name}
         </AppText>
 
-        <AppText
-          variant="bodySmall"
-          tone="onPrimaryMuted"
-          numberOfLines={2}
-        >
+        <AppText variant="bodySmall" tone="onPrimaryMuted" numberOfLines={2}>
           {property.address}
         </AppText>
       </View>

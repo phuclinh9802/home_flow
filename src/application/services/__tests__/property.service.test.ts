@@ -1,29 +1,21 @@
-
-import {
-    beforeEach,
-    describe,
-    expect,
-    it,
-} from "@jest/globals";
+import { beforeEach, describe, expect, it } from "@jest/globals";
 
 import type { Property } from "@/domain/models/property";
 import { fromCents, toCents } from "@/domain/value-objects/money";
 
 import type { PropertyRepositoryPort } from "../../ports/property-repository";
 import type { Clock, IdGenerator } from "../../ports/runtime";
-import {
-    PropertyService,
-    type CreatePropertyInput,
-} from "../property.service";
+import { PropertyService, type CreatePropertyInput } from "../property.service";
 
-class InMemoryPropertyRepository
-  implements PropertyRepositoryPort
-{
+import { PropertyError } from "../../errors/property-error";
+
+class InMemoryPropertyRepository implements PropertyRepositoryPort {
   private readonly properties = new Map<string, Property>();
 
   async findAll(): Promise<Property[]> {
-    return Array.from(this.properties.values())
-      .map((property) => ({ ...property }));
+    return Array.from(this.properties.values()).map((property) => ({
+      ...property,
+    }));
   }
 
   async findById(id: string): Promise<Property | null> {
@@ -79,11 +71,7 @@ describe("PropertyService", () => {
       generate: () => `property-${nextId++}`,
     };
 
-    service = new PropertyService(
-      repository,
-      idGenerator,
-      clock,
-    );
+    service = new PropertyService(repository, idGenerator, clock);
   });
 
   describe("createProperty", () => {
@@ -104,9 +92,7 @@ describe("PropertyService", () => {
     it("persists the created property", async () => {
       const property = await service.createProperty(validInput);
 
-      expect(
-        await repository.findById(property.id),
-      ).toEqual(property);
+      expect(await repository.findById(property.id)).toEqual(property);
     });
 
     it("trims whitespace from input", async () => {
@@ -119,9 +105,7 @@ describe("PropertyService", () => {
 
       expect(property.name).toBe("My Home");
       expect(property.address).toBe("Test Address");
-      expect(property.purchasePrice).toBe(
-        fromCents(34000050),
-      );
+      expect(property.purchasePrice).toBe(fromCents(34000050));
       expect(property.purchaseDate).toBe("2025-12-22");
     });
 
@@ -182,8 +166,7 @@ describe("PropertyService", () => {
       expect(property.purchasePrice).not.toBeNull();
 
       if (property.purchasePrice !== null) {
-        expect(toCents(property.purchasePrice))
-          .toBe(34000099);
+        expect(toCents(property.purchasePrice)).toBe(34000099);
       }
     });
   });
@@ -219,9 +202,7 @@ describe("PropertyService", () => {
           ...validInput,
           name: "a".repeat(101),
         }),
-      ).rejects.toThrow(
-        "Property name must not exceed 100 characters.",
-      );
+      ).rejects.toThrow("Property name must not exceed 100 characters.");
     });
 
     it("rejects an address longer than 500 characters", async () => {
@@ -230,9 +211,7 @@ describe("PropertyService", () => {
           ...validInput,
           address: "a".repeat(501),
         }),
-      ).rejects.toThrow(
-        "Property address must not exceed 500 characters.",
-      );
+      ).rejects.toThrow("Property address must not exceed 500 characters.");
     });
 
     it("accepts maximum supported text lengths", async () => {
@@ -252,9 +231,7 @@ describe("PropertyService", () => {
           ...validInput,
           purchasePrice: "-100",
         }),
-      ).rejects.toThrow(
-        "Purchase price cannot be negative.",
-      );
+      ).rejects.toThrow("Purchase price cannot be negative.");
     });
 
     it.each([
@@ -265,24 +242,16 @@ describe("PropertyService", () => {
       "1e6",
       "Infinity",
       "999999999999999999999",
-    ])(
-      "rejects invalid purchase price: %s",
-      async (purchasePrice) => {
-        await expect(
-          service.createProperty({
-            ...validInput,
-            purchasePrice,
-          }),
-        ).rejects.toThrow();
-      },
-    );
+    ])("rejects invalid purchase price: %s", async (purchasePrice) => {
+      await expect(
+        service.createProperty({
+          ...validInput,
+          purchasePrice,
+        }),
+      ).rejects.toThrow();
+    });
 
-    it.each([
-      "2026-02-29",
-      "2026-13-01",
-      "2026-04-31",
-      "12/22/2025",
-    ])(
+    it.each(["2026-02-29", "2026-13-01", "2026-04-31", "12/22/2025"])(
       "rejects invalid purchase date: %s",
       async (purchaseDate) => {
         await expect(
@@ -290,9 +259,7 @@ describe("PropertyService", () => {
             ...validInput,
             purchaseDate,
           }),
-        ).rejects.toThrow(
-          "Purchase date must be a valid YYYY-MM-DD date.",
-        );
+        ).rejects.toThrow("Purchase date must be a valid YYYY-MM-DD date.");
       },
     );
 
@@ -323,15 +290,11 @@ describe("PropertyService", () => {
     it("retrieves a property by ID", async () => {
       const property = await service.createProperty(validInput);
 
-      expect(
-        await service.getProperty(property.id),
-      ).toEqual(property);
+      expect(await service.getProperty(property.id)).toEqual(property);
     });
 
     it("returns null for a missing property", async () => {
-      expect(
-        await service.getProperty("missing"),
-      ).toBeNull();
+      expect(await service.getProperty("missing")).toBeNull();
     });
   });
 
@@ -341,23 +304,16 @@ describe("PropertyService", () => {
 
       currentTime = updatedTime;
 
-      const updated = await service.updateProperty(
-        original.id,
-        {
-          ...validInput,
-          name: "Updated Home",
-          purchasePrice: "350000",
-        },
-      );
+      const updated = await service.updateProperty(original.id, {
+        ...validInput,
+        name: "Updated Home",
+        purchasePrice: "350000",
+      });
 
       expect(updated.name).toBe("Updated Home");
-      expect(updated.purchasePrice).toBe(
-        fromCents(35000000),
-      );
+      expect(updated.purchasePrice).toBe(fromCents(35000000));
 
-      expect(
-        await repository.findById(original.id),
-      ).toEqual(updated);
+      expect(await repository.findById(original.id)).toEqual(updated);
     });
 
     it("preserves property ID and creation timestamp", async () => {
@@ -365,10 +321,7 @@ describe("PropertyService", () => {
 
       currentTime = updatedTime;
 
-      const updated = await service.updateProperty(
-        original.id,
-        validInput,
-      );
+      const updated = await service.updateProperty(original.id, validInput);
 
       expect(updated.id).toBe(original.id);
       expect(updated.createdAt).toBe(initialTime);
@@ -378,15 +331,12 @@ describe("PropertyService", () => {
     it("allows clearing optional fields", async () => {
       const original = await service.createProperty(validInput);
 
-      const updated = await service.updateProperty(
-        original.id,
-        {
-          name: original.name,
-          address: original.address,
-          purchasePrice: null,
-          purchaseDate: null,
-        },
-      );
+      const updated = await service.updateProperty(original.id, {
+        name: original.name,
+        address: original.address,
+        purchasePrice: null,
+        purchaseDate: null,
+      });
 
       expect(updated.purchasePrice).toBeNull();
       expect(updated.purchaseDate).toBeNull();
@@ -408,9 +358,70 @@ describe("PropertyService", () => {
         }),
       ).rejects.toThrow();
 
-      expect(
-        await repository.findById(original.id),
-      ).toEqual(original);
+      expect(await repository.findById(original.id)).toEqual(original);
+    });
+  });
+
+  describe("structured property errors", () => {
+    it.each([
+      [{ name: "" }, "NAME_REQUIRED"],
+      [{ name: "a".repeat(101) }, "NAME_TOO_LONG"],
+      [{ address: "" }, "ADDRESS_REQUIRED"],
+      [{ address: "a".repeat(501) }, "ADDRESS_TOO_LONG"],
+      [{ purchasePrice: "abc" }, "INVALID_PURCHASE_PRICE"],
+      [{ purchasePrice: "100.001" }, "INVALID_PURCHASE_PRICE"],
+      [{ purchasePrice: "999999999999999999999" }, "INVALID_PURCHASE_PRICE"],
+      [{ purchasePrice: "-100" }, "NEGATIVE_PURCHASE_PRICE"],
+      [{ purchaseDate: "2026-02-29" }, "INVALID_PURCHASE_DATE"],
+    ] as const)(
+      "returns a structured error for %j",
+      async (overrides, code) => {
+        await expect(
+          service.createProperty({
+            ...validInput,
+            ...overrides,
+          }),
+        ).rejects.toMatchObject({
+          name: "PropertyError",
+          code,
+        });
+
+        expect(await repository.findAll()).toEqual([]);
+      },
+    );
+
+    it("throws an instance of PropertyError", async () => {
+      await expect(
+        service.createProperty({
+          ...validInput,
+          name: "",
+        }),
+      ).rejects.toBeInstanceOf(PropertyError);
+    });
+
+    it("returns a structured missing-property error", async () => {
+      await expect(
+        service.updateProperty("missing", validInput),
+      ).rejects.toMatchObject({
+        name: "PropertyError",
+        code: "PROPERTY_NOT_FOUND",
+        message: "Property not found: missing",
+      });
+    });
+
+    it("preserves stored data after a structured update error", async () => {
+      const original = await service.createProperty(validInput);
+
+      await expect(
+        service.updateProperty(original.id, {
+          ...validInput,
+          purchasePrice: "-100",
+        }),
+      ).rejects.toMatchObject({
+        code: "NEGATIVE_PURCHASE_PRICE",
+      });
+
+      expect(await repository.findById(original.id)).toEqual(original);
     });
   });
 });

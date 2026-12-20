@@ -1,38 +1,22 @@
-
 import { useState, type ComponentProps } from "react";
 
+import { useFormatters } from "@/localization/formatting";
+
 import {
-    formatMoney,
-    fromDollars,
-} from "@/domain/value-objects/money";
+  formatCurrencyInputDisplay,
+  getCurrencyInputPrefix,
+  normalizeCurrencyInput,
+} from "@/localization/formatting/currency-input-format";
 
 import { AppInput } from "./app-input";
 
 type CurrencyInputProps = Omit<
   ComponentProps<typeof AppInput>,
-  | "prefix"
-  | "emphasis"
-  | "keyboardType"
-  | "value"
-  | "onChangeText"
+  "prefix" | "emphasis" | "keyboardType" | "value" | "onChangeText"
 > & {
   value: string;
   onChangeText: (value: string) => void;
 };
-
-function formatDisplayValue(value: string): string {
-  if (value.trim() === "") {
-    return "";
-  }
-
-  try {
-    return formatMoney(
-      fromDollars(value),
-    ).replace(/^\$/, "");
-  } catch {
-    return value;
-  }
-}
 
 export function CurrencyInput({
   value,
@@ -41,21 +25,20 @@ export function CurrencyInput({
   onBlur,
   ...props
 }: CurrencyInputProps) {
-  const [isFocused, setIsFocused] =
-    useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+
+  const { locale } = useFormatters();
 
   return (
     <AppInput
       {...props}
-      prefix="$"
+      prefix={getCurrencyInputPrefix(locale)}
       emphasis="financial"
       keyboardType="decimal-pad"
-      value={
-        isFocused
-          ? value
-          : formatDisplayValue(value)
-      }
-      onChangeText={onChangeText}
+      value={isFocused ? value : formatCurrencyInputDisplay(value, locale)}
+      onChangeText={(nextValue) => {
+        onChangeText(normalizeCurrencyInput(nextValue, locale));
+      }}
       onFocus={(event) => {
         setIsFocused(true);
         onFocus?.(event);

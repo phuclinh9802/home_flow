@@ -17,7 +17,7 @@ import Animated, {
 
 import { HomeFlowMotion } from "@/constants/homeflow-motion";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
-
+import { useTranslation } from "react-i18next";
 import { AppIcon } from "./app-icon";
 import { AppText } from "./app-text";
 
@@ -49,6 +49,7 @@ export function AppInput({
 }: AppInputProps) {
   const { colors, spacing, radius, typography } =
     useHomeFlowTheme();
+  const { t } = useTranslation();
 
   const focusProgress = useSharedValue(0);
 
@@ -146,7 +147,9 @@ export function AppInput({
           editable={editable}
           accessibilityLabel={
             props.accessibilityLabel ??
-            `${label}${required ? ", required" : ""}`
+            (required
+              ? `${label}, ${t("common.required")}`
+              : label)
           }
           placeholderTextColor={colors.textTertiary}
           selectionColor={colors.primaryLight}

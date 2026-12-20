@@ -1,4 +1,3 @@
-
 import type { ComponentProps } from "react";
 import { View } from "react-native";
 
@@ -6,35 +5,18 @@ import { MotionPressable } from "@/components/motion/motion-pressable";
 import { AppIcon } from "@/components/ui/app-icon";
 import { AppText } from "@/components/ui/app-text";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
-
+import { useTranslation } from "react-i18next";
 import {
-    TRANSACTION_KINDS,
-    TRANSACTION_KIND_LABELS,
-    type TransactionKind,
+  TRANSACTION_KINDS,
+  type TransactionKind,
 } from "../utils/transaction-kind";
 
-type IconName =
-  ComponentProps<typeof AppIcon>["name"];
+type IconName = ComponentProps<typeof AppIcon>["name"];
 
-const KIND_ICONS: Record<
-  TransactionKind,
-  IconName
-> = {
+const KIND_ICONS: Record<TransactionKind, IconName> = {
   expense: "arrow.up.right",
   income: "arrow.down.left",
   other: "wallet.pass.fill",
-};
-
-const KIND_DESCRIPTIONS: Record<
-  TransactionKind,
-  string
-> = {
-  expense:
-    "Record the cost of owning and maintaining your home.",
-  income:
-    "Record rental income or utility reimbursements.",
-  other:
-    "Record principal and escrow payments separately from expenses.",
 };
 
 type TransactionKindSelectorProps = {
@@ -48,17 +30,19 @@ export function TransactionKindSelector({
   onChange,
   disabled = false,
 }: TransactionKindSelectorProps) {
-  const { colors, spacing, radius } =
-    useHomeFlowTheme();
+  const { colors, spacing, radius } = useHomeFlowTheme();
+
+  const { t } = useTranslation();
 
   return (
     <View style={{ gap: spacing.md }}>
       <AppText variant="overline" tone="textSecondary">
-        Transaction type
+        {t("transactionHistory.transactionType")}
       </AppText>
 
       <View
         accessibilityRole="radiogroup"
+        accessibilityLabel={t("transactionHistory.transactionType")}
         style={{
           flexDirection: "row",
           gap: spacing.sm,
@@ -71,9 +55,7 @@ export function TransactionKindSelector({
             <MotionPressable
               key={kind}
               accessibilityRole="radio"
-              accessibilityLabel={
-                TRANSACTION_KIND_LABELS[kind]
-              }
+              accessibilityLabel={t(`transactionKinds.${kind}`)}
               accessibilityState={{
                 checked: isSelected,
                 disabled,
@@ -89,9 +71,7 @@ export function TransactionKindSelector({
                 gap: spacing.sm,
                 borderRadius: radius.lg,
                 borderWidth: 1,
-                borderColor: isSelected
-                  ? colors.primaryLight
-                  : colors.border,
+                borderColor: isSelected ? colors.primaryLight : colors.border,
                 backgroundColor: isSelected
                   ? colors.primarySoft
                   : colors.surface,
@@ -101,33 +81,22 @@ export function TransactionKindSelector({
               <AppIcon
                 name={KIND_ICONS[kind]}
                 size={24}
-                tone={
-                  isSelected
-                    ? "primaryLight"
-                    : "textSecondary"
-                }
+                tone={isSelected ? "primaryLight" : "textSecondary"}
               />
 
               <AppText
                 variant="label"
-                tone={
-                  isSelected
-                    ? "text"
-                    : "textSecondary"
-                }
+                tone={isSelected ? "text" : "textSecondary"}
               >
-                {TRANSACTION_KIND_LABELS[kind]}
+                {t(`transactionKinds.${kind}`)}
               </AppText>
             </MotionPressable>
           );
         })}
       </View>
 
-      <AppText
-        variant="caption"
-        tone="textSecondary"
-      >
-        {KIND_DESCRIPTIONS[value]}
+      <AppText variant="caption" tone="textSecondary">
+        {t(`transactionForm.kindDescriptions.${value}`)}
       </AppText>
     </View>
   );

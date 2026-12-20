@@ -1,0 +1,385 @@
+import type { en } from "./en";
+
+export const vi = {
+  common: {
+    save: "Lưu",
+    cancel: "Hủy",
+    close: "Đóng",
+    done: "Xong",
+    edit: "Chỉnh sửa",
+    delete: "Xóa",
+    retry: "Thử lại",
+    loading: "Đang tải…",
+    search: "Tìm kiếm",
+    clear: "Xóa",
+    today: "Hôm nay",
+    yesterday: "Hôm qua",
+    unavailable: "Không khả dụng",
+    back: "Quay lại",
+    confirm: "Xác nhận",
+    optional: "Không bắt buộc",
+    required: "Bắt buộc",
+    somethingWentWrong: "Đã xảy ra lỗi",
+    dismissNotification: "Đóng thông báo",
+  },
+
+  calendar: {
+    selectDate: "Chọn ngày",
+    placeholder: "Chọn ngày",
+    openPicker: "Mở bộ chọn ngày",
+    quickSelect: "Chọn nhanh",
+    confirmDate: "Xác nhận ngày",
+    clearDate: "Xóa ngày",
+    previousDay: "Ngày trước",
+    nextDay: "Ngày sau",
+    previous30Days: "-30 ngày",
+    next30Days: "+30 ngày",
+    oneWeekAgo: "1 tuần trước",
+    oneMonthAgo: "1 tháng trước",
+    threeMonthsAgo: "3 tháng trước",
+    oneYearAgo: "1 năm trước",
+  },
+
+  navigation: {
+    home: "Nhà",
+    money: "Tài chính",
+    forecast: "Dự báo",
+    projects: "Dự án",
+    services: "Dịch vụ",
+  },
+
+  featurePlaceholders: {
+    forecastDescription: "Hiểu rõ chi phí sở hữu nhà trong tương lai.",
+    projectsDescription: "Lập kế hoạch và dự trù ngân sách cải tạo nhà.",
+    servicesDescription: "Quản lý nhà thầu, báo giá và bảo trì nhà.",
+  },
+
+  home: {
+    welcome: "Chào mừng bạn về nhà.",
+    quickActions: "Thao tác nhanh",
+    property: "Nhà của bạn",
+    tagline: "Quản lý nhà tốt hơn. Sống tốt hơn.",
+    yourProperty: "Nhà của bạn",
+    manageProperty: "Quản lý {{name}}",
+    openPropertyEditing: "Mở trang chỉnh sửa thông tin nhà",
+    recentActivity: "Hoạt động gần đây",
+    recentActivityUnavailable: "Không thể tải hoạt động gần đây.",
+    noTransactions: "Chưa có giao dịch",
+    noTransactionsDescription:
+      "Các khoản chi phí, tiền thuê nhà và khoản thanh toán khác trong tháng sẽ xuất hiện tại đây.",
+  },
+
+  property: {
+    settings: "Cài đặt nhà",
+    details: "Thông tin nhà",
+    ownership: "Thông tin sở hữu",
+
+    editTitle: "Ngôi nhà của bạn.",
+    editSubtitle: "Mang dấu ấn riêng của bạn.",
+    setupTitle: "Nơi gọi là nhà.",
+    setupSubtitle: "Bắt đầu tìm hiểu chi phí thực tế khi sở hữu nhà.",
+
+    name: "Tên nhà",
+    namePlaceholder: "Nhà của tôi",
+    address: "Địa chỉ nhà",
+    addressPlaceholder: "Nhập địa chỉ nhà của bạn",
+    purchasePrice: "Giá mua nhà ban đầu",
+    purchaseDate: "Ngày mua nhà",
+
+    errors: {
+      nameRequired: "Vui lòng nhập tên nhà.",
+      nameTooLong: "Tên nhà không được vượt quá 100 ký tự.",
+      addressRequired: "Vui lòng nhập địa chỉ nhà.",
+      addressTooLong: "Địa chỉ nhà không được vượt quá 500 ký tự.",
+      invalidPurchasePrice:
+        "Vui lòng nhập giá mua hợp lệ với tối đa hai chữ số thập phân.",
+      negativePurchasePrice: "Giá mua nhà không được là số âm.",
+      invalidPurchaseDate: "Vui lòng chọn ngày mua nhà hợp lệ.",
+      propertyNotFound: "Không tìm thấy thông tin nhà của bạn.",
+      multipleProperties:
+        "Phát hiện nhiều nhà. Phiên bản này chỉ hỗ trợ quản lý một nhà.",
+      loadFailed: "Không thể tải thông tin nhà. Vui lòng thử lại.",
+      saveFailed: "Không thể lưu thông tin nhà. Vui lòng thử lại.",
+      updateFailed: "Không thể cập nhật thông tin nhà. Vui lòng thử lại.",
+    },
+
+    unsavedChanges: "Thay đổi chưa được lưu",
+    saveChanges: "Lưu thay đổi",
+    savingChanges: "Đang lưu thay đổi…",
+    createProperty: "Thêm nhà của tôi",
+    creatingProperty: "Đang thêm nhà…",
+
+    editDataNotice:
+      "Cập nhật thông tin nhà không ảnh hưởng đến các giao dịch tài chính liên quan.",
+    setupDataNotice: "Thông tin nhà của bạn được lưu trực tiếp trên thiết bị.",
+
+    updated: "Đã cập nhật thông tin nhà",
+    discardTitle: "Hủy thay đổi?",
+    discardMessage: "Những thay đổi chưa lưu sẽ bị mất.",
+    keepEditing: "Tiếp tục chỉnh sửa",
+    discardChanges: "Hủy thay đổi",
+
+    loadError: "Không thể tải HomeFlow",
+    loading: "Đang tải thông tin nhà…",
+    notProvided: "Chưa cung cấp",
+    unavailable: "Không thể truy cập thông tin nhà",
+    unavailableDescription: "Quay về trang chủ để truy cập thông tin nhà.",
+    returnHome: "Về trang chủ",
+  },
+
+  settings: {
+    title: "Cài đặt",
+    subtitle: "Tùy chỉnh trải nghiệm HomeFlow.",
+    preferences: "Tùy chọn",
+    about: "Thông tin",
+    language: "Ngôn ngữ",
+    selectLanguage: "Chọn ngôn ngữ",
+    systemLanguage: "Ngôn ngữ thiết bị",
+    systemLanguageDescription: "Theo cài đặt thiết bị",
+    languageDescription: "Chọn ngôn ngữ hiển thị của HomeFlow.",
+    languageDataNotice:
+      "Thay đổi ngôn ngữ không ảnh hưởng đến dữ liệu tài chính của bạn.",
+    languageChangeError: "Không thể thay đổi ngôn ngữ. Vui lòng thử lại.",
+    changingLanguage: "Đang thay đổi ngôn ngữ…",
+    englishDescription: "Tiếng Anh (Hoa Kỳ)",
+    vietnameseDescription: "Tiếng Việt",
+  },
+
+  finance: {
+    title: "Tài chính",
+    eyebrow: "Tài chính của bạn",
+    subtitle: "Hiểu rõ dòng tiền của bạn.",
+    cashInflow: "Tiền vào",
+    cashOutflow: "Tiền ra",
+    netCashOutflow: "Dòng tiền chi ròng",
+    coverage: "Tỷ lệ bù đắp dòng tiền chi",
+    transactions: "Giao dịch",
+    addTransaction: "Thêm giao dịch",
+    searchTransactions: "Tìm kiếm giao dịch",
+    updatingRecords: "Đang cập nhật giao dịch…",
+    propertySetupRequired:
+      "Thiết lập thông tin nhà tại trang chủ trước khi quản lý giao dịch.",
+    goToHome: "Về trang chủ",
+    refreshFailed: "Không thể cập nhật. Đang hiển thị dữ liệu đã tải trước đó.",
+    retryRefresh: "Thử lại",
+    clearFilters: "Xóa bộ lọc",
+    coverageDescription:
+      "Tỷ lệ tiền ra được bù đắp bởi các khoản tiền vào đã ghi nhận.",
+    recordsUnavailable: "Không thể tải dữ liệu tài chính.",
+    loadingRecords: "Đang tải dữ liệu tài chính…",
+    reportingMetric: "{{period}} · {{metric}}",
+    recordedThisMonth_zero: "Chưa ghi nhận giao dịch nào trong tháng này.",
+    recordedThisMonth_one:
+      "Đã ghi nhận {{formattedCount}} giao dịch trong tháng này.",
+    recordedThisMonth_other:
+      "Đã ghi nhận {{formattedCount}} giao dịch trong tháng này.",
+    recordedThisPeriod_zero: "Chưa ghi nhận giao dịch nào trong kỳ này.",
+    recordedThisPeriod_one:
+      "Đã ghi nhận {{formattedCount}} giao dịch trong kỳ này.",
+    recordedThisPeriod_other:
+      "Đã ghi nhận {{formattedCount}} giao dịch trong kỳ này.",
+    coveragePercent: "{{value}} phần trăm",
+    noRecordedCashOutflow: "Chưa ghi nhận khoản tiền ra nào",
+    noRecordedCashOutflowForPeriod:
+      "Chưa ghi nhận khoản tiền ra nào trong kỳ này.",
+  },
+
+  periods: {
+    month: "1T",
+    threeMonths: "3T",
+    sixMonths: "6T",
+    yearToDate: "TĐN",
+    allTime: "Tất cả",
+    yearToDateFull: "Từ đầu năm đến nay",
+    allTimeFull: "Toàn bộ thời gian",
+    allRecordedHistory: "Toàn bộ lịch sử giao dịch",
+    oneMonthFull: "Một tháng",
+    threeMonthsFull: "Ba tháng",
+    sixMonthsFull: "Sáu tháng",
+    reportingPeriod: "Kỳ báo cáo tài chính",
+    returnToCurrentMonth: "Quay về tháng hiện tại",
+    previousMonth: "Tháng trước",
+    nextMonth: "Tháng sau",
+  },
+
+  transactionDetail: {
+    title: "Chi tiết giao dịch",
+    information: "Thông tin giao dịch",
+    type: "Loại giao dịch",
+    category: "Danh mục",
+    property: "Nhà",
+    amount: "Số tiền",
+    date: "Ngày giao dịch",
+    description: "Mô tả",
+    notes: "Ghi chú",
+    noNotes: "Chưa có ghi chú",
+    recordInformation: "Thông tin bản ghi",
+    createdAt: "Ngày tạo",
+    updatedAt: "Cập nhật lần cuối",
+  },
+
+  transactionDelete: {
+    title: "Xóa giao dịch",
+    deleting: "Đang xóa giao dịch…",
+    description: "Xóa vĩnh viễn giao dịch tài chính này.",
+    confirmationTitle: "Xóa giao dịch?",
+    confirmationMessage:
+      "{{description}} · {{amount}}\n\nGiao dịch này sẽ bị xóa vĩnh viễn và số liệu tài chính của bạn sẽ được cập nhật. Không thể hoàn tác thao tác này.",
+    deleted: "Đã xóa giao dịch",
+    unavailable: "Giao dịch này không khả dụng.",
+    failed: "Không thể xóa giao dịch này. Vui lòng thử lại.",
+  },
+
+  transactionForm: {
+    errors: {
+      categoryRequired: "Vui lòng chọn danh mục.",
+      amountRequired: "Vui lòng nhập số tiền.",
+      amountInvalid: "Nhập số tiền hợp lệ với tối đa hai chữ số thập phân.",
+      amountNotPositive: "Số tiền phải lớn hơn 0.",
+      descriptionRequired: "Vui lòng nhập mô tả.",
+      descriptionTooLong: "Mô tả không được vượt quá 200 ký tự.",
+      dateInvalid: "Nhập ngày hợp lệ theo định dạng YYYY-MM-DD.",
+      notesTooLong: "Ghi chú không được vượt quá 1000 ký tự.",
+
+      reviewFields: "Vui lòng kiểm tra các trường được đánh dấu.",
+      categoryKindMismatch: "Chọn danh mục phù hợp với loại giao dịch này.",
+      propertyMismatch: "Giao dịch này không thuộc về nhà của bạn.",
+
+      propertyNotFound: "Không tìm thấy thông tin nhà của bạn.",
+      categoryNotFound: "Danh mục đã chọn không còn khả dụng.",
+      transactionNotFound: "Không tìm thấy giao dịch này.",
+
+      categoriesLoadFailed: "Không thể tải danh mục giao dịch.",
+      saveFailed: "Không thể lưu giao dịch. Vui lòng thử lại.",
+      updateFailed: "Không thể cập nhật giao dịch. Vui lòng thử lại.",
+    },
+    newTransaction: "Giao dịch mới",
+    editTransaction: "Chỉnh sửa giao dịch",
+    createTitle: "Ghi nhận giao dịch.",
+    editTitle: "Chỉnh sửa giao dịch.",
+    createSubtitle: "Theo dõi các khoản tiền vào và tiền ra của ngôi nhà.",
+    editSubtitle: "Cập nhật thông tin giao dịch tài chính đã ghi nhận.",
+
+    amount: "Số tiền",
+    description: "Mô tả",
+    descriptionPlaceholder: "Khoản tiền này dùng cho việc gì?",
+    date: "Ngày giao dịch",
+    notes: "Ghi chú (không bắt buộc)",
+    notesPlaceholder: "Thêm thông tin chi tiết...",
+
+    loadingCategories: "Đang tải danh mục…",
+
+    kindDescriptions: {
+      expense: "Ghi nhận chi phí sở hữu và bảo trì ngôi nhà.",
+      income:
+        "Ghi nhận tiền cho thuê nhà hoặc các khoản hoàn trả tiền tiện ích.",
+      other:
+        "Ghi nhận riêng các khoản trả tiền gốc và tiền ký quỹ, không gộp vào chi phí.",
+    },
+
+    discardChangesTitle: "Hủy thay đổi?",
+    discardTransactionTitle: "Hủy giao dịch?",
+    discardChangesMessage:
+      "Các thay đổi sẽ không được lưu. Giao dịch ban đầu sẽ được giữ nguyên.",
+    discardTransactionMessage: "Giao dịch chưa lưu của bạn sẽ bị mất.",
+    keepEditing: "Tiếp tục chỉnh sửa",
+    discard: "Hủy bỏ",
+
+    noUnsavedChanges: "Không có thay đổi chưa lưu",
+    saveTransaction: "Lưu giao dịch",
+    saveChanges: "Lưu thay đổi",
+    savingTransaction: "Đang lưu giao dịch…",
+    savingChanges: "Đang lưu thay đổi…",
+    localStorageNotice: "Được lưu trực tiếp trên thiết bị của bạn",
+
+    recorded: "Đã ghi nhận giao dịch",
+    updated: "Đã cập nhật giao dịch",
+    successMessage: "{{amount}} · {{description}}",
+
+    propertySetupRequired:
+      "Thiết lập thông tin nhà trước khi ghi nhận giao dịch tài chính.",
+    propertyLoadFailed: "Không thể tải thông tin nhà của bạn.",
+    notFound: "Không tìm thấy giao dịch",
+    notFoundDescription:
+      "Giao dịch này có thể không còn tồn tại hoặc không thuộc về nhà của bạn.",
+    loadFailed: "Không thể tải giao dịch",
+    loadFailedDescription: "Không thể tải giao dịch này. Vui lòng thử lại.",
+    loadingTransaction: "Đang tải giao dịch…",
+  },
+
+  transactionKinds: {
+    expense: "Chi phí",
+    income: "Thu nhập",
+    reimbursement: "Hoàn trả chi phí",
+    principal: "Tiền gốc",
+    escrow: "Quỹ ký quỹ",
+    other: "Khác",
+  },
+
+  categories: {
+    "mortgage-interest": "Tiền lãi vay mua nhà",
+    electricity: "Tiền điện",
+    water: "Tiền nước",
+    "natural-gas": "Tiền gas",
+    internet: "Tiền Internet",
+    "home-security": "An ninh nhà ở",
+    "home-maintenance": "Bảo trì nhà",
+    "lawn-care": "Chăm sóc sân vườn",
+    "pest-control": "Kiểm soát côn trùng",
+    "home-improvements": "Cải tạo nhà",
+    "property-taxes": "Thuế bất động sản",
+    "home-insurance": "Bảo hiểm nhà",
+    "hoa-fees": "Phí HOA",
+    miscellaneous: "Chi phí khác",
+    "rental-income": "Thu nhập cho thuê",
+    "utility-reimbursement": "Hoàn trả tiền tiện ích",
+    "mortgage-principal": "Tiền gốc vay mua nhà",
+    "mortgage-escrow": "Quỹ ký quỹ thế chấp",
+  },
+
+  categoryPicker: {
+    label: "Danh mục",
+    placeholder: "Chọn danh mục",
+    selectedCategory: "Danh mục, {{category}}",
+    openPicker: "Mở bộ chọn danh mục",
+    title: "Chọn danh mục",
+    description: "Chọn cách phân loại giao dịch này.",
+    searchCategories: "Tìm kiếm danh mục",
+    searchPlaceholder: "Tìm kiếm...",
+    noMatchingCategories: "Không tìm thấy danh mục phù hợp.",
+  },
+
+  transactionHistory: {
+    all: "Tất cả",
+    expenses: "Chi phí",
+    transactionType: "Loại giao dịch",
+    unavailableCategory: "Danh mục không khả dụng",
+    selectedCategory: "Danh mục đã chọn",
+    resultsPending: "Đang chờ kết quả",
+    results_one: "{{filtered}} trên {{formattedCount}} giao dịch",
+    results_other: "{{filtered}} trên {{formattedCount}} giao dịch",
+    removeCategoryFilter: "Bỏ lọc theo danh mục: {{category}}",
+    clearAllFilters: "Xóa tất cả bộ lọc",
+    allCategories: "Tất cả danh mục",
+    categories: "Danh mục",
+    filterByCategory: "Lọc theo danh mục: {{category}}",
+    openCategoryFilters: "Mở bộ lọc danh mục",
+    noRecordedCategories: "Chưa có danh mục nào có giao dịch được ghi nhận.",
+    clearSearch: "Xóa tìm kiếm",
+    transactionAccessibilityLabel:
+      "{{description}}, {{category}}, {{amount}}, {{date}}",
+    transactionAccessibilityHint: "Mở chi tiết giao dịch",
+    categoryWithDate: "{{category}} · {{date}}",
+    loadingTransactions: "Đang tải giao dịch",
+    records_one: "{{formattedCount}} giao dịch",
+    records_other: "{{formattedCount}} giao dịch",
+    loadFailedTitle: "Không thể tải giao dịch",
+    loadFailedDescription: "Không thể tải dữ liệu tài chính. Vui lòng thử lại.",
+    noTransactions: "Chưa có giao dịch",
+    noTransactionsDescription:
+      "Chưa ghi nhận hoạt động tài chính nào trong kỳ này.",
+    noMatchingTransactions: "Không tìm thấy giao dịch phù hợp",
+    noMatchingTransactionsDescription:
+      "Thử tìm kiếm khác hoặc điều chỉnh bộ lọc.",
+  },
+} satisfies typeof en;

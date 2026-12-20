@@ -1,16 +1,9 @@
-
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
-import {
-    FlatList,
-    Modal,
-    Pressable,
-    View,
-} from "react-native";
+import { FlatList, Modal, Pressable, View } from "react-native";
 
-import {
-    SafeAreaView,
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { MotionPressable } from "@/components/motion/motion-pressable";
 import { AppButton } from "@/components/ui/app-button";
@@ -22,7 +15,9 @@ import { Separator } from "@/components/ui/separator";
 import type { Category } from "@/domain/models/category";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 
+import { getCategoryDisplayName } from "../utils/category-display-name";
 import { getCategoryIcon } from "../utils/category-icon";
+import { matchesCategorySearch } from "../utils/category-search";
 
 type CategoryPickerProps = {
   categories: readonly Category[];
@@ -39,26 +34,21 @@ export function CategoryPicker({
   disabled = false,
   error,
 }: CategoryPickerProps) {
-  const { colors, spacing, radius } =
-    useHomeFlowTheme();
+  const { t } = useTranslation();
+  const { colors, spacing, radius } = useHomeFlowTheme();
 
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
 
-  const selectedCategory = categories.find(
-    (category) => category.id === value,
+  const selectedCategory = categories.find((category) => category.id === value);
+
+  const selectedCategoryName = selectedCategory
+    ? getCategoryDisplayName(selectedCategory, t)
+    : null;
+
+  const filteredCategories = categories.filter((category) =>
+    matchesCategorySearch(category, search),
   );
-
-  const normalizedSearch =
-    search.trim().toLowerCase();
-
-  const filteredCategories = categories.filter(
-    (category) =>
-      category.name
-        .toLowerCase()
-        .includes(normalizedSearch),
-  );
-
   function handleOpen(): void {
     if (disabled) {
       return;
@@ -84,18 +74,18 @@ export function CategoryPicker({
 
   return (
     <View style={{ gap: spacing.sm }}>
-      <AppText variant="label">
-        Category
-      </AppText>
+      <AppText variant="label">{t("categoryPicker.label")}</AppText>
 
       <MotionPressable
         accessibilityRole="button"
         accessibilityLabel={
-          selectedCategory
-            ? `Category, ${selectedCategory.name}`
-            : "Select a category"
+          selectedCategoryName !== null
+            ? t("categoryPicker.selectedCategory", {
+                category: selectedCategoryName,
+              })
+            : t("categoryPicker.placeholder")
         }
-        accessibilityHint="Opens category selection"
+        accessibilityHint={t("categoryPicker.openPicker")}
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={handleOpen}
@@ -109,9 +99,7 @@ export function CategoryPicker({
           backgroundColor: colors.surface,
           borderRadius: radius.lg,
           borderWidth: 1,
-          borderColor: error
-            ? colors.error
-            : colors.border,
+          borderColor: error ? colors.error : colors.border,
           opacity: disabled ? 0.6 : 1,
         }}
       >
@@ -138,22 +126,13 @@ export function CategoryPicker({
 
         <AppText
           variant="body"
-          tone={
-            selectedCategory
-              ? "text"
-              : "textSecondary"
-          }
+          tone={selectedCategory ? "text" : "textSecondary"}
           style={{ flex: 1 }}
         >
-          {selectedCategory?.name ??
-            "Select a category"}
+          {selectedCategoryName ?? t("categoryPicker.placeholder")}
         </AppText>
 
-        <AppIcon
-          name="chevron.down"
-          size={16}
-          tone="textSecondary"
-        />
+        <AppIcon name="chevron.down" size={16} tone="textSecondary" />
       </MotionPressable>
 
       {error ? (
@@ -195,35 +174,28 @@ export function CategoryPicker({
                 gap: spacing.md,
               }}
             >
-              <AppText
-                variant="h2"
-                style={{ flex: 1 }}
-              >
-                Choose a category
+              <AppText variant="h2" style={{ flex: 1 }}>
+                {t("categoryPicker.title")}
               </AppText>
 
               <AppButton
-                label="Cancel"
+                label={t("common.cancel")}
                 variant="ghost"
                 size="small"
                 onPress={handleClose}
               />
             </View>
 
-            <AppText
-              variant="bodySmall"
-              tone="textSecondary"
-            >
-              Select how this transaction should
-              be classified.
+            <AppText variant="bodySmall" tone="textSecondary">
+              {t("categoryPicker.description")}
             </AppText>
 
             {categories.length > 6 ? (
               <AppInput
-                label="Search categories"
+                label={t("categoryPicker.searchCategories")}
                 value={search}
                 onChangeText={setSearch}
-                placeholder="Search..."
+                placeholder={t("categoryPicker.searchPlaceholder")}
                 autoCorrect={false}
                 autoCapitalize="none"
                 icon="magnifyingglass"
@@ -249,25 +221,24 @@ export function CategoryPicker({
                     paddingVertical: spacing.xl,
                   }}
                 >
-                  No matching categories.
+                  {t("categoryPicker.noMatchingCategories")}
                 </AppText>
               }
+              extraData={t}
               renderItem={({ item }) => {
-                const isSelected =
-                  item.id === value;
+                const isSelected = item.id === value;
+                const categoryName = getCategoryDisplayName(item, t);
 
                 return (
                   <Pressable
                     accessibilityRole="radio"
-                    accessibilityLabel={item.name}
+                    accessibilityLabel={categoryName}
                     accessibilityState={{
                       checked: isSelected,
                       disabled,
                     }}
                     disabled={disabled}
-                    onPress={() =>
-                      handleSelect(item.id)
-                    }
+                    onPress={() => handleSelect(item.id)}
                     style={({ pressed }) => ({
                       flexDirection: "row",
                       alignItems: "center",
@@ -296,25 +267,14 @@ export function CategoryPicker({
                       />
                     </View>
 
-                    <AppText
-                      variant="body"
-                      style={{ flex: 1 }}
-                    >
-                      {item.name}
+                    <AppText variant="body" style={{ flex: 1 }}>
+                      {categoryName}
                     </AppText>
 
                     <AppIcon
-                      name={
-                        isSelected
-                          ? "checkmark.circle.fill"
-                          : "circle"
-                      }
+                      name={isSelected ? "checkmark.circle.fill" : "circle"}
                       size={22}
-                      tone={
-                        isSelected
-                          ? "success"
-                          : "textTertiary"
-                      }
+                      tone={isSelected ? "success" : "textTertiary"}
                     />
                   </Pressable>
                 );

@@ -12,6 +12,10 @@ import {
   validateFinancialDateRange,
 } from "@/domain/utils/financial-period";
 
+import {
+  TransactionError,
+  type TransactionErrorCode,
+} from "@/application/errors/transaction-error";
 import { getMonthRange } from "@/domain/utils/month-range";
 import { fromCents, toCents } from "@/domain/value-objects/money";
 
@@ -960,6 +964,135 @@ describe("TransactionService", () => {
         expect(categories).toHaveLength(1);
         expect(categories[0]?.kind).toBe(kind);
       }
+    });
+  });
+  describe("structured transaction errors", () => {
+    const cases: {
+      overrides: Partial<CreateTransactionInput>;
+      code: TransactionErrorCode;
+    }[] = [
+      {
+        overrides: { categoryId: "" },
+        code: "CATEGORY_REQUIRED",
+      },
+      {
+        overrides: { categoryId: "missing-category" },
+        code: "CATEGORY_NOT_FOUND",
+      },
+      {
+        overrides: { amount: "" },
+        code: "AMOUNT_REQUIRED",
+      },
+      {
+        overrides: { amount: "12.345" },
+        code: "INVALID_AMOUNT",
+      },
+      {
+        overrides: { amount: "0" },
+        code: "NON_POSITIVE_AMOUNT",
+      },
+      {
+        overrides: { amount: "-10.00" },
+        code: "NON_POSITIVE_AMOUNT",
+      },
+      {
+        overrides: { date: "2026-02-30" },
+        code: "INVALID_DATE",
+      },
+      {
+        overrides: { description: "" },
+        code: "DESCRIPTION_REQUIRED",
+      },
+      {
+        overrides: {
+          description: "a".repeat(201),
+        },
+        code: "DESCRIPTION_TOO_LONG",
+      },
+      {
+        overrides: {
+          notes: "a".repeat(1001),
+        },
+        code: "NOTES_TOO_LONG",
+      },
+    ];
+
+    it.each(cases)(
+      "rejects invalid creation with $code",
+      async ({ overrides, code }) => {
+        const result = service.createTransaction(
+          "property-1",
+          validInput(overrides),
+        );
+
+        await expect(result).rejects.toBeInstanceOf(TransactionError);
+
+        await expect(result).rejects.toMatchObject({
+          name: "TransactionError",
+          code,
+        });
+
+        expect(
+          await transactionRepository.findByPropertyId("property-1"),
+        ).toHaveLength(0);
+      },
+    );
+
+    it("provides a structured missing property error", async () => {
+      await expect(
+        service.createTransaction("missing-property", validInput()),
+      ).rejects.toMatchObject({
+        name: "TransactionError",
+        code: "PROPERTY_NOT_FOUND",
+        message: "Property not found: missing-property",
+      });
+    });
+
+    it("provides a structured missing transaction error", async () => {
+      await expect(
+        service.updateTransaction(
+          "property-1",
+          "missing-transaction",
+          validInput(),
+        ),
+      ).rejects.toMatchObject({
+        name: "TransactionError",
+        code: "TRANSACTION_NOT_FOUND",
+      });
+    });
+
+    it("preserves the original record after a structured validation error", async () => {
+      const created = await service.createTransaction(
+        "property-1",
+        validInput(),
+      );
+
+      await expect(
+        service.updateTransaction(
+          "property-1",
+          created.id,
+          validInput({ amount: "0" }),
+        ),
+      ).rejects.toMatchObject({
+        code: "NON_POSITIVE_AMOUNT",
+      });
+
+      expect(await transactionRepository.findById(created.id)).toEqual(created);
+    });
+
+    it("preserves property isolation during deletion", async () => {
+      const created = await service.createTransaction(
+        "property-2",
+        validInput(),
+      );
+
+      await expect(
+        service.deleteTransaction("property-1", created.id),
+      ).rejects.toMatchObject({
+        code: "TRANSACTION_NOT_FOUND",
+      });
+
+      expect(await transactionRepository.findById(created.id)).toEqual(created);
     });
   });
 });

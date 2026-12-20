@@ -1,6 +1,11 @@
 import * as SplashScreen from "expo-splash-screen";
 import { SymbolView } from "expo-symbols";
-import { useRef, useState } from "react";
+import {
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import Animated, {
@@ -31,12 +36,15 @@ const REVEAL_THRESHOLD = 0.82;
 
 type HomeFlowSplashProps = {
     onReveal: () => void;
+    isReady: boolean;
 };
 
 export function HomeFlowSplash({
     onReveal,
+    isReady,
 }: HomeFlowSplashProps) {
     const [visible, setVisible] = useState(true);
+    const [hasLayout, setHasLayout] = useState(false);
     const started = useRef(false);
 
     const reducedMotion = useReducedMotion();
@@ -131,7 +139,7 @@ export function HomeFlowSplash({
         ],
     }));
 
-    async function reveal(): Promise<void> {
+    const reveal = useCallback(async (): Promise<void> => {
         if (started.current) {
             return;
         }
@@ -175,7 +183,21 @@ export function HomeFlowSplash({
                 },
             ),
         );
-    }
+    }, [onReveal, progress, reducedMotion]);
+
+    useEffect(() => {
+        if (!hasLayout || !isReady) {
+            return;
+        }
+
+        const frameId = requestAnimationFrame(() => {
+            void reveal();
+        });
+
+        return () => {
+            cancelAnimationFrame(frameId);
+        };
+    }, [hasLayout, isReady, reveal]);
 
     if (!visible) {
         return null;
@@ -184,7 +206,7 @@ export function HomeFlowSplash({
     return (
         <Animated.View
             onLayout={() => {
-                void reveal();
+                setHasLayout(true);
             }}
             style={[styles.overlay, overlayStyle]}
             accessible={false}

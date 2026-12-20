@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
@@ -11,6 +12,8 @@ type FormErrorProps = {
 export function FormError({
   message,
 }: FormErrorProps) {
+  const { t } = useTranslation();
+
   const { colors, spacing, radius } =
     useHomeFlowTheme();
 
@@ -32,7 +35,7 @@ export function FormError({
       }}
     >
       <AppText variant="label" tone="error">
-        Something went wrong
+        {t("common.somethingWentWrong")}
       </AppText>
 
       <AppText variant="caption" tone="error">

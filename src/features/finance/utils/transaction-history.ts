@@ -6,7 +6,9 @@ import {
     formatCalendarDate,
 } from "@/domain/utils/date-conversion";
 import { getLocalDate } from "@/domain/utils/local-calendar";
+import { normalizeSearchText } from "@/localization/search/normalize-search-text";
 
+import { getCategorySearchTerms } from "./category-search";
 import { getTransactionKind, type TransactionKind } from "./transaction-kind";
 
 export type TransactionHistoryKind = "all" | TransactionKind;
@@ -20,6 +22,7 @@ export type TransactionHistoryFilters = {
 export type TransactionDateGroup = {
   date: string;
   label: string;
+  relativeDate?: "today" | "yesterday";
   entries: readonly DashboardTransaction[];
 };
 
@@ -30,15 +33,11 @@ export const DEFAULT_TRANSACTION_HISTORY_FILTERS: Readonly<TransactionHistoryFil
     categoryId: null,
   };
 
-function normalizeSearch(value: string): string {
-  return value.trim().toLowerCase();
-}
-
 export function filterTransactions(
   entries: readonly DashboardTransaction[],
   filters: TransactionHistoryFilters,
 ): DashboardTransaction[] {
-  const search = normalizeSearch(filters.search);
+  const search = normalizeSearchText(filters.search);
 
   return entries.filter(({ transaction, category }) => {
     if (
@@ -56,25 +55,42 @@ export function filterTransactions(
       return true;
     }
 
-    const searchableText = normalizeSearch(
-      [transaction.description, category.name, transaction.notes ?? ""].join(
-        " ",
-      ),
-    );
+    const searchableFields = [
+      normalizeSearchText(transaction.description),
+      ...getCategorySearchTerms(category),
+      normalizeSearchText(transaction.notes ?? ""),
+    ];
 
-    return searchableText.includes(search);
+    return searchableFields.some((field) => field.includes(search));
   });
+}
+
+export function getTransactionRelativeDate(
+  date: string,
+  referenceDate: string = getLocalDate(),
+): TransactionDateGroup["relativeDate"] {
+  if (date === referenceDate) {
+    return "today";
+  }
+
+  if (date === addCalendarDays(referenceDate, -1)) {
+    return "yesterday";
+  }
+
+  return undefined;
 }
 
 export function getTransactionDateLabel(
   date: string,
   referenceDate: string = getLocalDate(),
 ): string {
-  if (date === referenceDate) {
+  const relativeDate = getTransactionRelativeDate(date, referenceDate);
+
+  if (relativeDate === "today") {
     return "Today";
   }
 
-  if (date === addCalendarDays(referenceDate, -1)) {
+  if (relativeDate === "yesterday") {
     return "Yesterday";
   }
 
@@ -110,6 +126,7 @@ export function groupTransactionsByDate(
   return Array.from(groups, ([date, groupEntries]) => ({
     date,
     label: getTransactionDateLabel(date, referenceDate),
+    relativeDate: getTransactionRelativeDate(date, referenceDate),
     entries: groupEntries,
   }));
 }
@@ -118,7 +135,7 @@ export function hasActiveTransactionHistoryFilters(
   filters: TransactionHistoryFilters,
 ): boolean {
   return (
-    normalizeSearch(filters.search).length > 0 ||
+    normalizeSearchText(filters.search).length > 0 ||
     filters.kind !== "all" ||
     filters.categoryId !== null
   );

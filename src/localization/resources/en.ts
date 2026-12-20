@@ -46,6 +46,12 @@ export const en = {
     services: "Services",
   },
 
+  featurePlaceholders: {
+    forecastDescription: "Understand your future homeownership costs.",
+    projectsDescription: "Plan and budget your home improvements.",
+    servicesDescription: "Manage contractors, quotes and maintenance.",
+  },
+
   home: {
     welcome: "Welcome home.",
     quickActions: "Quick actions",

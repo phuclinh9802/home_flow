@@ -192,7 +192,7 @@ export function LocalizationProvider({
                 {state.status === "loading" ? (
                     <ActivityIndicator
                         color={colors.accent}
-                        accessibilityLabel="Loading language settings"
+                        accessibilityLabel="Loading language settings / Đang tải cài đặt ngôn ngữ"
                     />
                 ) : (
                     <>

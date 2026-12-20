@@ -48,6 +48,12 @@ export const vi = {
     services: "Dịch vụ",
   },
 
+  featurePlaceholders: {
+    forecastDescription: "Hiểu rõ chi phí sở hữu nhà trong tương lai.",
+    projectsDescription: "Lập kế hoạch và dự trù ngân sách cải tạo nhà.",
+    servicesDescription: "Quản lý nhà thầu, báo giá và bảo trì nhà.",
+  },
+
   home: {
     welcome: "Chào mừng bạn về nhà.",
     quickActions: "Thao tác nhanh",

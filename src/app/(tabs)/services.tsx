@@ -1,10 +1,14 @@
+import { useTranslation } from "react-i18next";
+
 import { ScreenPlaceholder } from "@/components/screen-placeholder";
 
 export default function ServicesScreen() {
+  const { t } = useTranslation();
+
   return (
     <ScreenPlaceholder
-      title="Services"
-      description="Manage contractors, quotes and maintenance."
+      title={t("navigation.services")}
+      description={t("featurePlaceholders.servicesDescription")}
     />
   );
 }

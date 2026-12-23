@@ -1,0 +1,320 @@
+import {
+    beforeEach,
+    describe,
+    expect,
+    it,
+    jest,
+} from "@jest/globals";
+
+import {
+    GeoapifyAddressSearchProvider,
+    type FetchClient,
+} from "../geoapify-address-search-provider";
+
+const apiKey = "test-api-key";
+
+const result = {
+    place_id: "place-123",
+    formatted: "123 Example Street, Austin, TX",
+    address_line1: "123 Example Street",
+    address_line2: "Austin, TX",
+};
+
+function makeResponse(
+    payload: unknown,
+    status = 200,
+): Response {
+    return {
+        ok: status >= 200 && status < 300,
+        status,
+        json: async () => payload,
+    } as Response;
+}
+
+describe("GeoapifyAddressSearchProvider", () => {
+    const fetchClient = jest.fn<FetchClient>();
+    let provider: GeoapifyAddressSearchProvider;
+
+    beforeEach(() => {
+        fetchClient.mockReset();
+
+        fetchClient.mockResolvedValue(
+            makeResponse({ results: [result] }),
+        );
+
+        provider = new GeoapifyAddressSearchProvider(
+            apiKey,
+            fetchClient,
+        );
+    });
+
+    it("calls the autocomplete endpoint", async () => {
+        await provider.search({
+            query: "123 Main",
+            limit: 5,
+        });
+
+        expect(fetchClient).toHaveBeenCalledWith(
+            "https://api.geoapify.com/v1/geocode/autocomplete" +
+            "?text=123%20Main&limit=5&format=json" +
+            "&apiKey=test-api-key",
+            expect.objectContaining({
+                method: "GET",
+            }),
+        );
+    });
+
+    it("maps provider results", async () => {
+        const suggestions = await provider.search({
+            query: "123 Main",
+            limit: 5,
+        });
+
+        expect(suggestions).toEqual([
+            {
+                id: "place-123",
+                label: "123 Example Street, Austin, TX",
+                primaryText: "123 Example Street",
+                secondaryText: "Austin, TX",
+            },
+        ]);
+    });
+
+    it("encodes Vietnamese characters", async () => {
+        const query = "Đường Nguyễn Huệ";
+
+        await provider.search({ query, limit: 5 });
+
+        expect(fetchClient.mock.calls[0][0]).toContain(
+            `text=${encodeURIComponent(query)}`,
+        );
+    });
+
+    it("encodes reserved URL characters", async () => {
+        await provider.search({
+            query: "A & B #123",
+            limit: 5,
+        });
+
+        expect(fetchClient.mock.calls[0][0]).toContain(
+            "text=A%20%26%20B%20%23123",
+        );
+    });
+
+    it("rejects a missing API key", async () => {
+        provider = new GeoapifyAddressSearchProvider(
+            " ",
+            fetchClient,
+        );
+
+        await expect(
+            provider.search({ query: "Austin", limit: 5 }),
+        ).rejects.toThrow(
+            "Address search is not configured",
+        );
+
+        expect(fetchClient).not.toHaveBeenCalled();
+    });
+
+    it("does not request an empty query", async () => {
+        await expect(
+            provider.search({ query: " ", limit: 5 }),
+        ).resolves.toEqual([]);
+
+        expect(fetchClient).not.toHaveBeenCalled();
+    });
+
+    it.each([0, -1, 101, 1.5, NaN])(
+        "rejects invalid limit %s",
+        async (limit) => {
+            await expect(
+                provider.search({ query: "Austin", limit }),
+            ).rejects.toThrow("Invalid address search limit");
+
+            expect(fetchClient).not.toHaveBeenCalled();
+        },
+    );
+
+    it("forwards the cancellation signal", async () => {
+        const controller = new AbortController();
+
+        await provider.search({
+            query: "Austin",
+            limit: 5,
+            signal: controller.signal,
+        });
+
+        expect(fetchClient).toHaveBeenCalledWith(
+            expect.any(String),
+            expect.objectContaining({
+                signal: controller.signal,
+            }),
+        );
+    });
+
+    it("does not request when already cancelled", async () => {
+        const controller = new AbortController();
+
+        controller.abort();
+
+        await expect(
+            provider.search({
+                query: "Austin",
+                limit: 5,
+                signal: controller.signal,
+            }),
+        ).resolves.toEqual([]);
+
+        expect(fetchClient).not.toHaveBeenCalled();
+    });
+
+    it("discards responses after cancellation", async () => {
+        const controller = new AbortController();
+
+        fetchClient.mockImplementation(async () => {
+            controller.abort();
+
+            return makeResponse({ results: [result] });
+        });
+
+        await expect(
+            provider.search({
+                query: "Austin",
+                limit: 5,
+                signal: controller.signal,
+            }),
+        ).resolves.toEqual([]);
+    });
+
+    it.each([401, 403, 429, 500])(
+        "handles HTTP failure %s",
+        async (status) => {
+            fetchClient.mockResolvedValue(
+                makeResponse({}, status),
+            );
+
+            await expect(
+                provider.search({ query: "Austin", limit: 5 }),
+            ).rejects.toThrow("Address search request failed");
+        },
+    );
+
+    it("sanitizes network errors", async () => {
+        fetchClient.mockRejectedValue(
+            new Error(`Failed request: apiKey=${apiKey}`),
+        );
+
+        await expect(
+            provider.search({ query: "Austin", limit: 5 }),
+        ).rejects.toThrow(
+            /^Address search request failed$/,
+        );
+    });
+
+    it.each([null, [], {}, { results: "invalid" }])(
+        "rejects malformed response %j",
+        async (payload) => {
+            fetchClient.mockResolvedValue(
+                makeResponse(payload),
+            );
+
+            await expect(
+                provider.search({ query: "Austin", limit: 5 }),
+            ).rejects.toThrow("Invalid address search response");
+        },
+    );
+
+    it("supports empty results", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({ results: [] }),
+        );
+
+        await expect(
+            provider.search({ query: "Austin", limit: 5 }),
+        ).resolves.toEqual([]);
+    });
+
+    it("skips malformed result entries", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({
+                results: [
+                    null,
+                    "invalid",
+                    {},
+                    { place_id: 123, formatted: "Austin" },
+                    { place_id: "blank", formatted: " " },
+                    result,
+                ],
+            }),
+        );
+
+        const suggestions = await provider.search({
+            query: "Austin",
+            limit: 5,
+        });
+
+        expect(suggestions).toHaveLength(1);
+        expect(suggestions[0].id).toBe("place-123");
+    });
+
+    it("falls back to the formatted address", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({
+                results: [
+                    {
+                        place_id: "place-123",
+                        formatted: "Austin, TX",
+                    },
+                ],
+            }),
+        );
+
+        await expect(
+            provider.search({ query: "Austin", limit: 5 }),
+        ).resolves.toEqual([
+            {
+                id: "place-123",
+                label: "Austin, TX",
+                primaryText: "Austin, TX",
+                secondaryText: undefined,
+            },
+        ]);
+    });
+
+    it("removes duplicate provider IDs", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({
+                results: [result, result],
+            }),
+        );
+
+        const suggestions = await provider.search({
+            query: "Austin",
+            limit: 5,
+        });
+
+        expect(suggestions).toHaveLength(1);
+    });
+
+    it("preserves ranking and respects the limit", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({
+                results: [
+                    { ...result, place_id: "first" },
+                    { ...result, place_id: "second" },
+                    { ...result, place_id: "third" },
+                ],
+            }),
+        );
+
+        const suggestions = await provider.search({
+            query: "Austin",
+            limit: 2,
+        });
+
+        expect(suggestions.map((item) => item.id)).toEqual([
+            "first",
+            "second",
+        ]);
+    });
+});

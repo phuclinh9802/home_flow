@@ -7,6 +7,8 @@ import type {
 const GEOAPIFY_ENDPOINT =
     "https://api.geoapify.com/v1/geocode/autocomplete";
 
+export const ADDRESS_SEARCH_TIMEOUT_MS = 8_000;
+
 export type FetchClient = (
     input: string,
     init?: RequestInit,
@@ -73,36 +75,84 @@ export class GeoapifyAddressSearchProvider
             `&format=json` +
             `&apiKey=${encodeURIComponent(this.apiKey)}`;
 
+        const controller = new AbortController();
+
+        let timedOut = false;
+
+        let interruptRequest: () => void = () => { };
+
+        const interruption = new Promise<never>(
+            (_, reject) => {
+                interruptRequest = () => {
+                    reject(new Error("Address search interrupted"));
+                };
+            },
+        );
+
+        function handleCancellation(): void {
+            interruptRequest();
+            controller.abort();
+        }
+
+        request.signal?.addEventListener(
+            "abort",
+            handleCancellation,
+            { once: true },
+        );
+
+        const timeout = setTimeout(() => {
+            timedOut = true;
+            handleCancellation();
+        }, ADDRESS_SEARCH_TIMEOUT_MS);
+
         let payload: unknown;
 
         try {
-            const response = await this.fetchClient(url, {
-                method: "GET",
-                headers: {
-                    Accept: "application/json",
-                },
-                signal: request.signal,
-            });
+            const responsePromise = async (): Promise<unknown> => {
+                const response = await this.fetchClient(url, {
+                    method: "GET",
+                    headers: {
+                        Accept: "application/json",
+                    },
+                    signal: controller.signal,
+                });
+
+                if (controller.signal.aborted) {
+                    return undefined;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unsuccessful response");
+                }
+
+                return response.json();
+            };
+
+            payload = await Promise.race([
+                interruption,
+                responsePromise(),
+            ]);
 
             if (request.signal?.aborted) {
                 return [];
             }
-
-            if (!response.ok) {
-                throw new Error("Unsuccessful response");
-            }
-
-            payload = await response.json();
         } catch {
             if (request.signal?.aborted) {
                 return [];
             }
 
-            throw new Error("Address search request failed");
-        }
+            if (timedOut) {
+                throw new Error("Address search request timed out");
+            }
 
-        if (request.signal?.aborted) {
-            return [];
+            throw new Error("Address search request failed");
+        } finally {
+            clearTimeout(timeout);
+
+            request.signal?.removeEventListener(
+                "abort",
+                handleCancellation,
+            );
         }
 
         if (

@@ -1,4 +1,5 @@
 import {
+    afterEach,
     beforeEach,
     describe,
     expect,
@@ -7,6 +8,7 @@ import {
 } from "@jest/globals";
 
 import {
+    ADDRESS_SEARCH_TIMEOUT_MS,
     GeoapifyAddressSearchProvider,
     type FetchClient,
 } from "../geoapify-address-search-provider";
@@ -46,6 +48,10 @@ describe("GeoapifyAddressSearchProvider", () => {
             apiKey,
             fetchClient,
         );
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
     });
 
     it("calls the autocomplete endpoint", async () => {
@@ -135,7 +141,7 @@ describe("GeoapifyAddressSearchProvider", () => {
         },
     );
 
-    it("forwards the cancellation signal", async () => {
+    it("uses a provider-owned cancellation signal", async () => {
         const controller = new AbortController();
 
         await provider.search({
@@ -144,12 +150,12 @@ describe("GeoapifyAddressSearchProvider", () => {
             signal: controller.signal,
         });
 
-        expect(fetchClient).toHaveBeenCalledWith(
-            expect.any(String),
-            expect.objectContaining({
-                signal: controller.signal,
-            }),
-        );
+        const signal =
+            fetchClient.mock.calls[0][1]?.signal;
+
+        expect(signal).toBeDefined();
+        expect(signal).not.toBe(controller.signal);
+        expect(signal?.aborted).toBe(false);
     });
 
     it("does not request when already cancelled", async () => {
@@ -317,4 +323,203 @@ describe("GeoapifyAddressSearchProvider", () => {
             "second",
         ]);
     });
+    it("times out an unresponsive network request", async () => {
+        jest.useFakeTimers();
+
+        fetchClient.mockImplementation(
+            () => new Promise<Response>(() => { }),
+        );
+
+        const pending = provider.search({
+            query: "Austin",
+            limit: 5,
+        });
+
+        const assertion = expect(pending).rejects.toThrow(
+            /^Address search request timed out$/,
+        );
+
+        await jest.advanceTimersByTimeAsync(
+            ADDRESS_SEARCH_TIMEOUT_MS,
+        );
+
+        await assertion;
+
+        expect(
+            fetchClient.mock.calls[0][1]?.signal?.aborted,
+        ).toBe(true);
+
+        expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it("does not time out before the deadline", async () => {
+        jest.useFakeTimers();
+
+        fetchClient.mockImplementation(
+            () => new Promise<Response>(() => { }),
+        );
+
+        const pending = provider.search({
+            query: "Austin",
+            limit: 5,
+        });
+
+        const assertion = expect(pending).rejects.toThrow(
+            "Address search request timed out",
+        );
+
+        await jest.advanceTimersByTimeAsync(
+            ADDRESS_SEARCH_TIMEOUT_MS - 1,
+        );
+
+        expect(
+            fetchClient.mock.calls[0][1]?.signal?.aborted,
+        ).toBe(false);
+
+        await jest.advanceTimersByTimeAsync(1);
+
+        await assertion;
+    });
+
+    it("times out when response body parsing stalls", async () => {
+        jest.useFakeTimers();
+
+        fetchClient.mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: () => new Promise<unknown>(() => { }),
+        } as Response);
+
+        const pending = provider.search({
+            query: "Austin",
+            limit: 5,
+        });
+
+        const assertion = expect(pending).rejects.toThrow(
+            "Address search request timed out",
+        );
+
+        await jest.advanceTimersByTimeAsync(
+            ADDRESS_SEARCH_TIMEOUT_MS,
+        );
+
+        await assertion;
+
+        expect(
+            fetchClient.mock.calls[0][1]?.signal?.aborted,
+        ).toBe(true);
+
+        expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it("settles immediately after external cancellation", async () => {
+        jest.useFakeTimers();
+
+        const controller = new AbortController();
+
+        fetchClient.mockImplementation(
+            () => new Promise<Response>(() => { }),
+        );
+
+        const pending = provider.search({
+            query: "Austin",
+            limit: 5,
+            signal: controller.signal,
+        });
+
+        controller.abort();
+
+        await expect(pending).resolves.toEqual([]);
+
+        expect(
+            fetchClient.mock.calls[0][1]?.signal?.aborted,
+        ).toBe(true);
+
+        expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it("cleans up the timeout after a successful request", async () => {
+        jest.useFakeTimers();
+
+        await expect(
+            provider.search({
+                query: "Austin",
+                limit: 5,
+            }),
+        ).resolves.toHaveLength(1);
+
+        expect(jest.getTimerCount()).toBe(0);
+
+        await jest.advanceTimersByTimeAsync(
+            ADDRESS_SEARCH_TIMEOUT_MS,
+        );
+
+        expect(
+            fetchClient.mock.calls[0][1]?.signal?.aborted,
+        ).toBe(false);
+    });
+
+    it("cleans up the timeout after a network failure", async () => {
+        jest.useFakeTimers();
+
+        fetchClient.mockRejectedValue(
+            new Error("Network unavailable"),
+        );
+
+        await expect(
+            provider.search({
+                query: "Austin",
+                limit: 5,
+            }),
+        ).rejects.toThrow(
+            "Address search request failed",
+        );
+
+        expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it("supports a fresh request after a timeout", async () => {
+        jest.useFakeTimers();
+
+        fetchClient.mockImplementationOnce(
+            () => new Promise<Response>(() => { }),
+        );
+
+        const pending = provider.search({
+            query: "Austin",
+            limit: 5,
+        });
+
+        const assertion = expect(pending).rejects.toThrow(
+            "Address search request timed out",
+        );
+
+        await jest.advanceTimersByTimeAsync(
+            ADDRESS_SEARCH_TIMEOUT_MS,
+        );
+
+        await assertion;
+
+        await expect(
+            provider.search({
+                query: "Austin",
+                limit: 5,
+            }),
+        ).resolves.toHaveLength(1);
+
+        expect(fetchClient).toHaveBeenCalledTimes(2);
+
+        const firstSignal =
+            fetchClient.mock.calls[0][1]?.signal;
+
+        const secondSignal =
+            fetchClient.mock.calls[1][1]?.signal;
+
+        expect(firstSignal?.aborted).toBe(true);
+        expect(secondSignal?.aborted).toBe(false);
+        expect(firstSignal).not.toBe(secondSignal);
+
+        expect(jest.getTimerCount()).toBe(0);
+    });
+
 });

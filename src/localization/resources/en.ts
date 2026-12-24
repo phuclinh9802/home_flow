@@ -68,6 +68,18 @@ export const en = {
   },
 
   property: {
+    addressSearch: {
+      suggestions: "Suggested addresses",
+      searching: "Searching addresses…",
+      noResults: "No matching addresses",
+      unavailable: "Address search unavailable",
+      manualEntry: "Enter manually",
+      manualEntryHint: "You can still enter your address manually.",
+      retry: "Try again",
+      selectSuggestion: "Select address: {{address}}",
+      attribution: "Powered by Geoapify",
+      privacyNotice: "Address searches are processed by Geoapify.",
+    },
     settings: "Property settings",
     details: "Property details",
     ownership: "Ownership",

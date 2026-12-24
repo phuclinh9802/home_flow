@@ -13,6 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { useHomeFlowTheme } from "@/hooks/use-homeflow-theme";
 import { useTranslation } from "react-i18next";
 import type { PropertyErrorTranslationKey } from "../utils/property-error-message";
+import { PropertyAddressField } from "./property-address-field";
 
 type PropertyFormLayoutProps = {
   mode: "create" | "edit";
@@ -159,22 +160,10 @@ export function PropertyFormLayout({
                 editable={!isSaving}
               />
 
-              <AppInput
-                label={t("property.address")}
-                icon="mappin.and.ellipse"
-                variant="underline"
-                required
+              <PropertyAddressField
                 value={address}
                 onChangeText={onAddressChange}
-                placeholder={t("property.addressPlaceholder")}
-                autoCapitalize="words"
-                maxLength={500}
                 editable={!isSaving}
-                multiline
-                style={{
-                  minHeight: 44,
-                  textAlignVertical: "top",
-                }}
               />
             </View>
           </AnimatedEntrance>

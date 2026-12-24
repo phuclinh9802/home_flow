@@ -70,6 +70,18 @@ export const vi = {
   },
 
   property: {
+    addressSearch: {
+      suggestions: "Địa chỉ gợi ý",
+      searching: "Đang tìm kiếm địa chỉ…",
+      noResults: "Không tìm thấy địa chỉ phù hợp",
+      unavailable: "Không thể tìm kiếm địa chỉ",
+      manualEntry: "Nhập địa chỉ thủ công",
+      manualEntryHint: "Bạn vẫn có thể nhập địa chỉ thủ công.",
+      retry: "Thử lại",
+      selectSuggestion: "Chọn địa chỉ: {{address}}",
+      attribution: "Cung cấp bởi Geoapify",
+      privacyNotice: "Geoapify xử lý các yêu cầu tìm kiếm địa chỉ.",
+    },
     settings: "Cài đặt nhà",
     details: "Thông tin nhà",
     ownership: "Thông tin sở hữu",

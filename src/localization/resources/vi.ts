@@ -83,6 +83,7 @@ export const vi = {
       privacyNotice: "Geoapify xử lý các yêu cầu tìm kiếm địa chỉ.",
       onlineSuggestions: "Gợi ý địa chỉ trực tuyến",
       manualModeHint: "Bật gợi ý trực tuyến để tìm kiếm địa chỉ qua Geoapify.",
+      dataAttribution: "© OpenStreetMap contributors",
     },
     settings: "Cài đặt nhà",
     details: "Thông tin nhà",

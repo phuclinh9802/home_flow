@@ -32,6 +32,34 @@ function readString(value: unknown): string | undefined {
     return value.trim() || undefined;
 }
 
+function getAddressRelevance(
+    result: Record<string, unknown>,
+): number {
+    const resultType = readString(
+        result.result_type,
+    )?.toLowerCase();
+
+    switch (resultType) {
+        case "building":
+            return 4;
+
+        case "street":
+            return 3;
+
+        case "amenity": {
+            const street = readString(result.street);
+            const houseNumber = readString(
+                result.housenumber,
+            );
+
+            return street && houseNumber ? 2 : 0;
+        }
+
+        default:
+            return 1;
+    }
+}
+
 export class GeoapifyAddressSearchProvider
     implements AddressSearchProviderPort {
     private readonly apiKey: string;
@@ -162,10 +190,13 @@ export class GeoapifyAddressSearchProvider
             throw new Error("Invalid address search response");
         }
 
-        const suggestions: AddressSuggestion[] = [];
-        const seenIds = new Set<string>();
+        const candidates: {
+            suggestion: AddressSuggestion;
+            relevance: number;
+            originalIndex: number;
+        }[] = [];
 
-        for (const result of payload.results) {
+        for (const [index, result] of payload.results.entries()) {
             if (!isRecord(result)) {
                 continue;
             }
@@ -173,20 +204,42 @@ export class GeoapifyAddressSearchProvider
             const id = readString(result.place_id);
             const label = readString(result.formatted);
 
-            if (!id || !label || seenIds.has(id)) {
+            if (!id || !label) {
                 continue;
             }
 
-            seenIds.add(id);
-
-            suggestions.push({
-                id,
-                label,
-                primaryText:
-                    readString(result.address_line1) ?? label,
-                secondaryText:
-                    readString(result.address_line2),
+            candidates.push({
+                suggestion: {
+                    id,
+                    label,
+                    primaryText:
+                        readString(result.address_line1) ?? label,
+                    secondaryText:
+                        readString(result.address_line2),
+                },
+                relevance: getAddressRelevance(result),
+                originalIndex: index,
             });
+        }
+
+        candidates.sort(
+            (a, b) =>
+                b.relevance - a.relevance ||
+                a.originalIndex - b.originalIndex,
+        );
+
+        const suggestions: AddressSuggestion[] = [];
+        const seenIds = new Set<string>();
+
+        for (const candidate of candidates) {
+            const { suggestion } = candidate;
+
+            if (seenIds.has(suggestion.id)) {
+                continue;
+            }
+
+            seenIds.add(suggestion.id);
+            suggestions.push(suggestion);
 
             if (suggestions.length >= request.limit) {
                 break;

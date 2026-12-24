@@ -521,5 +521,210 @@ describe("GeoapifyAddressSearchProvider", () => {
 
         expect(jest.getTimerCount()).toBe(0);
     });
+    it("prioritizes buildings over streets and localities", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({
+                results: [
+                    {
+                        ...result,
+                        place_id: "city",
+                        result_type: "city",
+                    },
+                    {
+                        ...result,
+                        place_id: "street",
+                        result_type: "street",
+                    },
+                    {
+                        ...result,
+                        place_id: "building",
+                        result_type: "building",
+                    },
+                ],
+            }),
+        );
+
+        const suggestions = await provider.search({
+            query: "Austin",
+            limit: 5,
+        });
+
+        expect(suggestions.map((item) => item.id)).toEqual([
+            "building",
+            "street",
+            "city",
+        ]);
+    });
+
+    it("prioritizes amenities with complete street addresses", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({
+                results: [
+                    {
+                        ...result,
+                        place_id: "landmark",
+                        result_type: "amenity",
+                    },
+                    {
+                        ...result,
+                        place_id: "district",
+                        result_type: "district",
+                    },
+                    {
+                        ...result,
+                        place_id: "apartment",
+                        result_type: "amenity",
+                        street: "Example Street",
+                        housenumber: "123",
+                    },
+                ],
+            }),
+        );
+
+        const suggestions = await provider.search({
+            query: "Austin",
+            limit: 5,
+        });
+
+        expect(suggestions.map((item) => item.id)).toEqual([
+            "apartment",
+            "district",
+            "landmark",
+        ]);
+    });
+
+    it("preserves provider ranking within equal relevance", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({
+                results: [
+                    {
+                        ...result,
+                        place_id: "first",
+                        result_type: "building",
+                    },
+                    {
+                        ...result,
+                        place_id: "second",
+                        result_type: "building",
+                    },
+                    {
+                        ...result,
+                        place_id: "third",
+                        result_type: "building",
+                    },
+                ],
+            }),
+        );
+
+        const suggestions = await provider.search({
+            query: "Austin",
+            limit: 5,
+        });
+
+        expect(suggestions.map((item) => item.id)).toEqual([
+            "first",
+            "second",
+            "third",
+        ]);
+    });
+
+    it("ranks candidates before applying the result limit", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({
+                results: [
+                    {
+                        ...result,
+                        place_id: "city",
+                        result_type: "city",
+                    },
+                    {
+                        ...result,
+                        place_id: "street",
+                        result_type: "street",
+                    },
+                    {
+                        ...result,
+                        place_id: "building",
+                        result_type: "building",
+                    },
+                ],
+            }),
+        );
+
+        const suggestions = await provider.search({
+            query: "Austin",
+            limit: 1,
+        });
+
+        expect(suggestions.map((item) => item.id)).toEqual([
+            "building",
+        ]);
+    });
+
+    it("retains the highest relevance duplicate", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({
+                results: [
+                    {
+                        ...result,
+                        formatted: "Lower relevance address",
+                        result_type: "city",
+                    },
+                    {
+                        ...result,
+                        formatted: "Higher relevance address",
+                        result_type: "building",
+                    },
+                ],
+            }),
+        );
+
+        const suggestions = await provider.search({
+            query: "Austin",
+            limit: 5,
+        });
+
+        expect(suggestions).toHaveLength(1);
+
+        expect(suggestions[0].label).toBe(
+            "Higher relevance address",
+        );
+    });
+
+    it("retains international and unclassified addresses", async () => {
+        fetchClient.mockResolvedValue(
+            makeResponse({
+                results: [
+                    {
+                        place_id: "vietnam",
+                        formatted:
+                            "Nguyễn Huệ, Hồ Chí Minh, Việt Nam",
+                        result_type: "street",
+                        country_code: "vn",
+                    },
+                    {
+                        place_id: "unknown",
+                        formatted: "Example international address",
+                        result_type: "future-provider-type",
+                    },
+                    {
+                        place_id: "missing-type",
+                        formatted: "Another international address",
+                    },
+                ],
+            }),
+        );
+
+        const suggestions = await provider.search({
+            query: "Nguyễn Huệ",
+            limit: 5,
+        });
+
+        expect(suggestions.map((item) => item.id)).toEqual([
+            "vietnam",
+            "unknown",
+            "missing-type",
+        ]);
+    });
 
 });

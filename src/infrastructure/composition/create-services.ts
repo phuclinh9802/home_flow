@@ -20,6 +20,10 @@ import { ExpoIdGenerator } from "../runtime/expo-id-generator";
 
 import { SystemClock } from "../runtime/system-clock";
 
+import { AddressSearchService } from "@/application/services/address-search.service";
+
+import { GeoapifyAddressSearchProvider } from "../address/geoapify-address-search-provider";
+
 export function createServices(db: SQLiteDatabase) {
   const idGenerator = new ExpoIdGenerator();
   const clock = new SystemClock();
@@ -61,11 +65,23 @@ export function createServices(db: SQLiteDatabase) {
       clock,
     );
 
-  return {
+  const geoapifyApiKey =
+    process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY?.trim();
+
+  const addressSearchService = geoapifyApiKey
+    ? new AddressSearchService(
+      new GeoapifyAddressSearchProvider(
+        geoapifyApiKey,
+      ),
+    )
+    : null;
+
+    return {
     propertyService,
     transactionService,
     financialDashboardService,
     languagePreferenceService,
+    addressSearchService,
   };
 }
 

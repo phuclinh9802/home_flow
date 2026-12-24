@@ -5,8 +5,6 @@ import {
     useState,
 } from "react";
 
-import type { AddressSearchService } from "@/application/services/address-search.service";
-
 import { useAppServices } from "@/hooks/use-app-services";
 
 import {
@@ -15,72 +13,83 @@ import {
 } from "../utils/address-search-controller";
 
 const IDLE_STATE: AddressSearchState = {
-  status: "idle",
+    status: "idle",
 };
 
 type SearchSnapshot = {
-  service: AddressSearchService | null;
-  state: AddressSearchState;
+    controller: AddressSearchController;
+    state: AddressSearchState;
 };
 
-export function useAddressAutocomplete() {
-  const { addressSearchService } = useAppServices();
+export function useAddressAutocomplete(
+    enabled = true,
+) {
+    const { addressSearchService } = useAppServices();
 
-  const [snapshot, setSnapshot] =
-    useState<SearchSnapshot>({
-      service: addressSearchService,
-      state: IDLE_STATE,
-    });
+    const [snapshot, setSnapshot] =
+        useState<SearchSnapshot | null>(null);
 
-  const controllerRef =
-    useRef<AddressSearchController | null>(null);
+    const controllerRef =
+        useRef<AddressSearchController | null>(null);
 
-  useEffect(() => {
-    if (!addressSearchService) {
-      return;
-    }
+    useEffect(() => {
+        if (!enabled || !addressSearchService) {
+            return;
+        }
 
-    const controller = new AddressSearchController(
-      addressSearchService,
-      (state) => {
-        setSnapshot({
-          service: addressSearchService,
-          state,
-        });
-      },
+        const controller = new AddressSearchController(
+            addressSearchService,
+            (state) => {
+                setSnapshot({
+                    controller,
+                    state,
+                });
+            },
+        );
+
+        controllerRef.current = controller;
+
+        return () => {
+            controller.cancel();
+            setSnapshot((previous) =>
+                previous?.controller === controller
+                    ? null
+                    : previous,
+            );
+
+            if (controllerRef.current === controller) {
+                controllerRef.current = null;
+            }
+        };
+    }, [addressSearchService, enabled]);
+
+    const search = useCallback(
+        (query: string) => {
+            if (!enabled || !addressSearchService) {
+                return;
+            }
+
+            controllerRef.current?.search(query);
+        },
+        [enabled, addressSearchService],
     );
 
-    controllerRef.current = controller;
+    const reset = useCallback(() => {
+        controllerRef.current?.cancel();
+        setSnapshot(null);
+    }, []);
 
-    return () => {
-      controller.cancel();
-      controllerRef.current = null;
+    const state =
+        enabled &&
+            addressSearchService !== null &&
+            snapshot !== null
+            ? snapshot.state
+            : IDLE_STATE;
+
+    return {
+        isAvailable: addressSearchService !== null,
+        state,
+        search,
+        reset,
     };
-  }, [addressSearchService]);
-
-  const search = useCallback((query: string) => {
-    controllerRef.current?.search(query);
-  }, []);
-
-  const reset = useCallback(() => {
-    controllerRef.current?.cancel();
-
-    setSnapshot({
-      service: addressSearchService,
-      state: IDLE_STATE,
-    });
-  }, [addressSearchService]);
-
-  const state =
-    addressSearchService !== null &&
-    snapshot.service === addressSearchService
-      ? snapshot.state
-      : IDLE_STATE;
-
-  return {
-    isAvailable: addressSearchService !== null,
-    state,
-    search,
-    reset,
-  };
 }

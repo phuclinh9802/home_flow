@@ -79,6 +79,8 @@ export const en = {
       selectSuggestion: "Select address: {{address}}",
       attribution: "Powered by Geoapify",
       privacyNotice: "Address searches are processed by Geoapify.",
+      onlineSuggestions: "Online address suggestions",
+      manualModeHint: "Enable online suggestions to search addresses using Geoapify.",
     },
     settings: "Property settings",
     details: "Property details",

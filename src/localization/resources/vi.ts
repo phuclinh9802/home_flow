@@ -81,6 +81,8 @@ export const vi = {
       selectSuggestion: "Chọn địa chỉ: {{address}}",
       attribution: "Cung cấp bởi Geoapify",
       privacyNotice: "Geoapify xử lý các yêu cầu tìm kiếm địa chỉ.",
+      onlineSuggestions: "Gợi ý địa chỉ trực tuyến",
+      manualModeHint: "Bật gợi ý trực tuyến để tìm kiếm địa chỉ qua Geoapify.",
     },
     settings: "Cài đặt nhà",
     details: "Thông tin nhà",

@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Keyboard, View } from "react-native";
+import {
+    Keyboard,
+    Switch,
+    View,
+} from "react-native";
 
 import type { AddressSuggestion } from "@/application/ports/address-search-provider";
 import { AppInput } from "@/components/ui/app-input";
@@ -22,17 +26,30 @@ export function PropertyAddressField({
   editable = true,
 }: PropertyAddressFieldProps) {
   const { t } = useTranslation();
-  const { spacing } = useHomeFlowTheme();
+  const { colors, spacing } = useHomeFlowTheme();
+
+  const [searchEnabled, setSearchEnabled] =
+    useState(false);
 
   const {
     isAvailable,
     state,
     search,
     reset,
-  } = useAddressAutocomplete();
+  } = useAddressAutocomplete(
+    searchEnabled && editable,
+  );
 
-  const [manualEntry, setManualEntry] =
-    useState(false);
+  function handleSearchPreference(
+    enabled: boolean,
+  ): void {
+    if (!editable || !isAvailable) {
+      return;
+    }
+
+    reset();
+    setSearchEnabled(enabled);
+  }
 
   function handleChangeText(
     nextValue: string,
@@ -43,7 +60,7 @@ export function PropertyAddressField({
 
     onChangeText(nextValue);
 
-    if (isAvailable && !manualEntry) {
+    if (isAvailable && searchEnabled) {
       search(nextValue);
     }
   }
@@ -51,32 +68,30 @@ export function PropertyAddressField({
   function handleSelect(
     suggestion: AddressSuggestion,
   ): void {
-    if (!editable) {
+    if (
+      !editable ||
+      !isAvailable ||
+      !searchEnabled
+    ) {
       return;
     }
 
     reset();
-
     onChangeText(suggestion.label);
 
     Keyboard.dismiss();
   }
 
   function handleManualEntry(): void {
-    if (!editable) {
-      return;
-    }
-
-    setManualEntry(true);
-    reset();
-  }
-
-  function handleFocus(): void {
-    setManualEntry(false);
+    handleSearchPreference(false);
   }
 
   function handleRetry(): void {
-    if (!editable || !isAvailable || manualEntry) {
+    if (
+      !editable ||
+      !isAvailable ||
+      !searchEnabled
+    ) {
       return;
     }
 
@@ -85,6 +100,53 @@ export function PropertyAddressField({
 
   return (
     <View style={{ gap: spacing.sm }}>
+      {isAvailable ? (
+        <View style={{ gap: spacing.xs }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: spacing.md,
+              minHeight: 44,
+            }}
+          >
+            <AppText
+              variant="bodySmall"
+              style={{ flex: 1 }}
+            >
+              {t(
+                "property.addressSearch.onlineSuggestions",
+              )}
+            </AppText>
+
+            <Switch
+              value={searchEnabled}
+              onValueChange={handleSearchPreference}
+              disabled={!editable}
+              accessibilityLabel={t(
+                "property.addressSearch.onlineSuggestions",
+              )}
+              trackColor={{
+                false: colors.border,
+                true: colors.primaryLight,
+              }}
+              ios_backgroundColor={colors.border}
+            />
+          </View>
+
+          <AppText
+            variant="caption"
+            tone="textSecondary"
+          >
+            {t(
+              searchEnabled
+                ? "property.addressSearch.privacyNotice"
+                : "property.addressSearch.manualModeHint",
+            )}
+          </AppText>
+        </View>
+      ) : null}
+
       <AppInput
         label={t("property.address")}
         icon="mappin.and.ellipse"
@@ -92,7 +154,6 @@ export function PropertyAddressField({
         required
         value={value}
         onChangeText={handleChangeText}
-        onFocus={handleFocus}
         placeholder={t("property.addressPlaceholder")}
         autoCapitalize="words"
         autoCorrect={false}
@@ -105,23 +166,13 @@ export function PropertyAddressField({
         }}
       />
 
-      {isAvailable && !manualEntry ? (
+      {isAvailable && searchEnabled && editable ? (
         <AddressSuggestions
           state={state}
           onSelect={handleSelect}
           onManualEntry={handleManualEntry}
           onRetry={handleRetry}
-          disabled={!editable}
         />
-      ) : null}
-
-      {isAvailable ? (
-        <AppText
-          variant="caption"
-          tone="textTertiary"
-        >
-          {t("property.addressSearch.privacyNotice")}
-        </AppText>
       ) : null}
     </View>
   );
